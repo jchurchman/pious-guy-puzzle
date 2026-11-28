@@ -1,23 +1,83 @@
+import type { ValueOf } from 'src/types/utility';
+
+import { type Direction, positionToNeighbour } from './direction';
 import { levelTextToLevel } from './level';
 import type { Position } from './position';
-import type { Tile } from './tiles';
+import { TILE, type Tile } from './tiles';
+
+export const TICKS_PER_SECOND = 20;
+
+/** Holding a direction moves the Guy at most one Tile per this many Ticks. */
+export const TICKS_PER_MOVE = 4;
+
+export const GAME_STATUS = {
+  NOT_STARTED: 'not-started',
+  PLAYING: 'playing',
+  COMPLETE: 'complete',
+} as const;
+
+export type GameStatus = ValueOf<typeof GAME_STATUS>;
 
 export interface Game {
   readonly tiles: readonly (readonly Tile[])[];
   readonly guy: Position;
+  readonly status: GameStatus;
+  /** Ticks left before the Guy may move again; 0 means he may move this Tick. */
+  readonly moveCooldown: number;
 }
 
 /** A read-only view of a game, for the shell to draw and tests to assert on. */
 export interface Snapshot {
   readonly tiles: readonly (readonly Tile[])[];
   readonly guy: Position;
+  readonly status: GameStatus;
 }
 
 export function createGame(levelText: string): Game {
   const level = levelTextToLevel(levelText);
-  return { tiles: level.tiles, guy: level.guyStart };
+  return {
+    tiles: level.tiles,
+    guy: level.guyStart,
+    status: GAME_STATUS.NOT_STARTED,
+    moveCooldown: 0,
+  };
+}
+
+/** The Tile at a position, or undefined outside the Level's grid. */
+function getTileAt(game: Game, position: Position): Tile | undefined {
+  return game.tiles[position.y]?.[position.x];
+}
+
+function isWalkable(tile: Tile | undefined): boolean {
+  return tile !== undefined && tile !== TILE.WALL;
+}
+
+/** Moves the Guy one Tile, unless a wall or the Level's edge is in the way. */
+function moveGuy(game: Game, direction: Direction): Game {
+  const target = positionToNeighbour(game.guy, direction);
+  const targetTile = getTileAt(game, target);
+  if (!isWalkable(targetTile)) {
+    return game;
+  }
+  const status = targetTile === TILE.EXIT ? GAME_STATUS.COMPLETE : game.status;
+  return { ...game, guy: target, status, moveCooldown: TICKS_PER_MOVE - 1 };
+}
+
+/** Steps the game one Tick, given the direction held during that Tick, or null for none. */
+export function advanceGame(game: Game, direction: Direction | null): Game {
+  if (game.status === GAME_STATUS.COMPLETE) {
+    return game;
+  }
+  if (game.status === GAME_STATUS.NOT_STARTED && direction === null) {
+    return game;
+  }
+  const playing = { ...game, status: GAME_STATUS.PLAYING };
+  if (direction === null || game.moveCooldown > 0) {
+    return { ...playing, moveCooldown: Math.max(0, game.moveCooldown - 1) };
+  }
+  return moveGuy(playing, direction);
 }
 
 export function getSnapshot(game: Game): Snapshot {
-  return { tiles: game.tiles, guy: game.guy };
+  return { tiles: game.tiles, guy: game.guy, status: game.status };
 }
