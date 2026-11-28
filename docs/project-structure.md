@@ -2,7 +2,8 @@
 
 ## Stack
 
-- TypeScript, Vite (dev server and build), Vitest (tests).
+- TypeScript, Vite (dev server and build), Vitest (tests), Playwright + Chromium (looking at the
+  game headlessly; not tests).
 - Canvas for the game; plain DOM for the side panel, settings, Level Code entry, and the
   Level-complete screen. No game engine, no UI framework.
 - Later desktop and mobile builds are planned as wrappers (e.g. Tauri, Capacitor) around the
@@ -21,6 +22,8 @@ src/
   types/         types shared by more than one module
 levels/          plain-text Level files (format and legend in levels/README.md) and, later, their
                  stored completion input scripts
+scripts/         developer tools run with Node, e.g. look.ts (screenshots the game)
+shots/           screenshots from `npm run look` (gitignored)
 index.html       the page the dev server and build start from
 docs/
   adr/           architecture decisions

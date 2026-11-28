@@ -9,16 +9,16 @@ engine, no framework.
 
 Read only the docs that match your task.
 
-| If the task involves…                                     | Read                                                             |
-| --------------------------------------------------------- | ---------------------------------------------------------------- |
-| Game terms (Level, Tile, Tick, Guy, Gate, Level Code…)    | [GLOSSARY.md](GLOSSARY.md)                                       |
-| Why the game is built the way it is                       | [docs/adr/](docs/adr/)                                           |
-| Folder layout and stack                                   | [docs/project-structure.md](docs/project-structure.md)           |
-| Setup, running, building                                  | [docs/development.md](docs/development.md)                       |
-| Writing any code: principles and naming                   | [docs/conventions/general.md](docs/conventions/general.md)       |
-| TypeScript                                                | [docs/conventions/typescript.md](docs/conventions/typescript.md) |
-| Writing tests                                             | [docs/conventions/testing.md](docs/conventions/testing.md)       |
-| Branches, commits, pull requests                          | [docs/conventions/git.md](docs/conventions/git.md)               |
+| If the task involves…                                  | Read                                                             |
+| ------------------------------------------------------ | ---------------------------------------------------------------- |
+| Game terms (Level, Tile, Tick, Guy, Gate, Level Code…) | [GLOSSARY.md](GLOSSARY.md)                                       |
+| Why the game is built the way it is                    | [docs/adr/](docs/adr/)                                           |
+| Folder layout and stack                                | [docs/project-structure.md](docs/project-structure.md)           |
+| Setup, running, building                               | [docs/development.md](docs/development.md)                       |
+| Writing any code: principles and naming                | [docs/conventions/general.md](docs/conventions/general.md)       |
+| TypeScript                                             | [docs/conventions/typescript.md](docs/conventions/typescript.md) |
+| Writing tests                                          | [docs/conventions/testing.md](docs/conventions/testing.md)       |
+| Branches, commits, pull requests                       | [docs/conventions/git.md](docs/conventions/git.md)               |
 
 ## Plan Mode
 
@@ -35,6 +35,11 @@ npx tsc --noEmit
 npx prettier --check <files>
 npx vitest run <test files>   # e.g. src/rules
 ```
+
+If you changed anything in `src/shell/` or `index.html`, also look at the game: run
+`npm run look -- <keys>` with keys that reach what you changed, open the screenshots it prints,
+and check they show what you meant. See
+[docs/development.md](docs/development.md#looking-at-the-game).
 
 ## Never edit
 
