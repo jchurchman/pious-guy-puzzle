@@ -18,6 +18,8 @@ export interface KeyboardInput {
   readonly takeDirection: () => Direction | null;
   /** Whether R was pressed since the last call. */
   readonly takeRestart: () => boolean;
+  /** Forgets taps and R presses not yet taken, e.g. ones made while paused. Held keys stay held. */
+  readonly discardPresses: () => void;
 }
 
 /**
@@ -65,6 +67,10 @@ export function makeKeyboardInput(target: Window): KeyboardInput {
       const pressed = restartPressed;
       restartPressed = false;
       return pressed;
+    },
+    discardPresses: () => {
+      tapped = null;
+      restartPressed = false;
     },
   };
 }

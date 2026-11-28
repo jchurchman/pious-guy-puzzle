@@ -6,12 +6,14 @@ import { makeKeyboardInput } from './input';
 import { startLoop } from './loop';
 import { advanceGuyMotion, createGuyMotion, getGuyDrawPosition } from './motion';
 import { createGearRows, createKeyCountLabels, drawPanel } from './panel';
-import { drawSnapshot } from './renderer';
+import { makePauseControl } from './pause';
+import { drawPausedOverlay, drawSnapshot } from './renderer';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game');
 const message = document.querySelector<HTMLElement>('#message');
 const levelLabel = document.querySelector<HTMLElement>('#level-label');
 const collectiblesLabel = document.querySelector<HTMLElement>('#collectibles-label');
+const timeLabel = document.querySelector<HTMLElement>('#time-label');
 const inventoryList = document.querySelector<HTMLElement>('#inventory');
 const hintLabel = document.querySelector<HTMLElement>('#hint');
 
@@ -20,12 +22,15 @@ if (
   message !== null &&
   levelLabel !== null &&
   collectiblesLabel !== null &&
+  timeLabel !== null &&
   inventoryList !== null &&
   hintLabel !== null
 ) {
   const keyCountLabels = createKeyCountLabels(inventoryList);
   const gearRows = createGearRows(inventoryList);
   const input = makeKeyboardInput(window);
+  // Presses made while paused are dropped, so resuming never moves the Guy or restarts on its own.
+  const pause = makePauseControl(window, document, input.discardPresses);
   let game = createGame(placeholderLevelText);
   let motion = createGuyMotion(getSnapshot(game).guy);
   /** Shown after a Death, over the restarted Level, until the Player Starts it. */
@@ -37,6 +42,7 @@ if (
   }
 
   startLoop({
+    isPaused: pause.isPaused,
     onTick: () => {
       if (input.takeRestart()) {
         restartLevel();
@@ -55,8 +61,15 @@ if (
     },
     onFrame: (tickFraction) => {
       const snapshot = getSnapshot(game);
-      drawSnapshot(canvas, snapshot, getGuyDrawPosition(motion, tickFraction));
-      drawPanel({ levelLabel, collectiblesLabel, keyCountLabels, gearRows, hintLabel }, snapshot);
+      if (pause.isPaused()) {
+        drawPausedOverlay(canvas, MESSAGES.PAUSED);
+      } else {
+        drawSnapshot(canvas, snapshot, getGuyDrawPosition(motion, tickFraction));
+      }
+      drawPanel(
+        { levelLabel, collectiblesLabel, timeLabel, keyCountLabels, gearRows, hintLabel },
+        snapshot,
+      );
       message.textContent =
         snapshot.status === GAME_STATUS.COMPLETE ? MESSAGES.LEVEL_COMPLETE : deathMessage;
     },

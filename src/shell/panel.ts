@@ -1,10 +1,11 @@
-import type { Snapshot } from 'src/rules/game';
+import { type Snapshot, TICKS_PER_SECOND } from 'src/rules/game';
 import { type Gear, getKeyCount, hasGear, type KeyColor } from 'src/rules/keys';
 import {
   collectiblesNeededToLabel,
   GEAR_LABEL,
   keyCountToLabel,
   levelNumberToLabel,
+  secondsToTimeLabel,
 } from 'src/strings/messages';
 
 import { GEAR_ART, GEARS } from './gearArt';
@@ -16,6 +17,7 @@ const LEVEL_NUMBER = 1;
 export interface PanelElements {
   readonly levelLabel: HTMLElement;
   readonly collectiblesLabel: HTMLElement;
+  readonly timeLabel: HTMLElement;
   readonly keyCountLabels: Readonly<Record<KeyColor, HTMLElement>>;
   readonly gearRows: Readonly<Record<Gear, HTMLElement>>;
   readonly hintLabel: HTMLElement;
@@ -64,6 +66,10 @@ function setText(element: HTMLElement, text: string): void {
 export function drawPanel(panel: PanelElements, snapshot: Snapshot): void {
   setText(panel.levelLabel, levelNumberToLabel(LEVEL_NUMBER, snapshot.levelName));
   setText(panel.collectiblesLabel, collectiblesNeededToLabel(snapshot.collectiblesNeeded));
+  setText(
+    panel.timeLabel,
+    secondsToTimeLabel(Math.floor(snapshot.elapsedTicks / TICKS_PER_SECOND)),
+  );
   for (const color of KEY_COLORS) {
     const keyCount = getKeyCount(snapshot.inventory, color);
     setText(panel.keyCountLabels[color], keyCountToLabel(color, keyCount));

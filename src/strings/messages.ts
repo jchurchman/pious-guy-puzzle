@@ -4,6 +4,7 @@ import { GEAR, type Gear, KEY_COLOR, type KeyColor } from 'src/rules/keys';
 /** Text the Player reads on screen. */
 export const MESSAGES = {
   LEVEL_COMPLETE: 'Level complete',
+  PAUSED: 'Paused',
 } as const;
 
 /** What the Player reads after a Death, until the restarted Level is Started. */
@@ -37,4 +38,9 @@ const KEY_COLOR_NAME: Readonly<Record<KeyColor, string>> = {
 /** One line of the side panel's Inventory: how many Keys of a color the Guy carries. */
 export function keyCountToLabel(color: KeyColor, keyCount: number): string {
   return `${KEY_COLOR_NAME[color]} Keys: ${keyCount}`;
+}
+
+/** The side panel's time: whole seconds since the Level was Started. */
+export function secondsToTimeLabel(seconds: number): string {
+  return `Time: ${seconds}`;
 }

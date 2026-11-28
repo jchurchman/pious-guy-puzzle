@@ -611,3 +611,26 @@ describe('reading Hint Tiles', () => {
     expect(getSnapshot(right).hint).toBe('Again.');
   });
 });
+
+describe('elapsed time', () => {
+  const text = levelText('code: TEST', '', '#######', '#.@..E#', '#######');
+
+  it('stays at zero Ticks until the Level is Started', () => {
+    const game = advanceTicks(createGame(text), holdFor(null, 10));
+
+    expect(getSnapshot(game).elapsedTicks).toBe(0);
+  });
+
+  it('counts every Tick from the one that Started the Level, held direction or not', () => {
+    const game = advanceTicks(createGame(text), [LEFT, ...holdFor(null, 6)]);
+
+    expect(getSnapshot(game).elapsedTicks).toBe(7);
+  });
+
+  it('stops counting once the Level is complete', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, 30));
+
+    expect(getSnapshot(game).status).toBe(GAME_STATUS.COMPLETE);
+    expect(getSnapshot(game).elapsedTicks).toBe(2 * TICKS_PER_MOVE + 1);
+  });
+});

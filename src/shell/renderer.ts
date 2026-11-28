@@ -44,6 +44,8 @@ const FOG_COLOR = '#6b6862';
 /** Positions outside the Level, and anything beyond the Fog, are drawn as empty. */
 const OUTSIDE_COLOR = '#16171a';
 const GUY_COLOR = '#c0504d';
+const PAUSED_TEXT_COLOR = '#f4f1ea';
+const PAUSED_FONT = 'bold 28px sans-serif';
 const GUY_INSET_PX = 6;
 
 function visibilityToColor(visibility: Visibility, tile: Tile | undefined): string | null {
@@ -200,20 +202,40 @@ function drawGuy(context: CanvasRenderingContext2D): void {
 }
 
 /** guyDrawPosition is in Tiles and may be fractional while he slides between two Tiles. */
-export function drawSnapshot(
-  canvas: HTMLCanvasElement,
-  snapshot: Snapshot,
-  guyDrawPosition: Position,
-): void {
-  const context = canvas.getContext('2d');
-  if (context === null) {
-    return;
-  }
+/** The canvas's 2D context, sized to the Fog. */
+function getSizedContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
   // Setting a canvas's size clears it and its context state, so only do it when it changes.
   if (canvas.width !== CANVAS_SIZE_PX || canvas.height !== CANVAS_SIZE_PX) {
     canvas.width = CANVAS_SIZE_PX;
     canvas.height = CANVAS_SIZE_PX;
   }
+  return canvas.getContext('2d');
+}
+
+export function drawSnapshot(
+  canvas: HTMLCanvasElement,
+  snapshot: Snapshot,
+  guyDrawPosition: Position,
+): void {
+  const context = getSizedContext(canvas);
+  if (context === null) {
+    return;
+  }
   drawVision(context, snapshot, guyDrawPosition);
   drawGuy(context);
+}
+
+/** Covers the whole canvas, so the Level can't be studied while paused, and writes the text on it. */
+export function drawPausedOverlay(canvas: HTMLCanvasElement, text: string): void {
+  const context = getSizedContext(canvas);
+  if (context === null) {
+    return;
+  }
+  context.fillStyle = OUTSIDE_COLOR;
+  context.fillRect(0, 0, CANVAS_SIZE_PX, CANVAS_SIZE_PX);
+  context.fillStyle = PAUSED_TEXT_COLOR;
+  context.font = PAUSED_FONT;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(text, CANVAS_SIZE_PX / 2, CANVAS_SIZE_PX / 2);
 }

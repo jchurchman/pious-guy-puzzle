@@ -40,6 +40,8 @@ export interface Game {
   readonly hints: readonly Hint[];
   /** Ticks left before the Guy may move again; 0 means he may move this Tick. */
   readonly moveCooldown: number;
+  /** Ticks that have passed since the Level was Started, counting the Tick that Started it. */
+  readonly elapsedTicks: number;
 }
 
 /** A read-only view of a game, for the shell to draw and tests to assert on. */
@@ -59,6 +61,8 @@ export interface Snapshot {
   readonly hint: string | undefined;
   /** Which of the FOG_SIZE × FOG_SIZE positions centered on the Guy are Viewport, Fog or outside. */
   readonly vision: readonly (readonly Visibility[])[];
+  /** Ticks that have passed since the Level was Started; 0 before then. */
+  readonly elapsedTicks: number;
 }
 
 export function createGame(levelText: string): Game {
@@ -72,6 +76,7 @@ export function createGame(levelText: string): Game {
     inventory: createInventory(),
     hints: level.hints,
     moveCooldown: 0,
+    elapsedTicks: 0,
   };
 }
 
@@ -170,7 +175,7 @@ export function advanceGame(game: Game, direction: Direction | null): Game {
   if (game.status === GAME_STATUS.NOT_STARTED && direction === null) {
     return game;
   }
-  const playing = { ...game, status: GAME_STATUS.PLAYING };
+  const playing = { ...game, status: GAME_STATUS.PLAYING, elapsedTicks: game.elapsedTicks + 1 };
   if (direction === null || game.moveCooldown > 0) {
     return { ...playing, moveCooldown: Math.max(0, game.moveCooldown - 1) };
   }
@@ -194,5 +199,6 @@ export function getSnapshot(game: Game): Snapshot {
     inventory: game.inventory,
     hint: getHintAt(game, game.guy),
     vision: getVision(game.tiles, game.guy),
+    elapsedTicks: game.elapsedTicks,
   };
 }
