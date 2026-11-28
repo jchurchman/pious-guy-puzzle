@@ -1,9 +1,15 @@
 import type { ValueOf } from 'src/types/utility';
 
 import { type Direction, positionToNeighbour } from './direction';
+import {
+  createInventory,
+  getKeyCount,
+  type Inventory,
+  inventoryToInventoryWithKeyChange,
+} from './keys';
 import { levelTextToLevel } from './level';
 import type { Position } from './position';
-import { TILE, type Tile } from './tiles';
+import { doorTileToKeyColor, keyTileToKeyColor, TILE, type Tile } from './tiles';
 import { getVision, type Visibility } from './vision';
 
 export const TICKS_PER_SECOND = 20;
@@ -24,6 +30,7 @@ export interface Game {
   readonly guy: Position;
   readonly status: GameStatus;
   readonly levelName: string | undefined;
+  readonly inventory: Inventory;
   /** Ticks left before the Guy may move again; 0 means he may move this Tick. */
   readonly moveCooldown: number;
 }
@@ -37,6 +44,8 @@ export interface Snapshot {
   readonly levelName: string | undefined;
   /** How many Collectibles are left in the Level for the Guy to collect. */
   readonly collectiblesNeeded: number;
+  /** The Keys the Guy carries, counted by color. */
+  readonly inventory: Inventory;
   /** Which of the FOG_SIZE × FOG_SIZE positions centered on the Guy are Viewport, Fog or outside. */
   readonly vision: readonly (readonly Visibility[])[];
 }
@@ -48,6 +57,7 @@ export function createGame(levelText: string): Game {
     guy: level.guyStart,
     status: GAME_STATUS.NOT_STARTED,
     levelName: level.name,
+    inventory: createInventory(),
     moveCooldown: 0,
   };
 }
@@ -57,17 +67,42 @@ function getTileAt(game: Game, position: Position): Tile | undefined {
   return game.tiles[position.y]?.[position.x];
 }
 
-/** Whether the Guy may enter a Tile: not a wall, and not the Gate while Collectibles remain. */
+/**
+ * Whether the Guy may enter a Tile: not a wall, not a Door unless he carries a Key of its color,
+ * and not the Gate while Collectibles remain.
+ */
 function isEnterable(game: Game, tile: Tile): boolean {
   if (tile === TILE.WALL) {
     return false;
+  }
+  const doorColor = doorTileToKeyColor(tile);
+  if (doorColor !== undefined) {
+    return getKeyCount(game.inventory, doorColor) > 0;
   }
   return tile !== TILE.GATE || countCollectibles(game.tiles) === 0;
 }
 
 /** The Tile the Guy leaves behind on entering a Tile: floor, if he picked it up or opened it. */
 function tileToTileAfterEntering(tile: Tile): Tile {
-  return tile === TILE.COLLECTIBLE || tile === TILE.GATE ? TILE.FLOOR : tile;
+  const isPickedUpOrOpened =
+    tile === TILE.COLLECTIBLE ||
+    tile === TILE.GATE ||
+    keyTileToKeyColor(tile) !== undefined ||
+    doorTileToKeyColor(tile) !== undefined;
+  return isPickedUpOrOpened ? TILE.FLOOR : tile;
+}
+
+/** The Inventory after the Guy enters a Tile: one Key more for a Key, one fewer for a Door. */
+function inventoryToInventoryAfterEntering(inventory: Inventory, tile: Tile): Inventory {
+  const keyColor = keyTileToKeyColor(tile);
+  if (keyColor !== undefined) {
+    return inventoryToInventoryWithKeyChange(inventory, keyColor, 1);
+  }
+  const doorColor = doorTileToKeyColor(tile);
+  if (doorColor !== undefined) {
+    return inventoryToInventoryWithKeyChange(inventory, doorColor, -1);
+  }
+  return inventory;
 }
 
 function replaceTileAt(tiles: Game['tiles'], position: Position, tile: Tile): Game['tiles'] {
@@ -81,8 +116,8 @@ function countCollectibles(tiles: Game['tiles']): number {
 }
 
 /**
- * Moves the Guy one Tile, unless a wall, the closed Gate or the Level's edge is in the way. Either
- * way the move is spent: he waits out TICKS_PER_MOVE before he can try again.
+ * Moves the Guy one Tile, unless a wall, a locked Door, the closed Gate or the Level's edge is in
+ * the way. Either way the move is spent: he waits out TICKS_PER_MOVE before he can try again.
  */
 function moveGuy(game: Game, direction: Direction): Game {
   const target = positionToNeighbour(game.guy, direction);
@@ -93,7 +128,8 @@ function moveGuy(game: Game, direction: Direction): Game {
   }
   const status = targetTile === TILE.EXIT ? GAME_STATUS.COMPLETE : game.status;
   const tiles = replaceTileAt(game.tiles, target, tileToTileAfterEntering(targetTile));
-  return { ...spent, guy: target, status, tiles };
+  const inventory = inventoryToInventoryAfterEntering(game.inventory, targetTile);
+  return { ...spent, guy: target, status, tiles, inventory };
 }
 
 /** Steps the game one Tick, given the direction held during that Tick, or null for none. */
@@ -118,6 +154,7 @@ export function getSnapshot(game: Game): Snapshot {
     status: game.status,
     levelName: game.levelName,
     collectiblesNeeded: countCollectibles(game.tiles),
+    inventory: game.inventory,
     vision: getVision(game.tiles, game.guy),
   };
 }

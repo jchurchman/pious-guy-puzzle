@@ -1,7 +1,10 @@
 import type { Snapshot } from 'src/rules/game';
+import type { KeyColor } from 'src/rules/keys';
 import type { Position } from 'src/rules/position';
-import { TILE, type Tile } from 'src/rules/tiles';
+import { doorTileToKeyColor, keyTileToKeyColor, TILE, type Tile } from 'src/rules/tiles';
 import { FOG_SIZE, VISIBILITY, type Visibility } from 'src/rules/vision';
+
+import { KEY_ART } from './keyArt';
 
 const TILE_SIZE_PX = 32;
 const CANVAS_SIZE_PX = FOG_SIZE * TILE_SIZE_PX;
@@ -14,11 +17,21 @@ const TILE_COLOR: Readonly<Record<Tile, string>> = {
   [TILE.EXIT]: '#3a9d5d',
   [TILE.COLLECTIBLE]: '#d9d4c7',
   [TILE.GATE]: '#7a5aa6',
+  [TILE.KEY_RED]: '#d9d4c7',
+  [TILE.KEY_BLUE]: '#d9d4c7',
+  [TILE.KEY_YELLOW]: '#d9d4c7',
+  [TILE.KEY_GREEN]: '#d9d4c7',
+  [TILE.DOOR_RED]: KEY_ART.red.color,
+  [TILE.DOOR_BLUE]: KEY_ART.blue.color,
+  [TILE.DOOR_YELLOW]: KEY_ART.yellow.color,
+  [TILE.DOOR_GREEN]: KEY_ART.green.color,
 };
 const COLLECTIBLE_COLOR = '#d4a017';
 const GATE_BAR_COLOR = '#e6dff0';
 const SYMBOL_INSET_PX = 9;
 const GATE_BAR_COUNT = 3;
+const KEY_SYMBOL_FONT = 'bold 18px sans-serif';
+const DOOR_SYMBOL_COLOR = '#f4f1ea';
 /** Fog hides what is on its Tiles, so every Fog Tile gets the same dimmed color. */
 const FOG_COLOR = '#6b6862';
 /** Positions outside the Level, and anything beyond the Fog, are drawn as empty. */
@@ -58,13 +71,55 @@ function drawGateSymbol(context: CanvasRenderingContext2D, left: number, top: nu
   }
 }
 
+function drawKeyColorSymbol(
+  context: CanvasRenderingContext2D,
+  left: number,
+  top: number,
+  symbolColor: string,
+  color: KeyColor,
+): void {
+  context.fillStyle = symbolColor;
+  context.font = KEY_SYMBOL_FONT;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(KEY_ART[color].symbol, left + TILE_SIZE_PX / 2, top + TILE_SIZE_PX / 2);
+}
+
+/** A Key is its color's symbol on floor; a Door is its color with the symbol in light. */
+function drawKeyOrDoorSymbol(
+  context: CanvasRenderingContext2D,
+  tile: Tile,
+  left: number,
+  top: number,
+): void {
+  const keyColor = keyTileToKeyColor(tile);
+  if (keyColor !== undefined) {
+    drawKeyColorSymbol(context, left, top, KEY_ART[keyColor].color, keyColor);
+    return;
+  }
+  const doorColor = doorTileToKeyColor(tile);
+  if (doorColor !== undefined) {
+    drawKeyColorSymbol(context, left, top, DOOR_SYMBOL_COLOR, doorColor);
+  }
+}
+
+type SymbolDrawer = (context: CanvasRenderingContext2D, left: number, top: number) => void;
+
 /** Placeholder art: simple symbols on the Tiles that hold an object (ADR-0001). */
-const SYMBOL_DRAWER: Partial<
-  Record<Tile, (context: CanvasRenderingContext2D, left: number, top: number) => void>
-> = {
+const SYMBOL_DRAWER: Partial<Record<Tile, SymbolDrawer>> = {
   [TILE.COLLECTIBLE]: drawCollectibleSymbol,
   [TILE.GATE]: drawGateSymbol,
 };
+
+function drawSymbol(
+  context: CanvasRenderingContext2D,
+  tile: Tile,
+  left: number,
+  top: number,
+): void {
+  SYMBOL_DRAWER[tile]?.(context, left, top);
+  drawKeyOrDoorSymbol(context, tile, left, top);
+}
 
 /**
  * Draws the Viewport and Fog around the Guy, scrolled so that guyDrawPosition sits at the
@@ -91,7 +146,7 @@ function drawVision(
       context.fillStyle = color;
       context.fillRect(left, top, TILE_SIZE_PX, TILE_SIZE_PX);
       if (visibility === VISIBILITY.VIEWPORT && tile !== undefined) {
-        SYMBOL_DRAWER[tile]?.(context, left, top);
+        drawSymbol(context, tile, left, top);
       }
     });
   });

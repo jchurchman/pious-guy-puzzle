@@ -10,6 +10,7 @@ import {
   getSnapshot,
   TICKS_PER_MOVE,
 } from 'src/rules/game';
+import { KEY_COLOR } from 'src/rules/keys';
 import { TILE } from 'src/rules/tiles';
 import { VISIBILITY, type Visibility } from 'src/rules/vision';
 
@@ -391,5 +392,88 @@ describe('passing through the Gate', () => {
     const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
 
     expect(getSnapshot(game).status).toBe(GAME_STATUS.COMPLETE);
+  });
+});
+
+describe('picking up Keys', () => {
+  const text = levelText('code: TEST', '', '#######', '#.@rr.#', '#######');
+
+  it('starts the Guy with no Keys of any color', () => {
+    expect(getSnapshot(createGame(text)).inventory.keys).toEqual({
+      [KEY_COLOR.RED]: 0,
+      [KEY_COLOR.BLUE]: 0,
+      [KEY_COLOR.YELLOW]: 0,
+      [KEY_COLOR.GREEN]: 0,
+    });
+  });
+
+  it('picks up a Key the Guy steps onto, leaving floor behind', () => {
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.tiles[1]?.[3]).toBe(FLOOR);
+    expect(snapshot.inventory.keys[KEY_COLOR.RED]).toBe(1);
+  });
+
+  it('carries more than one Key of the same color', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).inventory.keys[KEY_COLOR.RED]).toBe(2);
+  });
+});
+
+describe('opening Doors', () => {
+  it('blocks the Guy at a Door when he carries no Key', () => {
+    const text = levelText('code: TEST', '', '#####', '#@RE#', '#####');
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.guy).toEqual({ x: 1, y: 1 });
+    expect(snapshot.tiles[1]?.[2]).toBe(TILE.DOOR_RED);
+  });
+
+  it('blocks the Guy at a Door when he carries only a Key of another color', () => {
+    const text = levelText('code: TEST', '', '######', '#@bRE#', '######');
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).guy).toEqual({ x: 2, y: 1 });
+    expect(getSnapshot(game).inventory.keys[KEY_COLOR.BLUE]).toBe(1);
+  });
+
+  it('makes the Guy wait out TICKS_PER_MOVE after a Door blocks him', () => {
+    const text = levelText('code: TEST', '', '#####', '#.@R#', '#####');
+    const game = advanceTicks(createGame(text), [RIGHT, ...holdFor(LEFT, TICKS_PER_MOVE - 1)]);
+
+    expect(getSnapshot(game).guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it('opens a Door with a Key of its color, spending the Key and leaving floor', () => {
+    const text = levelText('code: TEST', '', '######', '#@yYE#', '######');
+    const snapshot = getSnapshot(
+      advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1)),
+    );
+
+    expect(snapshot.guy).toEqual({ x: 3, y: 1 });
+    expect(snapshot.tiles[1]?.[3]).toBe(FLOOR);
+    expect(snapshot.inventory.keys[KEY_COLOR.YELLOW]).toBe(0);
+  });
+
+  it("spends only one of several Keys of the Door's color", () => {
+    const text = levelText('code: TEST', '', '#######', '#@ggGE#', '#######');
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, 2 * TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).guy).toEqual({ x: 4, y: 1 });
+    expect(getSnapshot(game).inventory.keys[KEY_COLOR.GREEN]).toBe(1);
+  });
+
+  it.each([
+    [KEY_COLOR.RED, 'r', 'R'],
+    [KEY_COLOR.BLUE, 'b', 'B'],
+    [KEY_COLOR.YELLOW, 'y', 'Y'],
+    [KEY_COLOR.GREEN, 'g', 'G'],
+  ])('opens a %s Door (%s then %s) with a Key of its color', (color, keyChar, doorChar) => {
+    const text = levelText('code: TEST', '', '#####', `#@${keyChar}${doorChar}#`, '#####');
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).guy).toEqual({ x: 3, y: 1 });
+    expect(getSnapshot(game).inventory.keys[color]).toBe(0);
   });
 });

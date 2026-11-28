@@ -1,11 +1,21 @@
 import type { ValueOf } from 'src/types/utility';
 
+import { KEY_COLOR, type KeyColor } from './keys';
+
 export const TILE = {
   WALL: 'wall',
   FLOOR: 'floor',
   EXIT: 'exit',
   COLLECTIBLE: 'collectible',
   GATE: 'gate',
+  KEY_RED: 'key-red',
+  KEY_BLUE: 'key-blue',
+  KEY_YELLOW: 'key-yellow',
+  KEY_GREEN: 'key-green',
+  DOOR_RED: 'door-red',
+  DOOR_BLUE: 'door-blue',
+  DOOR_YELLOW: 'door-yellow',
+  DOOR_GREEN: 'door-green',
 } as const;
 
 export type Tile = ValueOf<typeof TILE>;
@@ -20,9 +30,41 @@ const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
   E: TILE.EXIT,
   '*': TILE.COLLECTIBLE,
   '=': TILE.GATE,
+  r: TILE.KEY_RED,
+  b: TILE.KEY_BLUE,
+  y: TILE.KEY_YELLOW,
+  g: TILE.KEY_GREEN,
+  R: TILE.DOOR_RED,
+  B: TILE.DOOR_BLUE,
+  Y: TILE.DOOR_YELLOW,
+  G: TILE.DOOR_GREEN,
 };
 
 /** Returns undefined for a character the legend does not define. */
 export function charToTile(char: string): Tile | undefined {
   return TILE_BY_CHAR[char];
+}
+
+const KEY_COLOR_BY_KEY_TILE: Partial<Record<Tile, KeyColor>> = {
+  [TILE.KEY_RED]: KEY_COLOR.RED,
+  [TILE.KEY_BLUE]: KEY_COLOR.BLUE,
+  [TILE.KEY_YELLOW]: KEY_COLOR.YELLOW,
+  [TILE.KEY_GREEN]: KEY_COLOR.GREEN,
+};
+
+const KEY_COLOR_BY_DOOR_TILE: Partial<Record<Tile, KeyColor>> = {
+  [TILE.DOOR_RED]: KEY_COLOR.RED,
+  [TILE.DOOR_BLUE]: KEY_COLOR.BLUE,
+  [TILE.DOOR_YELLOW]: KEY_COLOR.YELLOW,
+  [TILE.DOOR_GREEN]: KEY_COLOR.GREEN,
+};
+
+/** The color of a Key Tile, or undefined for any other Tile. */
+export function keyTileToKeyColor(tile: Tile): KeyColor | undefined {
+  return KEY_COLOR_BY_KEY_TILE[tile];
+}
+
+/** The color of a Door Tile, or undefined for any other Tile. */
+export function doorTileToKeyColor(tile: Tile): KeyColor | undefined {
+  return KEY_COLOR_BY_DOOR_TILE[tile];
 }

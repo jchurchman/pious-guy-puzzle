@@ -29,6 +29,16 @@ name: An optional name
 | `E`       | Exit                    |
 | `*`       | Collectible             |
 | `=`       | Gate                    |
+| `r`       | Red Key                 |
+| `b`       | Blue Key                |
+| `y`       | Yellow Key              |
+| `g`       | Green Key               |
+| `R`       | Red Door                |
+| `B`       | Blue Door               |
+| `Y`       | Yellow Door             |
+| `G`       | Green Door              |
+
+A Key is lower case and the Door it opens is the same letter in upper case.
 
 ## Errors
 
