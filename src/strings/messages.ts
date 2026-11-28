@@ -1,9 +1,20 @@
-import { KEY_COLOR, type KeyColor } from 'src/rules/keys';
+import { DEATH_REASON, type DeathReason } from 'src/rules/death';
+import { GEAR, type Gear, KEY_COLOR, type KeyColor } from 'src/rules/keys';
 
 /** Text the Player reads on screen. */
 export const MESSAGES = {
   LEVEL_COMPLETE: 'Level complete',
 } as const;
+
+/** What the Player reads after a Death, until the restarted Level is Started. */
+export const DEATH_MESSAGE: Readonly<Record<DeathReason, string>> = {
+  [DEATH_REASON.DROWNED]: 'Drowned',
+};
+
+/** The side panel's Inventory line for a Gear the Guy carries. */
+export const GEAR_LABEL: Readonly<Record<Gear, string>> = {
+  [GEAR.WATER]: 'Water Gear',
+};
 
 /** The side panel's heading: "Level 1", or "Level 1: <name>" when the Level has a name. */
 export function levelNumberToLabel(levelNumber: number, levelName: string | undefined): string {

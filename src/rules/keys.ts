@@ -11,9 +11,18 @@ export type KeyColor = ValueOf<typeof KEY_COLOR>;
 
 export type KeyCounts = Readonly<Record<KeyColor, number>>;
 
+/** Each Gear makes one kind of Hazard safe for the rest of the Level. */
+export const GEAR = {
+  WATER: 'water',
+} as const;
+
+export type Gear = ValueOf<typeof GEAR>;
+
 /** What the Guy carries in the current Level. */
 export interface Inventory {
   readonly keys: KeyCounts;
+  /** Whether he carries each Gear. */
+  readonly gear: Readonly<Record<Gear, boolean>>;
 }
 
 export function createInventory(): Inventory {
@@ -24,6 +33,7 @@ export function createInventory(): Inventory {
       [KEY_COLOR.YELLOW]: 0,
       [KEY_COLOR.GREEN]: 0,
     },
+    gear: { [GEAR.WATER]: false },
   };
 }
 
@@ -38,4 +48,12 @@ export function inventoryToInventoryWithKeyChange(
   change: number,
 ): Inventory {
   return { ...inventory, keys: { ...inventory.keys, [color]: inventory.keys[color] + change } };
+}
+
+export function hasGear(inventory: Inventory, gear: Gear): boolean {
+  return inventory.gear[gear];
+}
+
+export function inventoryToInventoryWithGear(inventory: Inventory, gear: Gear): Inventory {
+  return { ...inventory, gear: { ...inventory.gear, [gear]: true } };
 }

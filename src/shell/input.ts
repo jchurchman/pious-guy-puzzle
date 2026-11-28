@@ -11,20 +11,29 @@ const DIRECTION_BY_KEY: Readonly<Record<string, Direction>> = {
   KeyD: DIRECTION.RIGHT,
 };
 
-export interface DirectionInput {
+const RESTART_KEY = 'KeyR';
+
+export interface KeyboardInput {
   /** The direction to feed the next Tick, or null. Clears any tap made since the last call. */
   readonly takeDirection: () => Direction | null;
+  /** Whether R was pressed since the last call. */
+  readonly takeRestart: () => boolean;
 }
 
 /**
- * Listens to the keyboard. The most recently pressed held key wins; a key pressed and released
+ * Listens to the keyboard: movement keys and R. The most recently pressed held movement key wins; a key pressed and released
  * between two Ticks still counts for the next Tick, so quick taps are never lost.
  */
-export function makeDirectionInput(target: Window): DirectionInput {
+export function makeKeyboardInput(target: Window): KeyboardInput {
   const heldKeys: string[] = [];
   let tapped: Direction | null = null;
+  let restartPressed = false;
 
   target.addEventListener('keydown', (event) => {
+    if (event.code === RESTART_KEY && !event.repeat) {
+      restartPressed = true;
+      return;
+    }
     const direction = DIRECTION_BY_KEY[event.code];
     if (direction === undefined) {
       return;
@@ -51,6 +60,11 @@ export function makeDirectionInput(target: Window): DirectionInput {
       const direction = lastHeld === undefined ? tapped : (DIRECTION_BY_KEY[lastHeld] ?? null);
       tapped = null;
       return direction;
+    },
+    takeRestart: () => {
+      const pressed = restartPressed;
+      restartPressed = false;
+      return pressed;
     },
   };
 }

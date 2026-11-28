@@ -1,10 +1,14 @@
 import type { ValueOf } from 'src/types/utility';
 
+import { DEATH_REASON, type DeathReason } from './death';
 import { type Direction, positionToNeighbour } from './direction';
 import {
   createInventory,
+  GEAR,
   getKeyCount,
+  hasGear,
   type Inventory,
+  inventoryToInventoryWithGear,
   inventoryToInventoryWithKeyChange,
 } from './keys';
 import { levelTextToLevel } from './level';
@@ -21,6 +25,7 @@ export const GAME_STATUS = {
   NOT_STARTED: 'not-started',
   PLAYING: 'playing',
   COMPLETE: 'complete',
+  DEAD: 'dead',
 } as const;
 
 export type GameStatus = ValueOf<typeof GAME_STATUS>;
@@ -29,6 +34,7 @@ export interface Game {
   readonly tiles: readonly (readonly Tile[])[];
   readonly guy: Position;
   readonly status: GameStatus;
+  readonly deathReason: DeathReason | undefined;
   readonly levelName: string | undefined;
   readonly inventory: Inventory;
   /** Ticks left before the Guy may move again; 0 means he may move this Tick. */
@@ -40,6 +46,8 @@ export interface Snapshot {
   readonly tiles: readonly (readonly Tile[])[];
   readonly guy: Position;
   readonly status: GameStatus;
+  /** Why the Guy died, while status is DEAD; undefined otherwise. */
+  readonly deathReason: DeathReason | undefined;
   /** The Level's optional name from its file; undefined when it has none. */
   readonly levelName: string | undefined;
   /** How many Collectibles are left in the Level for the Guy to collect. */
@@ -56,6 +64,7 @@ export function createGame(levelText: string): Game {
     tiles: level.tiles,
     guy: level.guyStart,
     status: GAME_STATUS.NOT_STARTED,
+    deathReason: undefined,
     levelName: level.name,
     inventory: createInventory(),
     moveCooldown: 0,
@@ -87,13 +96,20 @@ function tileToTileAfterEntering(tile: Tile): Tile {
   const isPickedUpOrOpened =
     tile === TILE.COLLECTIBLE ||
     tile === TILE.GATE ||
+    tile === TILE.WATER_GEAR ||
     keyTileToKeyColor(tile) !== undefined ||
     doorTileToKeyColor(tile) !== undefined;
   return isPickedUpOrOpened ? TILE.FLOOR : tile;
 }
 
-/** The Inventory after the Guy enters a Tile: one Key more for a Key, one fewer for a Door. */
+/**
+ * The Inventory after the Guy enters a Tile: one Key more for a Key, one fewer for a Door, and
+ * the Gear for a Gear Tile.
+ */
 function inventoryToInventoryAfterEntering(inventory: Inventory, tile: Tile): Inventory {
+  if (tile === TILE.WATER_GEAR) {
+    return inventoryToInventoryWithGear(inventory, GEAR.WATER);
+  }
   const keyColor = keyTileToKeyColor(tile);
   if (keyColor !== undefined) {
     return inventoryToInventoryWithKeyChange(inventory, keyColor, 1);
@@ -126,15 +142,25 @@ function moveGuy(game: Game, direction: Direction): Game {
   if (targetTile === undefined || !isEnterable(game, targetTile)) {
     return spent;
   }
-  const status = targetTile === TILE.EXIT ? GAME_STATUS.COMPLETE : game.status;
   const tiles = replaceTileAt(game.tiles, target, tileToTileAfterEntering(targetTile));
   const inventory = inventoryToInventoryAfterEntering(game.inventory, targetTile);
-  return { ...spent, guy: target, status, tiles, inventory };
+  return gameToGameAfterEntering({ ...spent, guy: target, tiles, inventory }, targetTile);
+}
+
+/** Entering the Exit completes the Level; entering Water without Water Gear drowns the Guy. */
+function gameToGameAfterEntering(game: Game, tile: Tile): Game {
+  if (tile === TILE.EXIT) {
+    return { ...game, status: GAME_STATUS.COMPLETE };
+  }
+  if (tile === TILE.WATER && !hasGear(game.inventory, GEAR.WATER)) {
+    return { ...game, status: GAME_STATUS.DEAD, deathReason: DEATH_REASON.DROWNED };
+  }
+  return game;
 }
 
 /** Steps the game one Tick, given the direction held during that Tick, or null for none. */
 export function advanceGame(game: Game, direction: Direction | null): Game {
-  if (game.status === GAME_STATUS.COMPLETE) {
+  if (game.status === GAME_STATUS.COMPLETE || game.status === GAME_STATUS.DEAD) {
     return game;
   }
   if (game.status === GAME_STATUS.NOT_STARTED && direction === null) {
@@ -152,6 +178,7 @@ export function getSnapshot(game: Game): Snapshot {
     tiles: game.tiles,
     guy: game.guy,
     status: game.status,
+    deathReason: game.deathReason,
     levelName: game.levelName,
     collectiblesNeeded: countCollectibles(game.tiles),
     inventory: game.inventory,

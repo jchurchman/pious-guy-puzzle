@@ -37,6 +37,8 @@ name: An optional name
 | `B`       | Blue Door               |
 | `Y`       | Yellow Door             |
 | `G`       | Green Door              |
+| `~`       | Water                   |
+| `^`       | Water Gear              |
 
 A Key is lower case and the Door it opens is the same letter in upper case.
 

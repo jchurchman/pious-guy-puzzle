@@ -4,6 +4,7 @@ import type { Position } from 'src/rules/position';
 import { doorTileToKeyColor, keyTileToKeyColor, TILE, type Tile } from 'src/rules/tiles';
 import { FOG_SIZE, VISIBILITY, type Visibility } from 'src/rules/vision';
 
+import { GEAR_ART, WATER_COLOR } from './gearArt';
 import { KEY_ART } from './keyArt';
 
 const TILE_SIZE_PX = 32;
@@ -17,6 +18,8 @@ const TILE_COLOR: Readonly<Record<Tile, string>> = {
   [TILE.EXIT]: '#3a9d5d',
   [TILE.COLLECTIBLE]: '#d9d4c7',
   [TILE.GATE]: '#7a5aa6',
+  [TILE.WATER]: WATER_COLOR,
+  [TILE.WATER_GEAR]: '#d9d4c7',
   [TILE.KEY_RED]: '#d9d4c7',
   [TILE.KEY_BLUE]: '#d9d4c7',
   [TILE.KEY_YELLOW]: '#d9d4c7',
@@ -32,6 +35,7 @@ const SYMBOL_INSET_PX = 9;
 const GATE_BAR_COUNT = 3;
 const KEY_SYMBOL_FONT = 'bold 18px sans-serif';
 const DOOR_SYMBOL_COLOR = '#f4f1ea';
+const WATER_SYMBOL = '≈';
 /** Fog hides what is on its Tiles, so every Fog Tile gets the same dimmed color. */
 const FOG_COLOR = '#6b6862';
 /** Positions outside the Level, and anything beyond the Fog, are drawn as empty. */
@@ -71,6 +75,21 @@ function drawGateSymbol(context: CanvasRenderingContext2D, left: number, top: nu
   }
 }
 
+/** A text glyph centered on the Tile. */
+function drawGlyph(
+  context: CanvasRenderingContext2D,
+  left: number,
+  top: number,
+  glyphColor: string,
+  glyph: string,
+): void {
+  context.fillStyle = glyphColor;
+  context.font = KEY_SYMBOL_FONT;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(glyph, left + TILE_SIZE_PX / 2, top + TILE_SIZE_PX / 2);
+}
+
 function drawKeyColorSymbol(
   context: CanvasRenderingContext2D,
   left: number,
@@ -78,11 +97,17 @@ function drawKeyColorSymbol(
   symbolColor: string,
   color: KeyColor,
 ): void {
-  context.fillStyle = symbolColor;
-  context.font = KEY_SYMBOL_FONT;
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.fillText(KEY_ART[color].symbol, left + TILE_SIZE_PX / 2, top + TILE_SIZE_PX / 2);
+  drawGlyph(context, left, top, symbolColor, KEY_ART[color].symbol);
+}
+
+/** Light waves on the Water's color. */
+function drawWaterSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
+  drawGlyph(context, left, top, DOOR_SYMBOL_COLOR, WATER_SYMBOL);
+}
+
+/** The Water Gear's symbol in its color on floor. */
+function drawWaterGearSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
+  drawGlyph(context, left, top, GEAR_ART.water.color, GEAR_ART.water.symbol);
 }
 
 /** A Key is its color's symbol on floor; a Door is its color with the symbol in light. */
@@ -109,6 +134,8 @@ type SymbolDrawer = (context: CanvasRenderingContext2D, left: number, top: numbe
 const SYMBOL_DRAWER: Partial<Record<Tile, SymbolDrawer>> = {
   [TILE.COLLECTIBLE]: drawCollectibleSymbol,
   [TILE.GATE]: drawGateSymbol,
+  [TILE.WATER]: drawWaterSymbol,
+  [TILE.WATER_GEAR]: drawWaterGearSymbol,
 };
 
 function drawSymbol(

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import placeholderLevelText from 'levels/placeholder.txt?raw';
+import { DEATH_REASON } from 'src/rules/death';
 import { DIRECTION, type Direction } from 'src/rules/direction';
 import {
   advanceGame,
@@ -10,7 +11,7 @@ import {
   getSnapshot,
   TICKS_PER_MOVE,
 } from 'src/rules/game';
-import { KEY_COLOR } from 'src/rules/keys';
+import { GEAR, KEY_COLOR } from 'src/rules/keys';
 import { TILE } from 'src/rules/tiles';
 import { VISIBILITY, type Visibility } from 'src/rules/vision';
 
@@ -475,5 +476,69 @@ describe('opening Doors', () => {
 
     expect(getSnapshot(game).guy).toEqual({ x: 3, y: 1 });
     expect(getSnapshot(game).inventory.keys[color]).toBe(0);
+  });
+});
+
+describe('drowning in Water', () => {
+  const text = levelText('code: TEST', '', '#####', '#@~E#', '#####');
+
+  it('is a Death with the reason drowned when the Guy enters Water without Water Gear', () => {
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.status).toBe(GAME_STATUS.DEAD);
+    expect(snapshot.deathReason).toBe(DEATH_REASON.DROWNED);
+    expect(snapshot.guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it('reports no Death reason while the Guy is alive', () => {
+    expect(getSnapshot(createGame(text)).deathReason).toBeUndefined();
+    expect(getSnapshot(advanceGame(createGame(text), LEFT)).deathReason).toBeUndefined();
+  });
+
+  it('advances nothing after a Death', () => {
+    const dead = advanceGame(createGame(text), RIGHT);
+
+    expect(getSnapshot(advanceTicks(dead, holdFor(RIGHT, 10)))).toEqual(getSnapshot(dead));
+  });
+
+  it('restarts from the beginning, frozen until the next move, when the Level is started again', () => {
+    const playedThenDead = advanceGame(createGame(text), RIGHT);
+    const restarted = createGame(text);
+
+    expect(getSnapshot(playedThenDead).status).toBe(GAME_STATUS.DEAD);
+    expect(getSnapshot(restarted).status).toBe(GAME_STATUS.NOT_STARTED);
+    expect(getSnapshot(restarted).guy).toEqual({ x: 1, y: 1 });
+  });
+});
+
+describe('Water Gear', () => {
+  const text = levelText('code: TEST', '', '#######', '#@^~~E#', '#######');
+
+  it('starts the Guy without Water Gear', () => {
+    expect(getSnapshot(createGame(text)).inventory.gear[GEAR.WATER]).toBe(false);
+  });
+
+  it('picks up Water Gear the Guy steps onto, leaving floor behind', () => {
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.tiles[1]?.[2]).toBe(FLOOR);
+    expect(snapshot.inventory.gear[GEAR.WATER]).toBe(true);
+  });
+
+  it('lets the Guy walk through Water, which stays Water, for the rest of the Level', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, 2 * TICKS_PER_MOVE + 1));
+    const snapshot = getSnapshot(game);
+
+    expect(snapshot.guy).toEqual({ x: 4, y: 1 });
+    expect(snapshot.status).toBe(GAME_STATUS.PLAYING);
+    expect(snapshot.tiles[1]?.[3]).toBe(TILE.WATER);
+    expect(snapshot.tiles[1]?.[4]).toBe(TILE.WATER);
+    expect(snapshot.inventory.gear[GEAR.WATER]).toBe(true);
+  });
+
+  it('carries the Guy across Water to the Exit', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, 3 * TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).status).toBe(GAME_STATUS.COMPLETE);
   });
 });

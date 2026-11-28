@@ -1,11 +1,13 @@
 import type { Snapshot } from 'src/rules/game';
-import { getKeyCount, type KeyColor } from 'src/rules/keys';
+import { type Gear, getKeyCount, hasGear, type KeyColor } from 'src/rules/keys';
 import {
   collectiblesNeededToLabel,
+  GEAR_LABEL,
   keyCountToLabel,
   levelNumberToLabel,
 } from 'src/strings/messages';
 
+import { GEAR_ART, GEARS } from './gearArt';
 import { KEY_ART, KEY_COLORS } from './keyArt';
 
 /** Until the Level Sequence exists, the single playable Level is Level 1. */
@@ -15,6 +17,7 @@ export interface PanelElements {
   readonly levelLabel: HTMLElement;
   readonly collectiblesLabel: HTMLElement;
   readonly keyCountLabels: Readonly<Record<KeyColor, HTMLElement>>;
+  readonly gearRows: Readonly<Record<Gear, HTMLElement>>;
 }
 
 /** Fills the Inventory list with one row per Key color: its symbol, then a count label. */
@@ -34,6 +37,21 @@ export function createKeyCountLabels(
   return Object.fromEntries(entries) as Record<KeyColor, HTMLElement>;
 }
 
+/** Adds one hidden Inventory row per Gear: its symbol and name, shown while the Guy carries it. */
+export function createGearRows(inventoryList: HTMLElement): Readonly<Record<Gear, HTMLElement>> {
+  const entries = GEARS.map((gear) => {
+    const row: HTMLElement = document.createElement('li');
+    const symbol = document.createElement('span');
+    symbol.textContent = GEAR_ART[gear].symbol;
+    symbol.style.color = GEAR_ART[gear].color;
+    row.append(symbol, ' ', GEAR_LABEL[gear]);
+    row.hidden = true;
+    inventoryList.append(row);
+    return [gear, row] as const;
+  });
+  return Object.fromEntries(entries) as Record<Gear, HTMLElement>;
+}
+
 /** Touches the DOM only when the text changes. */
 function setText(element: HTMLElement, text: string): void {
   if (element.textContent !== text) {
@@ -48,5 +66,8 @@ export function drawPanel(panel: PanelElements, snapshot: Snapshot): void {
   for (const color of KEY_COLORS) {
     const keyCount = getKeyCount(snapshot.inventory, color);
     setText(panel.keyCountLabels[color], keyCountToLabel(color, keyCount));
+  }
+  for (const gear of GEARS) {
+    panel.gearRows[gear].hidden = !hasGear(snapshot.inventory, gear);
   }
 }
