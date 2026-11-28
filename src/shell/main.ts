@@ -11,8 +11,9 @@ import { drawSnapshot } from './renderer';
 const canvas = document.querySelector<HTMLCanvasElement>('#game');
 const message = document.querySelector<HTMLElement>('#message');
 const levelLabel = document.querySelector<HTMLElement>('#level-label');
+const collectiblesLabel = document.querySelector<HTMLElement>('#collectibles-label');
 
-if (canvas !== null && message !== null && levelLabel !== null) {
+if (canvas !== null && message !== null && levelLabel !== null && collectiblesLabel !== null) {
   const input = makeDirectionInput(window);
   let game = createGame(placeholderLevelText);
   let motion = createGuyMotion(getSnapshot(game).guy);
@@ -25,7 +26,7 @@ if (canvas !== null && message !== null && levelLabel !== null) {
     onFrame: (tickFraction) => {
       const snapshot = getSnapshot(game);
       drawSnapshot(canvas, snapshot, getGuyDrawPosition(motion, tickFraction));
-      drawPanel(levelLabel, snapshot);
+      drawPanel({ levelLabel, collectiblesLabel }, snapshot);
       message.textContent = snapshot.status === GAME_STATUS.COMPLETE ? MESSAGES.LEVEL_COMPLETE : '';
     },
   });

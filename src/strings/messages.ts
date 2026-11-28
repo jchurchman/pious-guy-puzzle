@@ -8,3 +8,8 @@ export function levelNumberToLabel(levelNumber: number, levelName: string | unde
   const label = `Level ${levelNumber}`;
   return levelName === undefined ? label : `${label}: ${levelName}`;
 }
+
+/** The side panel's Collectible count: how many the Guy still has to collect. */
+export function collectiblesNeededToLabel(collectiblesNeeded: number): string {
+  return `Collectibles needed: ${collectiblesNeeded}`;
+}

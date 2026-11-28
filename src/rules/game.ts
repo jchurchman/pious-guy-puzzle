@@ -35,6 +35,8 @@ export interface Snapshot {
   readonly status: GameStatus;
   /** The Level's optional name from its file; undefined when it has none. */
   readonly levelName: string | undefined;
+  /** How many Collectibles are left in the Level for the Guy to collect. */
+  readonly collectiblesNeeded: number;
   /** Which of the FOG_SIZE × FOG_SIZE positions centered on the Guy are Viewport, Fog or outside. */
   readonly vision: readonly (readonly Visibility[])[];
 }
@@ -55,23 +57,43 @@ function getTileAt(game: Game, position: Position): Tile | undefined {
   return game.tiles[position.y]?.[position.x];
 }
 
-function isWalkable(tile: Tile | undefined): boolean {
-  return tile !== undefined && tile !== TILE.WALL;
+/** Whether the Guy may enter a Tile: not a wall, and not the Gate while Collectibles remain. */
+function isEnterable(game: Game, tile: Tile): boolean {
+  if (tile === TILE.WALL) {
+    return false;
+  }
+  return tile !== TILE.GATE || countCollectibles(game.tiles) === 0;
+}
+
+/** The Tile the Guy leaves behind on entering a Tile: floor, if he picked it up or opened it. */
+function tileToTileAfterEntering(tile: Tile): Tile {
+  return tile === TILE.COLLECTIBLE || tile === TILE.GATE ? TILE.FLOOR : tile;
+}
+
+function replaceTileAt(tiles: Game['tiles'], position: Position, tile: Tile): Game['tiles'] {
+  return tiles.map((row, y) =>
+    y === position.y ? row.map((current, x) => (x === position.x ? tile : current)) : row,
+  );
+}
+
+function countCollectibles(tiles: Game['tiles']): number {
+  return tiles.flat().filter((tile) => tile === TILE.COLLECTIBLE).length;
 }
 
 /**
- * Moves the Guy one Tile, unless a wall or the Level's edge is in the way. Either way the move
- * is spent: he waits out TICKS_PER_MOVE before he can try again.
+ * Moves the Guy one Tile, unless a wall, the closed Gate or the Level's edge is in the way. Either
+ * way the move is spent: he waits out TICKS_PER_MOVE before he can try again.
  */
 function moveGuy(game: Game, direction: Direction): Game {
   const target = positionToNeighbour(game.guy, direction);
   const targetTile = getTileAt(game, target);
   const spent = { ...game, moveCooldown: TICKS_PER_MOVE - 1 };
-  if (!isWalkable(targetTile)) {
+  if (targetTile === undefined || !isEnterable(game, targetTile)) {
     return spent;
   }
   const status = targetTile === TILE.EXIT ? GAME_STATUS.COMPLETE : game.status;
-  return { ...spent, guy: target, status };
+  const tiles = replaceTileAt(game.tiles, target, tileToTileAfterEntering(targetTile));
+  return { ...spent, guy: target, status, tiles };
 }
 
 /** Steps the game one Tick, given the direction held during that Tick, or null for none. */
@@ -95,6 +117,7 @@ export function getSnapshot(game: Game): Snapshot {
     guy: game.guy,
     status: game.status,
     levelName: game.levelName,
+    collectiblesNeeded: countCollectibles(game.tiles),
     vision: getVision(game.tiles, game.guy),
   };
 }

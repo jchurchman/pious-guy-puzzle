@@ -1,13 +1,23 @@
 import type { Snapshot } from 'src/rules/game';
-import { levelNumberToLabel } from 'src/strings/messages';
+import { collectiblesNeededToLabel, levelNumberToLabel } from 'src/strings/messages';
 
 /** Until the Level Sequence exists, the single playable Level is Level 1. */
 const LEVEL_NUMBER = 1;
 
-/** Writes the side panel's text, touching the DOM only when the text changes. */
-export function drawPanel(levelLabel: HTMLElement, snapshot: Snapshot): void {
-  const text = levelNumberToLabel(LEVEL_NUMBER, snapshot.levelName);
-  if (levelLabel.textContent !== text) {
-    levelLabel.textContent = text;
+export interface PanelElements {
+  readonly levelLabel: HTMLElement;
+  readonly collectiblesLabel: HTMLElement;
+}
+
+/** Touches the DOM only when the text changes. */
+function setText(element: HTMLElement, text: string): void {
+  if (element.textContent !== text) {
+    element.textContent = text;
   }
+}
+
+/** Writes the side panel's text. */
+export function drawPanel(panel: PanelElements, snapshot: Snapshot): void {
+  setText(panel.levelLabel, levelNumberToLabel(LEVEL_NUMBER, snapshot.levelName));
+  setText(panel.collectiblesLabel, collectiblesNeededToLabel(snapshot.collectiblesNeeded));
 }

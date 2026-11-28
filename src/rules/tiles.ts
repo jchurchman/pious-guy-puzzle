@@ -4,6 +4,8 @@ export const TILE = {
   WALL: 'wall',
   FLOOR: 'floor',
   EXIT: 'exit',
+  COLLECTIBLE: 'collectible',
+  GATE: 'gate',
 } as const;
 
 export type Tile = ValueOf<typeof TILE>;
@@ -16,6 +18,8 @@ const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
   '.': TILE.FLOOR,
   [GUY_START_CHAR]: TILE.FLOOR,
   E: TILE.EXIT,
+  '*': TILE.COLLECTIBLE,
+  '=': TILE.GATE,
 };
 
 /** Returns undefined for a character the legend does not define. */

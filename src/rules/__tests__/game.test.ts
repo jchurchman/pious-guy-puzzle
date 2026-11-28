@@ -339,3 +339,57 @@ describe('what the Player can see', () => {
     expect(getSnapshot(moved).vision).toEqual(CORNER_PICTURE);
   });
 });
+
+describe('collecting Collectibles', () => {
+  const text = levelText('code: TEST', '', '#######', '#.@**.#', '#######');
+
+  it('reports every Collectible in the Level as still needed at the start', () => {
+    expect(getSnapshot(createGame(text)).collectiblesNeeded).toBe(2);
+  });
+
+  it('collects a Collectible the Guy steps onto, leaving floor behind', () => {
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.guy).toEqual({ x: 3, y: 1 });
+    expect(snapshot.tiles[1]?.[3]).toBe(FLOOR);
+    expect(snapshot.collectiblesNeeded).toBe(1);
+  });
+
+  it('reports none needed once the Guy has collected them all', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).collectiblesNeeded).toBe(0);
+  });
+});
+
+describe('passing through the Gate', () => {
+  const text = levelText('code: TEST', '', '#######', '#*@=E.#', '#######');
+
+  it('blocks the Guy while a Collectible remains', () => {
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.guy).toEqual({ x: 2, y: 1 });
+    expect(snapshot.tiles[1]?.[3]).toBe(TILE.GATE);
+  });
+
+  it('makes the Guy wait out TICKS_PER_MOVE after the Gate blocks him', () => {
+    const game = advanceTicks(createGame(text), [RIGHT, ...holdFor(LEFT, TICKS_PER_MOVE - 1)]);
+
+    expect(getSnapshot(game).guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it('opens when the Guy enters it with no Collectibles remaining, leaving floor', () => {
+    const inputs = [LEFT, ...holdFor(null, TICKS_PER_MOVE - 1), ...holdFor(RIGHT, TICKS_PER_MOVE)];
+    const atGate = advanceTicks(createGame(text), [...inputs, RIGHT]);
+
+    expect(getSnapshot(atGate).guy).toEqual({ x: 3, y: 1 });
+    expect(getSnapshot(atGate).tiles[1]?.[3]).toBe(FLOOR);
+  });
+
+  it('lets the Guy on to the Exit through an opened Gate', () => {
+    const text = levelText('code: TEST', '', '#####', '#@=E#', '#####');
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).status).toBe(GAME_STATUS.COMPLETE);
+  });
+});

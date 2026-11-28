@@ -27,6 +27,8 @@ name: An optional name
 | `.`       | Floor                   |
 | `@`       | The Guy's start (floor) |
 | `E`       | Exit                    |
+| `*`       | Collectible             |
+| `=`       | Gate                    |
 
 ## Errors
 
