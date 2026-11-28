@@ -4,6 +4,8 @@ import { charToTile, GUY_START_CHAR, type Tile } from './tiles';
 export interface Level {
   readonly tiles: readonly (readonly Tile[])[];
   readonly guyStart: Position;
+  /** The optional name from the header; undefined when the file sets none. */
+  readonly name: string | undefined;
 }
 
 /** One line of a Level file, with its 1-based line number for error messages. */
@@ -81,9 +83,21 @@ function checkLevelCode(headerLines: readonly FileLine[], entries: readonly Head
   }
 }
 
-/** The header is checked but not yet kept: nothing reads the Level Code or name so far. */
-function checkHeader(headerLines: readonly FileLine[]): void {
-  checkLevelCode(headerLines, headerLines.map(headerLineToEntry));
+/** A blank name counts as no name. */
+function getLevelName(entries: readonly HeaderEntry[]): string | undefined {
+  const name = entries.find((entry) => entry.key === HEADER_KEY.NAME)?.value;
+  return name === '' ? undefined : name;
+}
+
+/** What the header gives a Level. The Level Code is checked but not yet kept: nothing reads it. */
+interface LevelHeader {
+  readonly name: string | undefined;
+}
+
+function headerLinesToLevelHeader(headerLines: readonly FileLine[]): LevelHeader {
+  const entries = headerLines.map(headerLineToEntry);
+  checkLevelCode(headerLines, entries);
+  return { name: getLevelName(entries) };
 }
 
 /** A Guy start character found in the grid, with the line it is on. */
@@ -137,7 +151,7 @@ function checkGridIsRectangular(rows: readonly FileLine[]): void {
 
 export function levelTextToLevel(levelText: string): Level {
   const { headerLines, gridRows } = levelTextToSections(levelText);
-  checkHeader(headerLines);
+  const { name } = headerLinesToLevelHeader(headerLines);
   checkGridIsRectangular(gridRows);
-  return { tiles: gridRows.map(rowToTiles), guyStart: gridRowsToGuyStart(gridRows) };
+  return { tiles: gridRows.map(rowToTiles), guyStart: gridRowsToGuyStart(gridRows), name };
 }

@@ -5,12 +5,14 @@ import { MESSAGES } from 'src/strings/messages';
 import { makeDirectionInput } from './input';
 import { startLoop } from './loop';
 import { advanceGuyMotion, createGuyMotion, getGuyDrawPosition } from './motion';
+import { drawPanel } from './panel';
 import { drawSnapshot } from './renderer';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game');
 const message = document.querySelector<HTMLElement>('#message');
+const levelLabel = document.querySelector<HTMLElement>('#level-label');
 
-if (canvas !== null && message !== null) {
+if (canvas !== null && message !== null && levelLabel !== null) {
   const input = makeDirectionInput(window);
   let game = createGame(placeholderLevelText);
   let motion = createGuyMotion(getSnapshot(game).guy);
@@ -23,6 +25,7 @@ if (canvas !== null && message !== null) {
     onFrame: (tickFraction) => {
       const snapshot = getSnapshot(game);
       drawSnapshot(canvas, snapshot, getGuyDrawPosition(motion, tickFraction));
+      drawPanel(levelLabel, snapshot);
       message.textContent = snapshot.status === GAME_STATUS.COMPLETE ? MESSAGES.LEVEL_COMPLETE : '';
     },
   });

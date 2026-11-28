@@ -4,9 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pious Guy Puzzle</title>
+    <style>
+      #play {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+      }
+    </style>
   </head>
   <body>
-    <canvas id="game"></canvas>
+    <div id="play">
+      <canvas id="game"></canvas>
+      <aside id="panel">
+        <h2 id="level-label"></h2>
+      </aside>
+    </div>
     <p id="message" role="status"></p>
     <script type="module" src="/src/shell/main.ts"></script>
   </body>

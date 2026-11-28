@@ -39,6 +39,22 @@ describe('starting a game from Level text', () => {
     expect(getSnapshot(createGame(file)).tiles).toHaveLength(3);
   });
 
+  it('reports the Level name its file sets', () => {
+    const file = levelText('code: TEST', 'name: First Steps', '', '###', '#@#', '###');
+
+    expect(getSnapshot(createGame(file)).levelName).toBe('First Steps');
+  });
+
+  it('reports no Level name when its file sets none', () => {
+    expect(getSnapshot(createGame(text)).levelName).toBeUndefined();
+  });
+
+  it('reports no Level name when its file leaves the name blank', () => {
+    const file = levelText('code: TEST', 'name:   ', '', '###', '#@#', '###');
+
+    expect(getSnapshot(createGame(file)).levelName).toBeUndefined();
+  });
+
   it('loads the placeholder Level the shell draws', () => {
     expect(getSnapshot(createGame(placeholderLevelText)).guy).toEqual({ x: 2, y: 2 });
   });

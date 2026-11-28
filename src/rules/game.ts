@@ -22,6 +22,7 @@ export interface Game {
   readonly tiles: readonly (readonly Tile[])[];
   readonly guy: Position;
   readonly status: GameStatus;
+  readonly levelName: string | undefined;
   /** Ticks left before the Guy may move again; 0 means he may move this Tick. */
   readonly moveCooldown: number;
 }
@@ -31,6 +32,8 @@ export interface Snapshot {
   readonly tiles: readonly (readonly Tile[])[];
   readonly guy: Position;
   readonly status: GameStatus;
+  /** The Level's optional name from its file; undefined when it has none. */
+  readonly levelName: string | undefined;
 }
 
 export function createGame(levelText: string): Game {
@@ -39,6 +42,7 @@ export function createGame(levelText: string): Game {
     tiles: level.tiles,
     guy: level.guyStart,
     status: GAME_STATUS.NOT_STARTED,
+    levelName: level.name,
     moveCooldown: 0,
   };
 }
@@ -83,5 +87,5 @@ export function advanceGame(game: Game, direction: Direction | null): Game {
 }
 
 export function getSnapshot(game: Game): Snapshot {
-  return { tiles: game.tiles, guy: game.guy, status: game.status };
+  return { tiles: game.tiles, guy: game.guy, status: game.status, levelName: game.levelName };
 }
