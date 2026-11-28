@@ -11,6 +11,7 @@ import {
   TICKS_PER_MOVE,
 } from 'src/rules/game';
 import { TILE } from 'src/rules/tiles';
+import { VISIBILITY, type Visibility } from 'src/rules/vision';
 
 const { WALL, FLOOR, EXIT } = TILE;
 
@@ -233,5 +234,108 @@ describe('rejecting a malformed Level file', () => {
     expect(startFrom('code: TEST', '###', '#@#', '###')).toThrow(
       'Lines 1-4: no blank line separates the header from the grid',
     );
+  });
+});
+
+describe('what the Player can see', () => {
+  /** A square Level of floor, `size` Tiles a side, with the Guy starting at `guy`. */
+  function openLevelText(size: number, guy: { x: number; y: number }): string {
+    const rows = Array.from({ length: size }, (_, y) =>
+      Array.from({ length: size }, (_, x) => (x === guy.x && y === guy.y ? '@' : '.')).join(''),
+    );
+    return levelText('code: TEST', '', ...rows);
+  }
+
+  const VISIBILITY_BY_CHAR = { v: VISIBILITY.VIEWPORT, f: VISIBILITY.FOG, o: VISIBILITY.OUTSIDE };
+
+  /** One string per row: v Viewport, f Fog, o outside the Level. */
+  function visibilityPicture(...rows: string[]): Visibility[][] {
+    return rows.map((row) =>
+      [...row].map((char) => VISIBILITY_BY_CHAR[char as keyof typeof VISIBILITY_BY_CHAR]),
+    );
+  }
+
+  function getVisionAt(text: string): Visibility[][] {
+    return getSnapshot(createGame(text)).vision.map((row) => [...row]);
+  }
+
+  it('reports a Viewport ringed by Fog when the Guy is far from the edges', () => {
+    expect(getVisionAt(openLevelText(13, { x: 6, y: 6 }))).toEqual(
+      visibilityPicture(
+        'fffffffffff',
+        'fffffffffff',
+        'ffvvvvvvvff',
+        'ffvvvvvvvff',
+        'ffvvvvvvvff',
+        'ffvvvvvvvff',
+        'ffvvvvvvvff',
+        'ffvvvvvvvff',
+        'ffvvvvvvvff',
+        'fffffffffff',
+        'fffffffffff',
+      ),
+    );
+  });
+  const CORNER_PICTURE = visibilityPicture(
+    'ooooooooooo',
+    'ooooooooooo',
+    'ooooooooooo',
+    'ooooooooooo',
+    'ooooooooooo',
+    'ooooovvvvff',
+    'ooooovvvvff',
+    'ooooovvvvff',
+    'ooooovvvvff',
+    'oooooffffff',
+    'oooooffffff',
+  );
+
+  it('reports positions beyond a corner of the Level as outside', () => {
+    expect(getVisionAt(openLevelText(13, { x: 0, y: 0 }))).toEqual(CORNER_PICTURE);
+  });
+
+  it('reports positions beyond an edge of the Level as outside', () => {
+    expect(getVisionAt(openLevelText(13, { x: 12, y: 6 }))).toEqual(
+      visibilityPicture(
+        'ffffffooooo',
+        'ffffffooooo',
+        'ffvvvvooooo',
+        'ffvvvvooooo',
+        'ffvvvvooooo',
+        'ffvvvvooooo',
+        'ffvvvvooooo',
+        'ffvvvvooooo',
+        'ffvvvvooooo',
+        'ffffffooooo',
+        'ffffffooooo',
+      ),
+    );
+  });
+
+  it('reports no Fog when the whole Level fits in the Viewport', () => {
+    const inside = 'oooovvvoooo';
+    const outside = 'ooooooooooo';
+
+    expect(getVisionAt(openLevelText(3, { x: 1, y: 1 }))).toEqual(
+      visibilityPicture(
+        outside,
+        outside,
+        outside,
+        outside,
+        inside,
+        inside,
+        inside,
+        outside,
+        outside,
+        outside,
+        outside,
+      ),
+    );
+  });
+
+  it('keeps the area centered on the Guy after he moves', () => {
+    const moved = advanceGame(createGame(openLevelText(13, { x: 1, y: 0 })), LEFT);
+
+    expect(getSnapshot(moved).vision).toEqual(CORNER_PICTURE);
   });
 });

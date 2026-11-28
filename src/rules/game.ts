@@ -4,6 +4,7 @@ import { type Direction, positionToNeighbour } from './direction';
 import { levelTextToLevel } from './level';
 import type { Position } from './position';
 import { TILE, type Tile } from './tiles';
+import { getVision, type Visibility } from './vision';
 
 export const TICKS_PER_SECOND = 20;
 
@@ -34,6 +35,8 @@ export interface Snapshot {
   readonly status: GameStatus;
   /** The Level's optional name from its file; undefined when it has none. */
   readonly levelName: string | undefined;
+  /** Which of the FOG_SIZE × FOG_SIZE positions centered on the Guy are Viewport, Fog or outside. */
+  readonly vision: readonly (readonly Visibility[])[];
 }
 
 export function createGame(levelText: string): Game {
@@ -87,5 +90,11 @@ export function advanceGame(game: Game, direction: Direction | null): Game {
 }
 
 export function getSnapshot(game: Game): Snapshot {
-  return { tiles: game.tiles, guy: game.guy, status: game.status, levelName: game.levelName };
+  return {
+    tiles: game.tiles,
+    guy: game.guy,
+    status: game.status,
+    levelName: game.levelName,
+    vision: getVision(game.tiles, game.guy),
+  };
 }
