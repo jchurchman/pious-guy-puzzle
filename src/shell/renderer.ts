@@ -1,0 +1,43 @@
+import type { Snapshot } from 'src/rules/game';
+import { TILE, type Tile } from 'src/rules/tiles';
+
+const TILE_SIZE_PX = 32;
+
+/** Placeholder art: flat colors only (ADR-0001). */
+const TILE_COLOR: Readonly<Record<Tile, string>> = {
+  [TILE.WALL]: '#555b66',
+  [TILE.FLOOR]: '#d9d4c7',
+  [TILE.EXIT]: '#3a9d5d',
+};
+const GUY_COLOR = '#c0504d';
+const GUY_INSET_PX = 6;
+
+function drawTiles(context: CanvasRenderingContext2D, snapshot: Snapshot): void {
+  snapshot.tiles.forEach((row, y) => {
+    row.forEach((tile, x) => {
+      context.fillStyle = TILE_COLOR[tile];
+      context.fillRect(x * TILE_SIZE_PX, y * TILE_SIZE_PX, TILE_SIZE_PX, TILE_SIZE_PX);
+    });
+  });
+}
+
+function drawGuy(context: CanvasRenderingContext2D, snapshot: Snapshot): void {
+  context.fillStyle = GUY_COLOR;
+  context.fillRect(
+    snapshot.guy.x * TILE_SIZE_PX + GUY_INSET_PX,
+    snapshot.guy.y * TILE_SIZE_PX + GUY_INSET_PX,
+    TILE_SIZE_PX - 2 * GUY_INSET_PX,
+    TILE_SIZE_PX - 2 * GUY_INSET_PX,
+  );
+}
+
+export function drawSnapshot(canvas: HTMLCanvasElement, snapshot: Snapshot): void {
+  const context = canvas.getContext('2d');
+  if (context === null) {
+    return;
+  }
+  canvas.width = (snapshot.tiles[0]?.length ?? 0) * TILE_SIZE_PX;
+  canvas.height = snapshot.tiles.length * TILE_SIZE_PX;
+  drawTiles(context, snapshot);
+  drawGuy(context, snapshot);
+}

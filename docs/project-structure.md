@@ -10,16 +10,18 @@
 
 ## Layout
 
-Planned; the scaffold ticket creates it. Update this file whenever the layout changes.
+Update this file whenever the layout changes. Folders marked (planned) don't exist yet.
 
 ```text
 src/
   rules/         the Game: pure, deterministic simulation and Level-file parsing (ADR-0002)
-  progression/   Level Sequence, Level Codes, settings, Best Times; storage port + adapters
+  progression/   (planned) Level Sequence, Level Codes, settings, Best Times; storage port + adapters
   shell/         real-time loop, input, canvas renderer, DOM screens (thin, untested)
-  strings/       text players read (except Hint messages, which live in Level files)
+  strings/       (planned) text players read (except Hint messages, which live in Level files)
   types/         types shared by more than one module
-levels/          plain-text Level files and their stored completion input scripts
+levels/          plain-text Level files (format and legend in levels/README.md) and, later, their
+                 stored completion input scripts
+index.html       the page the dev server and build start from
 docs/
   adr/           architecture decisions
   conventions/   coding conventions
