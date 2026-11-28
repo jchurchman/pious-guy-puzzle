@@ -10,6 +10,7 @@ export const TILE = {
   GATE: 'gate',
   WATER: 'water',
   WATER_GEAR: 'water-gear',
+  HINT: 'hint',
   KEY_RED: 'key-red',
   KEY_BLUE: 'key-blue',
   KEY_YELLOW: 'key-yellow',
@@ -23,6 +24,9 @@ export const TILE = {
 export type Tile = ValueOf<typeof TILE>;
 
 export const GUY_START_CHAR = '@';
+
+/** A digit is a Hint Tile; the digit names the header's `hint <digit>:` message it shows. */
+export const HINT_CHAR_PATTERN = /^[0-9]$/;
 
 /** The Level-file legend: one character per Tile. The Guy starts on floor. */
 const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
@@ -46,7 +50,7 @@ const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
 
 /** Returns undefined for a character the legend does not define. */
 export function charToTile(char: string): Tile | undefined {
-  return TILE_BY_CHAR[char];
+  return HINT_CHAR_PATTERN.test(char) ? TILE.HINT : TILE_BY_CHAR[char];
 }
 
 const KEY_COLOR_BY_KEY_TILE: Partial<Record<Tile, KeyColor>> = {

@@ -232,6 +232,18 @@ describe('rejecting a malformed Level file', () => {
     );
   });
 
+  it('rejects a Hint Tile whose message the header does not define, naming its line', () => {
+    expect(startFrom('code: TEST', 'hint 1: Hello.', '', '#####', '#@12#', '#####')).toThrow(
+      'Line 5: the Hint Tile "2" has no message "hint 2:"',
+    );
+  });
+
+  it('rejects a Hint Tile whose message is blank, naming its line', () => {
+    expect(startFrom('code: TEST', 'hint 1:  ', '', '####', '#@1#', '####')).toThrow(
+      'Line 5: the Hint Tile "1" has no message "hint 1:"',
+    );
+  });
+
   it('rejects a file with no blank line between the header and the grid', () => {
     expect(startFrom('code: TEST', '###', '#@#', '###')).toThrow(
       'Lines 1-4: no blank line separates the header from the grid',
@@ -540,5 +552,62 @@ describe('Water Gear', () => {
     const game = advanceTicks(createGame(text), holdFor(RIGHT, 3 * TICKS_PER_MOVE + 1));
 
     expect(getSnapshot(game).status).toBe(GAME_STATUS.COMPLETE);
+  });
+});
+
+describe('reading Hint Tiles', () => {
+  const text = levelText(
+    'code: TEST',
+    'hint 1: Walk on.',
+    'hint 2: Nearly there.',
+    '',
+    '#######',
+    '#@1.2E#',
+    '#######',
+  );
+
+  it('reports no Hint while the Guy is not on a Hint Tile', () => {
+    expect(getSnapshot(createGame(text)).hint).toBeUndefined();
+  });
+
+  it("reports a Hint Tile's message while the Guy stands on it", () => {
+    const game = advanceTicks(createGame(text), [RIGHT]);
+
+    expect(getSnapshot(game).hint).toBe('Walk on.');
+  });
+
+  it('keeps reporting the message for as long as the Guy stays on the Hint Tile', () => {
+    const game = advanceTicks(createGame(text), [RIGHT, ...holdFor(null, 10)]);
+
+    expect(getSnapshot(game).hint).toBe('Walk on.');
+  });
+
+  it('reports no Hint once the Guy steps off the Hint Tile', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).hint).toBeUndefined();
+  });
+
+  it('reports each Hint Tile with its own message', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, 2 * TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).hint).toBe('Nearly there.');
+  });
+
+  it('treats a Hint Tile as walkable floor that stays a Hint Tile', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+    const snapshot = getSnapshot(game);
+
+    expect(snapshot.guy).toEqual({ x: 3, y: 1 });
+    expect(snapshot.tiles[1]?.[2]).toBe(TILE.HINT);
+  });
+
+  it('shows the same message on every Hint Tile that refers to it', () => {
+    const file = levelText('code: TEST', 'hint 3: Again.', '', '#####', '#3@3#', '#####');
+    const left = advanceTicks(createGame(file), [LEFT]);
+    const right = advanceTicks(createGame(file), [RIGHT]);
+
+    expect(getSnapshot(left).hint).toBe('Again.');
+    expect(getSnapshot(right).hint).toBe('Again.');
   });
 });

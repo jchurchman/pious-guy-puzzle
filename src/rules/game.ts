@@ -11,7 +11,7 @@ import {
   inventoryToInventoryWithGear,
   inventoryToInventoryWithKeyChange,
 } from './keys';
-import { levelTextToLevel } from './level';
+import { type Hint, levelTextToLevel } from './level';
 import type { Position } from './position';
 import { doorTileToKeyColor, keyTileToKeyColor, TILE, type Tile } from './tiles';
 import { getVision, type Visibility } from './vision';
@@ -37,6 +37,7 @@ export interface Game {
   readonly deathReason: DeathReason | undefined;
   readonly levelName: string | undefined;
   readonly inventory: Inventory;
+  readonly hints: readonly Hint[];
   /** Ticks left before the Guy may move again; 0 means he may move this Tick. */
   readonly moveCooldown: number;
 }
@@ -54,6 +55,8 @@ export interface Snapshot {
   readonly collectiblesNeeded: number;
   /** The Keys the Guy carries, counted by color. */
   readonly inventory: Inventory;
+  /** The message of the Hint Tile the Guy stands on; undefined when he is on none. */
+  readonly hint: string | undefined;
   /** Which of the FOG_SIZE × FOG_SIZE positions centered on the Guy are Viewport, Fog or outside. */
   readonly vision: readonly (readonly Visibility[])[];
 }
@@ -67,6 +70,7 @@ export function createGame(levelText: string): Game {
     deathReason: undefined,
     levelName: level.name,
     inventory: createInventory(),
+    hints: level.hints,
     moveCooldown: 0,
   };
 }
@@ -173,6 +177,12 @@ export function advanceGame(game: Game, direction: Direction | null): Game {
   return moveGuy(playing, direction);
 }
 
+/** Hint Tiles never change, so the Hint under the Guy is found by his position alone. */
+function getHintAt(game: Game, position: Position): string | undefined {
+  return game.hints.find((hint) => hint.position.x === position.x && hint.position.y === position.y)
+    ?.message;
+}
+
 export function getSnapshot(game: Game): Snapshot {
   return {
     tiles: game.tiles,
@@ -182,6 +192,7 @@ export function getSnapshot(game: Game): Snapshot {
     levelName: game.levelName,
     collectiblesNeeded: countCollectibles(game.tiles),
     inventory: game.inventory,
+    hint: getHintAt(game, game.guy),
     vision: getVision(game.tiles, game.guy),
   };
 }

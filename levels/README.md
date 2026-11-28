@@ -14,10 +14,11 @@ name: An optional name
 
 ## Header
 
-| Key    | Required | Meaning                         |
-| ------ | -------- | ------------------------------- |
-| `code` | yes      | The Level Code: four letters    |
-| `name` | no       | Shown beside the Level's number |
+| Key            | Required                      | Meaning                               |
+| -------------- | ----------------------------- | ------------------------------------- |
+| `code`         | yes                           | The Level Code: four letters          |
+| `name`         | no                            | Shown beside the Level's number       |
+| `hint <digit>` | for each Hint Tile digit used | The message Hint Tile `<digit>` shows |
 
 ## Legend
 
@@ -39,12 +40,18 @@ name: An optional name
 | `G`       | Green Door              |
 | `~`       | Water                   |
 | `^`       | Water Gear              |
+| `0`–`9`   | Hint Tile (floor)       |
 
 A Key is lower case and the Door it opens is the same letter in upper case.
+
+A Hint Tile shows its message in the side panel while the Guy stands on it. Its digit refers to
+the header line with the same digit, e.g. `hint 1: Collect everything first.` for every `1` in the
+grid. Several Hint Tiles may share a digit and its message.
 
 ## Errors
 
 Starting a game from a malformed Level file throws an error naming the problem and its line, e.g.
 `Line 4: unknown Tile character "?"`. A file is malformed if it has no blank line after the
 header, an unknown header key, no Level Code or one that is not four letters, grid rows of
-unequal length, an unknown Tile character, or no Guy start or more than one.
+unequal length, an unknown Tile character, no Guy start or more than one, or a Hint Tile whose message the header
+leaves out or blank.

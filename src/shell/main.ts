@@ -13,13 +13,15 @@ const message = document.querySelector<HTMLElement>('#message');
 const levelLabel = document.querySelector<HTMLElement>('#level-label');
 const collectiblesLabel = document.querySelector<HTMLElement>('#collectibles-label');
 const inventoryList = document.querySelector<HTMLElement>('#inventory');
+const hintLabel = document.querySelector<HTMLElement>('#hint');
 
 if (
   canvas !== null &&
   message !== null &&
   levelLabel !== null &&
   collectiblesLabel !== null &&
-  inventoryList !== null
+  inventoryList !== null &&
+  hintLabel !== null
 ) {
   const keyCountLabels = createKeyCountLabels(inventoryList);
   const gearRows = createGearRows(inventoryList);
@@ -54,7 +56,7 @@ if (
     onFrame: (tickFraction) => {
       const snapshot = getSnapshot(game);
       drawSnapshot(canvas, snapshot, getGuyDrawPosition(motion, tickFraction));
-      drawPanel({ levelLabel, collectiblesLabel, keyCountLabels, gearRows }, snapshot);
+      drawPanel({ levelLabel, collectiblesLabel, keyCountLabels, gearRows, hintLabel }, snapshot);
       message.textContent =
         snapshot.status === GAME_STATUS.COMPLETE ? MESSAGES.LEVEL_COMPLETE : deathMessage;
     },

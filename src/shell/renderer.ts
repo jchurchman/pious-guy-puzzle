@@ -20,6 +20,7 @@ const TILE_COLOR: Readonly<Record<Tile, string>> = {
   [TILE.GATE]: '#7a5aa6',
   [TILE.WATER]: WATER_COLOR,
   [TILE.WATER_GEAR]: '#d9d4c7',
+  [TILE.HINT]: '#d9d4c7',
   [TILE.KEY_RED]: '#d9d4c7',
   [TILE.KEY_BLUE]: '#d9d4c7',
   [TILE.KEY_YELLOW]: '#d9d4c7',
@@ -36,6 +37,8 @@ const GATE_BAR_COUNT = 3;
 const KEY_SYMBOL_FONT = 'bold 18px sans-serif';
 const DOOR_SYMBOL_COLOR = '#f4f1ea';
 const WATER_SYMBOL = '≈';
+const HINT_SYMBOL = '?';
+const HINT_SYMBOL_COLOR = '#3d6fb0';
 /** Fog hides what is on its Tiles, so every Fog Tile gets the same dimmed color. */
 const FOG_COLOR = '#6b6862';
 /** Positions outside the Level, and anything beyond the Fog, are drawn as empty. */
@@ -110,6 +113,11 @@ function drawWaterGearSymbol(context: CanvasRenderingContext2D, left: number, to
   drawGlyph(context, left, top, GEAR_ART.water.color, GEAR_ART.water.symbol);
 }
 
+/** A question mark on floor. */
+function drawHintSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
+  drawGlyph(context, left, top, HINT_SYMBOL_COLOR, HINT_SYMBOL);
+}
+
 /** A Key is its color's symbol on floor; a Door is its color with the symbol in light. */
 function drawKeyOrDoorSymbol(
   context: CanvasRenderingContext2D,
@@ -136,6 +144,7 @@ const SYMBOL_DRAWER: Partial<Record<Tile, SymbolDrawer>> = {
   [TILE.GATE]: drawGateSymbol,
   [TILE.WATER]: drawWaterSymbol,
   [TILE.WATER_GEAR]: drawWaterGearSymbol,
+  [TILE.HINT]: drawHintSymbol,
 };
 
 function drawSymbol(

@@ -18,6 +18,7 @@ export interface PanelElements {
   readonly collectiblesLabel: HTMLElement;
   readonly keyCountLabels: Readonly<Record<KeyColor, HTMLElement>>;
   readonly gearRows: Readonly<Record<Gear, HTMLElement>>;
+  readonly hintLabel: HTMLElement;
 }
 
 /** Fills the Inventory list with one row per Key color: its symbol, then a count label. */
@@ -70,4 +71,6 @@ export function drawPanel(panel: PanelElements, snapshot: Snapshot): void {
   for (const gear of GEARS) {
     panel.gearRows[gear].hidden = !hasGear(snapshot.inventory, gear);
   }
+  setText(panel.hintLabel, snapshot.hint ?? '');
+  panel.hintLabel.hidden = snapshot.hint === undefined;
 }

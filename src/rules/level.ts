@@ -1,11 +1,18 @@
 import type { Position } from './position';
-import { charToTile, GUY_START_CHAR, type Tile } from './tiles';
+import { charToTile, GUY_START_CHAR, HINT_CHAR_PATTERN, type Tile } from './tiles';
+
+/** A Hint Tile's position and the message it shows while the Guy stands on it. */
+export interface Hint {
+  readonly position: Position;
+  readonly message: string;
+}
 
 export interface Level {
   readonly tiles: readonly (readonly Tile[])[];
   readonly guyStart: Position;
   /** The optional name from the header; undefined when the file sets none. */
   readonly name: string | undefined;
+  readonly hints: readonly Hint[];
 }
 
 /** One line of a Level file, with its 1-based line number for error messages. */
@@ -53,6 +60,9 @@ const HEADER_KEYS: readonly string[] = Object.values(HEADER_KEY);
 
 const LEVEL_CODE_PATTERN = /^[A-Za-z]{4}$/;
 
+/** `hint 1:` defines the message every Hint Tile `1` in the grid shows. */
+const HINT_KEY_PATTERN = /^hint ([0-9])$/;
+
 /** A header line split at its first colon, with the key and value trimmed. */
 interface HeaderEntry {
   readonly key: string;
@@ -64,7 +74,7 @@ function headerLineToEntry(line: FileLine): HeaderEntry {
   const colonIndex = line.text.indexOf(':');
   const keyEnd = colonIndex === -1 ? line.text.length : colonIndex;
   const key = line.text.slice(0, keyEnd).trim();
-  if (!HEADER_KEYS.includes(key)) {
+  if (!HEADER_KEYS.includes(key) && !HINT_KEY_PATTERN.test(key)) {
     throw createLineError(line, `unknown header key "${key}"`);
   }
   return { key, value: line.text.slice(keyEnd + 1).trim(), line };
@@ -89,15 +99,45 @@ function getLevelName(entries: readonly HeaderEntry[]): string | undefined {
   return name === '' ? undefined : name;
 }
 
+/** Each Hint Tile character with its message. A blank message counts as none. */
+function getHintMessages(entries: readonly HeaderEntry[]): ReadonlyMap<string, string> {
+  return new Map(
+    entries.flatMap((entry) => {
+      const hintChar = HINT_KEY_PATTERN.exec(entry.key)?.[1];
+      return hintChar === undefined || entry.value === '' ? [] : [[hintChar, entry.value] as const];
+    }),
+  );
+}
+
 /** What the header gives a Level. The Level Code is checked but not yet kept: nothing reads it. */
 interface LevelHeader {
   readonly name: string | undefined;
+  readonly hintMessages: ReadonlyMap<string, string>;
 }
 
 function headerLinesToLevelHeader(headerLines: readonly FileLine[]): LevelHeader {
   const entries = headerLines.map(headerLineToEntry);
   checkLevelCode(headerLines, entries);
-  return { name: getLevelName(entries) };
+  return { name: getLevelName(entries), hintMessages: getHintMessages(entries) };
+}
+
+/** Every Hint Tile in the grid with its message; throws for one whose message is missing. */
+function gridRowsToHints(
+  rows: readonly FileLine[],
+  hintMessages: ReadonlyMap<string, string>,
+): Hint[] {
+  return rows.flatMap((line, y) =>
+    [...line.text].flatMap((char, x) => {
+      if (!HINT_CHAR_PATTERN.test(char)) {
+        return [];
+      }
+      const message = hintMessages.get(char);
+      if (message === undefined) {
+        throw createLineError(line, `the Hint Tile "${char}" has no message "hint ${char}:"`);
+      }
+      return [{ position: { x, y }, message }];
+    }),
+  );
 }
 
 /** A Guy start character found in the grid, with the line it is on. */
@@ -151,7 +191,12 @@ function checkGridIsRectangular(rows: readonly FileLine[]): void {
 
 export function levelTextToLevel(levelText: string): Level {
   const { headerLines, gridRows } = levelTextToSections(levelText);
-  const { name } = headerLinesToLevelHeader(headerLines);
+  const { name, hintMessages } = headerLinesToLevelHeader(headerLines);
   checkGridIsRectangular(gridRows);
-  return { tiles: gridRows.map(rowToTiles), guyStart: gridRowsToGuyStart(gridRows), name };
+  return {
+    tiles: gridRows.map(rowToTiles),
+    guyStart: gridRowsToGuyStart(gridRows),
+    name,
+    hints: gridRowsToHints(gridRows, hintMessages),
+  };
 }
