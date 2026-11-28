@@ -45,7 +45,7 @@ The amount of time a Level allows in Countdown mode: 999 seconds unless the Leve
 _Avoid_: Par, deadline
 
 **Started**:
-A Level becomes Started on the Guy's first move. Before then the Level is frozen and no time passes; once Started, the Timer Mode is locked until the Level ends or restarts.
+A Level becomes Started on the first Tick with a movement input, whether or not the Guy actually moves (a blocked move counts). Before then the Level is frozen and no time passes; once Started, the Timer Mode is locked until the Level ends or restarts.
 _Avoid_: Begun, running, active
 
 **Best Time**:

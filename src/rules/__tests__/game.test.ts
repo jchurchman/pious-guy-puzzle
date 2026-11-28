@@ -110,10 +110,19 @@ describe('blocking a move', () => {
     },
   );
 
-  it('lets the Guy move another way on the next Tick', () => {
+  it('Starts the Level even though the Guy did not move', () => {
     const text = levelText('code: TEST', '', '#####', '#.@##', '#####');
 
-    expect(getSnapshot(advanceTicks(createGame(text), [RIGHT, LEFT])).guy).toEqual({ x: 1, y: 1 });
+    expect(getSnapshot(advanceGame(createGame(text), RIGHT)).status).toBe(GAME_STATUS.PLAYING);
+  });
+
+  it('makes the Guy wait out TICKS_PER_MOVE before he can try again', () => {
+    const text = levelText('code: TEST', '', '#####', '#.@##', '#####');
+    const guyAfter = (inputs: readonly (Direction | null)[]) =>
+      getSnapshot(advanceTicks(createGame(text), inputs)).guy;
+
+    expect(guyAfter([RIGHT, ...holdFor(LEFT, TICKS_PER_MOVE - 1)])).toEqual({ x: 2, y: 1 });
+    expect(guyAfter([RIGHT, ...holdFor(LEFT, TICKS_PER_MOVE)])).toEqual({ x: 1, y: 1 });
   });
 });
 

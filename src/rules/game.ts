@@ -52,15 +52,19 @@ function isWalkable(tile: Tile | undefined): boolean {
   return tile !== undefined && tile !== TILE.WALL;
 }
 
-/** Moves the Guy one Tile, unless a wall or the Level's edge is in the way. */
+/**
+ * Moves the Guy one Tile, unless a wall or the Level's edge is in the way. Either way the move
+ * is spent: he waits out TICKS_PER_MOVE before he can try again.
+ */
 function moveGuy(game: Game, direction: Direction): Game {
   const target = positionToNeighbour(game.guy, direction);
   const targetTile = getTileAt(game, target);
+  const spent = { ...game, moveCooldown: TICKS_PER_MOVE - 1 };
   if (!isWalkable(targetTile)) {
-    return game;
+    return spent;
   }
   const status = targetTile === TILE.EXIT ? GAME_STATUS.COMPLETE : game.status;
-  return { ...game, guy: target, status, moveCooldown: TICKS_PER_MOVE - 1 };
+  return { ...spent, guy: target, status };
 }
 
 /** Steps the game one Tick, given the direction held during that Tick, or null for none. */
