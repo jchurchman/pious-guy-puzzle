@@ -18,10 +18,7 @@ const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
   E: TILE.EXIT,
 };
 
-export function charToTile(char: string): Tile {
-  const tile = TILE_BY_CHAR[char];
-  if (tile === undefined) {
-    throw new Error(`Unknown Tile character "${char}"`);
-  }
-  return tile;
+/** Returns undefined for a character the legend does not define. */
+export function charToTile(char: string): Tile | undefined {
+  return TILE_BY_CHAR[char];
 }

@@ -16,7 +16,7 @@ name: An optional name
 
 | Key    | Required | Meaning                         |
 | ------ | -------- | ------------------------------- |
-| `code` | yes      | The four-letter Level Code      |
+| `code` | yes      | The Level Code: four letters    |
 | `name` | no       | Shown beside the Level's number |
 
 ## Legend
@@ -27,3 +27,10 @@ name: An optional name
 | `.`       | Floor                   |
 | `@`       | The Guy's start (floor) |
 | `E`       | Exit                    |
+
+## Errors
+
+Starting a game from a malformed Level file throws an error naming the problem and its line, e.g.
+`Line 4: unknown Tile character "?"`. A file is malformed if it has no blank line after the
+header, an unknown header key, no Level Code or one that is not four letters, grid rows of
+unequal length, an unknown Tile character, or no Guy start or more than one.

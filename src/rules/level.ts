@@ -6,22 +6,138 @@ export interface Level {
   readonly guyStart: Position;
 }
 
+/** One line of a Level file, with its 1-based line number for error messages. */
+interface FileLine {
+  readonly text: string;
+  readonly lineNumber: number;
+}
+
+function createLineError(line: FileLine, problem: string): Error {
+  return new Error(`Line ${line.lineNumber}: ${problem}`);
+}
+
+/** For a problem with no single line, such as something missing from the header or grid. */
+function createLinesError(lines: readonly FileLine[], problem: string): Error {
+  const first = lines[0]?.lineNumber ?? 1;
+  const last = lines.at(-1)?.lineNumber ?? first;
+  const where = first === last ? `Line ${first}` : `Lines ${first}-${last}`;
+  return new Error(`${where}: ${problem}`);
+}
+
 /** A Level file is a header of `key: value` lines, one blank line, then the grid. */
-function getGridRows(levelText: string): string[] {
-  const lines = levelText.trimEnd().split('\n');
-  return lines.slice(lines.indexOf('') + 1);
+interface LevelFileSections {
+  readonly headerLines: readonly FileLine[];
+  readonly gridRows: readonly FileLine[];
 }
 
-function getGuyStart(rows: readonly string[]): Position {
-  const y = rows.findIndex((row) => row.includes(GUY_START_CHAR));
-  return { x: (rows[y] ?? '').indexOf(GUY_START_CHAR), y };
+function levelTextToSections(levelText: string): LevelFileSections {
+  const lines = levelText
+    .trimEnd()
+    .split('\n')
+    .map((text, index) => ({ text, lineNumber: index + 1 }));
+  const blankIndex = lines.findIndex((line) => line.text === '');
+  if (blankIndex === -1) {
+    throw createLinesError(lines, 'no blank line separates the header from the grid');
+  }
+  return { headerLines: lines.slice(0, blankIndex), gridRows: lines.slice(blankIndex + 1) };
 }
 
-function rowToTiles(row: string): Tile[] {
-  return [...row].map(charToTile);
+const HEADER_KEY = {
+  CODE: 'code',
+  NAME: 'name',
+} as const;
+
+const HEADER_KEYS: readonly string[] = Object.values(HEADER_KEY);
+
+const LEVEL_CODE_PATTERN = /^[A-Za-z]{4}$/;
+
+/** A header line split at its first colon, with the key and value trimmed. */
+interface HeaderEntry {
+  readonly key: string;
+  readonly value: string;
+  readonly line: FileLine;
+}
+
+function headerLineToEntry(line: FileLine): HeaderEntry {
+  const colonIndex = line.text.indexOf(':');
+  const keyEnd = colonIndex === -1 ? line.text.length : colonIndex;
+  const key = line.text.slice(0, keyEnd).trim();
+  if (!HEADER_KEYS.includes(key)) {
+    throw createLineError(line, `unknown header key "${key}"`);
+  }
+  return { key, value: line.text.slice(keyEnd + 1).trim(), line };
+}
+
+function checkLevelCode(headerLines: readonly FileLine[], entries: readonly HeaderEntry[]): void {
+  const codeEntry = entries.find((entry) => entry.key === HEADER_KEY.CODE);
+  if (codeEntry === undefined) {
+    throw createLinesError(headerLines, `the header has no Level Code "${HEADER_KEY.CODE}:"`);
+  }
+  if (!LEVEL_CODE_PATTERN.test(codeEntry.value)) {
+    throw createLineError(
+      codeEntry.line,
+      `the Level Code "${codeEntry.value}" is not four letters`,
+    );
+  }
+}
+
+/** The header is checked but not yet kept: nothing reads the Level Code or name so far. */
+function checkHeader(headerLines: readonly FileLine[]): void {
+  checkLevelCode(headerLines, headerLines.map(headerLineToEntry));
+}
+
+/** A Guy start character found in the grid, with the line it is on. */
+interface GuyStartFound {
+  readonly position: Position;
+  readonly line: FileLine;
+}
+
+function getGuyStartsFound(rows: readonly FileLine[]): GuyStartFound[] {
+  return rows.flatMap((line, y) =>
+    [...line.text].flatMap((char, x) =>
+      char === GUY_START_CHAR ? [{ position: { x, y }, line }] : [],
+    ),
+  );
+}
+
+function gridRowsToGuyStart(rows: readonly FileLine[]): Position {
+  const [first, second] = getGuyStartsFound(rows);
+  if (first === undefined) {
+    throw createLinesError(rows, `the grid has no Guy start "${GUY_START_CHAR}"`);
+  }
+  if (second !== undefined) {
+    throw createLineError(
+      second.line,
+      `a second Guy start "${GUY_START_CHAR}" (the first is on line ${first.line.lineNumber})`,
+    );
+  }
+  return first.position;
+}
+
+function rowToTiles(row: FileLine): Tile[] {
+  return [...row.text].map((char) => {
+    const tile = charToTile(char);
+    if (tile === undefined) {
+      throw createLineError(row, `unknown Tile character "${char}"`);
+    }
+    return tile;
+  });
+}
+
+function checkGridIsRectangular(rows: readonly FileLine[]): void {
+  const [firstRow] = rows;
+  const unevenRow = rows.find((row) => row.text.length !== firstRow?.text.length);
+  if (firstRow !== undefined && unevenRow !== undefined) {
+    throw createLineError(
+      unevenRow,
+      `the grid row is ${unevenRow.text.length} Tiles wide, but line ${firstRow.lineNumber} is ${firstRow.text.length}`,
+    );
+  }
 }
 
 export function levelTextToLevel(levelText: string): Level {
-  const rows = getGridRows(levelText);
-  return { tiles: rows.map(rowToTiles), guyStart: getGuyStart(rows) };
+  const { headerLines, gridRows } = levelTextToSections(levelText);
+  checkHeader(headerLines);
+  checkGridIsRectangular(gridRows);
+  return { tiles: gridRows.map(rowToTiles), guyStart: gridRowsToGuyStart(gridRows) };
 }
