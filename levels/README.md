@@ -26,27 +26,31 @@ not set in the file.
 
 ## Legend
 
-| Character | Tile                    |
-| --------- | ----------------------- |
-| `#`       | Wall                    |
-| `.`       | Floor                   |
-| `@`       | The Guy's start (floor) |
-| `E`       | Exit                    |
-| `*`       | Collectible             |
-| `=`       | Gate                    |
-| `r`       | Red Key                 |
-| `b`       | Blue Key                |
-| `y`       | Yellow Key              |
-| `g`       | Green Key               |
-| `R`       | Red Door                |
-| `B`       | Blue Door               |
-| `Y`       | Yellow Door             |
-| `G`       | Green Door              |
-| `~`       | Water                   |
-| `^`       | Water Gear              |
-| `0`–`9`   | Hint Tile (floor)       |
+| Character | Tile                          |
+| --------- | ----------------------------- |
+| `#`       | Wall                          |
+| `.`       | Stone Floor                   |
+| `@`       | The Guy's start (Stone Floor) |
+| `E`       | Exit                          |
+| `*`       | Collectible                   |
+| `=`       | Gate                          |
+| `r`       | Red Key                       |
+| `b`       | Blue Key                      |
+| `y`       | Yellow Key                    |
+| `g`       | Green Key                     |
+| `R`       | Red Door                      |
+| `B`       | Blue Door                     |
+| `Y`       | Yellow Door                   |
+| `G`       | Green Door                    |
+| `~`       | Water                         |
+| `^`       | Water Gear                    |
+| `0`–`9`   | Hint Tile (Stone Floor)       |
+| `%`       | Dirt Block (on Stone Floor)   |
 
 A Key is lower case and the Door it opens is the same letter in upper case.
+
+A Dirt Block always starts on Stone Floor: the grid can't place one on top of an object. Only
+pushing one onto an object hides it.
 
 A Hint Tile shows its message in the side panel while the Guy stands on it. Its digit refers to
 the header line with the same digit, e.g. `hint 1: Collect everything first.` for every `1` in the

@@ -10,6 +10,8 @@ import deepWaterMoves from 'levels/04-deep-water.moves.txt?raw';
 import deepWaterText from 'levels/04-deep-water.txt?raw';
 import wholeRoadMoves from 'levels/05-the-whole-road.moves.txt?raw';
 import wholeRoadText from 'levels/05-the-whole-road.txt?raw';
+import movingEarthMoves from 'levels/06-moving-earth.moves.txt?raw';
+import movingEarthText from 'levels/06-moving-earth.txt?raw';
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
 import { DIRECTION, type Direction } from 'src/rules/direction';
 import {
@@ -30,6 +32,7 @@ const SHIPPED_LEVELS = [
   { levelText: openDoorsText, movesText: openDoorsMoves },
   { levelText: deepWaterText, movesText: deepWaterMoves },
   { levelText: wholeRoadText, movesText: wholeRoadMoves },
+  { levelText: movingEarthText, movesText: movingEarthMoves },
 ];
 
 /** An input script is one letter per move (see levels/README.md); whitespace is ignored. */
@@ -62,7 +65,7 @@ function replayMoves(levelText: string, movesText: string, timerMode: TimerMode)
 }
 
 describe('the shipped Level Sequence', () => {
-  it('ships five Levels, each with a stored input script', () => {
+  it('ships every Level with a stored input script', () => {
     expect(LEVEL_SEQUENCE_TEXTS).toEqual(SHIPPED_LEVELS.map((level) => level.levelText));
   });
 

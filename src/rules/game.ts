@@ -39,6 +39,8 @@ export interface Game {
   readonly levelName: string | undefined;
   readonly inventory: Inventory;
   readonly hints: readonly Hint[];
+  /** Each Dirt Block's position, in a fixed order, so a block keeps its index as it is pushed. */
+  readonly dirtBlocks: readonly Position[];
   /** Ticks left before the Guy may move again; 0 means he may move this Tick. */
   readonly moveCooldown: number;
   /** Ticks that have passed since the Level was Started, counting the Tick that Started it. */
@@ -63,6 +65,11 @@ export interface Snapshot {
   readonly inventory: Inventory;
   /** The message of the Hint Tile the Guy stands on; undefined when he is on none. */
   readonly hint: string | undefined;
+  /**
+   * Each Dirt Block's position, in a fixed order that pushing never changes. The Tiles under a
+   * block read as Stone Floor: any object there is hidden until the block is pushed off.
+   */
+  readonly dirtBlocks: readonly Position[];
   /** Which of the FOG_SIZE × FOG_SIZE positions centered on the Guy are Viewport, Fog or outside. */
   readonly vision: readonly (readonly Visibility[])[];
   /** Ticks that have passed since the Level was Started; 0 before then. */
@@ -81,6 +88,7 @@ export function createGame(levelText: string, timerMode: TimerMode = TIMER_MODE.
     levelName: level.name,
     inventory: createInventory(),
     hints: level.hints,
+    dirtBlocks: level.dirtBlocks,
     moveCooldown: 0,
     elapsedTicks: 0,
     timerMode,
@@ -108,7 +116,17 @@ function isEnterable(game: Game, tile: Tile): boolean {
   return tile !== TILE.GATE || countCollectibles(game.tiles) === 0;
 }
 
-/** The Tile the Guy leaves behind on entering a Tile: floor, if he picked it up or opened it. */
+/** An object lying on Stone Floor: a Collectible, Key, Gear or Hint Tile. */
+function isObjectOnStoneFloor(tile: Tile): boolean {
+  return (
+    tile === TILE.COLLECTIBLE ||
+    tile === TILE.WATER_GEAR ||
+    tile === TILE.HINT ||
+    keyTileToKeyColor(tile) !== undefined
+  );
+}
+
+/** The Tile the Guy leaves behind on entering a Tile: Stone Floor, if he picked it up or opened it. */
 function tileToTileAfterEntering(tile: Tile): Tile {
   const isPickedUpOrOpened =
     tile === TILE.COLLECTIBLE ||
@@ -116,7 +134,7 @@ function tileToTileAfterEntering(tile: Tile): Tile {
     tile === TILE.WATER_GEAR ||
     keyTileToKeyColor(tile) !== undefined ||
     doorTileToKeyColor(tile) !== undefined;
-  return isPickedUpOrOpened ? TILE.FLOOR : tile;
+  return isPickedUpOrOpened ? TILE.STONE_FLOOR : tile;
 }
 
 /**
@@ -159,9 +177,56 @@ function moveGuy(game: Game, direction: Direction): Game {
   if (targetTile === undefined || !isEnterable(game, targetTile)) {
     return spent;
   }
+  const pushed = gameToGameAfterPush(spent, target, direction);
+  if (pushed === undefined) {
+    return spent;
+  }
   const tiles = replaceTileAt(game.tiles, target, tileToTileAfterEntering(targetTile));
   const inventory = inventoryToInventoryAfterEntering(game.inventory, targetTile);
-  return gameToGameAfterEntering({ ...spent, guy: target, tiles, inventory }, targetTile);
+  return gameToGameAfterEntering({ ...pushed, guy: target, tiles, inventory }, targetTile);
+}
+
+function isSamePosition(a: Position, b: Position): boolean {
+  return a.x === b.x && a.y === b.y;
+}
+
+function hasDirtBlockAt(game: Game, position: Position): boolean {
+  return game.dirtBlocks.some((block) => isSamePosition(block, position));
+}
+
+/**
+ * Whether a Dirt Block may be pushed onto a position: Stone Floor, or Stone Floor holding an
+ * object, with no other Dirt Block on it.
+ */
+function canDirtBlockEnter(game: Game, position: Position): boolean {
+  const tile = getTileAt(game, position);
+  return (
+    tile !== undefined &&
+    (tile === TILE.STONE_FLOOR || isObjectOnStoneFloor(tile)) &&
+    !hasDirtBlockAt(game, position)
+  );
+}
+
+/**
+ * The game after the Guy pushes whatever Dirt Block is at a position one Tile on: unchanged if
+ * there is none, undefined if the block is stopped.
+ */
+function gameToGameAfterPush(
+  game: Game,
+  position: Position,
+  direction: Direction,
+): Game | undefined {
+  if (!hasDirtBlockAt(game, position)) {
+    return game;
+  }
+  const beyond = positionToNeighbour(position, direction);
+  if (!canDirtBlockEnter(game, beyond)) {
+    return undefined;
+  }
+  const dirtBlocks = game.dirtBlocks.map((block) =>
+    isSamePosition(block, position) ? beyond : block,
+  );
+  return { ...game, dirtBlocks };
 }
 
 /** Entering the Exit completes the Level; entering Water without Water Gear drowns the Guy. */
@@ -206,13 +271,20 @@ function gameToGameAfterTimeCheck(game: Game): Game {
 
 /** Hint Tiles never change, so the Hint under the Guy is found by his position alone. */
 function getHintAt(game: Game, position: Position): string | undefined {
-  return game.hints.find((hint) => hint.position.x === position.x && hint.position.y === position.y)
-    ?.message;
+  return game.hints.find((hint) => isSamePosition(hint.position, position))?.message;
+}
+
+/** The Tiles as the Player sees them: Stone Floor under every Dirt Block, hiding any object. */
+function getTilesSeen(game: Game): Game['tiles'] {
+  return game.dirtBlocks.reduce(
+    (tiles, block) => replaceTileAt(tiles, block, TILE.STONE_FLOOR),
+    game.tiles,
+  );
 }
 
 export function getSnapshot(game: Game): Snapshot {
   return {
-    tiles: game.tiles,
+    tiles: getTilesSeen(game),
     guy: game.guy,
     status: game.status,
     deathReason: game.deathReason,
@@ -220,6 +292,7 @@ export function getSnapshot(game: Game): Snapshot {
     collectiblesNeeded: countCollectibles(game.tiles),
     inventory: game.inventory,
     hint: getHintAt(game, game.guy),
+    dirtBlocks: game.dirtBlocks,
     vision: getVision(game.tiles, game.guy),
     elapsedTicks: game.elapsedTicks,
     remainingTicks:

@@ -27,7 +27,12 @@ import {
 } from './levelComplete';
 import { createLocalStorage } from './localStorage';
 import { startLoop } from './loop';
-import { advanceGuyMotion, createGuyMotion, getGuyDrawPosition } from './motion';
+import {
+  advanceMotion,
+  createMotion,
+  getDirtBlockDrawPositions,
+  getGuyDrawPosition,
+} from './motion';
 import { createGearRows, createKeyCountLabels, drawPanel } from './panel';
 import { makePauseControl } from './pause';
 import { drawPausedOverlay, drawSnapshot } from './renderer';
@@ -152,7 +157,7 @@ if (
     levelParamToLevel(progression, window.location.search) ?? getStartingLevel(progression);
   let timerMode = loadTimerMode(progression);
   let game = createGame(level.levelText, timerMode);
-  let motion = createGuyMotion(getSnapshot(game).guy);
+  let motion = createMotion(getSnapshot(game));
   /** Shown after a Death, over the restarted Level, until the Player Starts it. */
   let deathMessage = '';
   /** What follows the Level, once it is complete; undefined until then. */
@@ -162,7 +167,7 @@ if (
 
   function restartLevel(): void {
     game = createGame(level.levelText, timerMode);
-    motion = createGuyMotion(getSnapshot(game).guy);
+    motion = createMotion(getSnapshot(game));
     levelAfter = undefined;
     completedRun = undefined;
   }
@@ -234,14 +239,17 @@ if (
       if (status !== GAME_STATUS.NOT_STARTED) {
         deathMessage = '';
       }
-      motion = advanceGuyMotion(motion, snapshot.guy);
+      motion = advanceMotion(motion, snapshot);
     },
     onFrame: (tickFraction) => {
       const snapshot = getSnapshot(game);
       if (pause.isPaused()) {
         drawPausedOverlay(canvas, MESSAGES.PAUSED);
       } else {
-        drawSnapshot(canvas, snapshot, getGuyDrawPosition(motion, tickFraction));
+        drawSnapshot(canvas, snapshot, {
+          guy: getGuyDrawPosition(motion, tickFraction),
+          dirtBlocks: getDirtBlockDrawPositions(motion, tickFraction),
+        });
       }
       drawPanel(
         { levelLabel, collectiblesLabel, timeLabel, keyCountLabels, gearRows, hintLabel },

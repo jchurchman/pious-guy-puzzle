@@ -1,31 +1,63 @@
+import type { Snapshot } from 'src/rules/game';
 import { TICKS_PER_MOVE } from 'src/rules/game';
 import type { Position } from 'src/rules/position';
 
-/** The Guy's last move, so the renderer can slide him between Tiles. */
-export interface GuyMotion {
+/**
+ * The Guy's last move, and where the Dirt Blocks were before and after it, so the renderer can
+ * slide him and any block he pushed between Tiles. A block only moves when the Guy pushes it.
+ */
+export interface Motion {
   readonly from: Position;
   readonly to: Position;
+  readonly dirtBlocksFrom: readonly Position[];
+  readonly dirtBlocksTo: readonly Position[];
   /** Whole Ticks run since the move happened. */
   readonly ticksSinceMove: number;
 }
 
-export function createGuyMotion(guy: Position): GuyMotion {
-  return { from: guy, to: guy, ticksSinceMove: TICKS_PER_MOVE };
+export function createMotion(snapshot: Snapshot): Motion {
+  return {
+    from: snapshot.guy,
+    to: snapshot.guy,
+    dirtBlocksFrom: snapshot.dirtBlocks,
+    dirtBlocksTo: snapshot.dirtBlocks,
+    ticksSinceMove: TICKS_PER_MOVE,
+  };
 }
 
-/** Call once per Tick with where the Guy is after it. */
-export function advanceGuyMotion(motion: GuyMotion, guy: Position): GuyMotion {
+/** Call once per Tick with the Snapshot after it. */
+export function advanceMotion(motion: Motion, snapshot: Snapshot): Motion {
+  const { guy, dirtBlocks } = snapshot;
   if (guy.x !== motion.to.x || guy.y !== motion.to.y) {
-    return { from: motion.to, to: guy, ticksSinceMove: 0 };
+    return {
+      from: motion.to,
+      to: guy,
+      dirtBlocksFrom: motion.dirtBlocksTo,
+      dirtBlocksTo: dirtBlocks,
+      ticksSinceMove: 0,
+    };
   }
   return { ...motion, ticksSinceMove: motion.ticksSinceMove + 1 };
 }
 
-/** Where to draw the Guy, in Tiles: a slide from `from` to `to` lasting TICKS_PER_MOVE Ticks. */
-export function getGuyDrawPosition(motion: GuyMotion, tickFraction: number): Position {
-  const progress = Math.min(1, (motion.ticksSinceMove + tickFraction) / TICKS_PER_MOVE);
-  return {
-    x: motion.from.x + (motion.to.x - motion.from.x) * progress,
-    y: motion.from.y + (motion.to.y - motion.from.y) * progress,
-  };
+/** How far through the slide, from 0 to 1, a move lasting TICKS_PER_MOVE Ticks is. */
+function getProgress(motion: Motion, tickFraction: number): number {
+  return Math.min(1, (motion.ticksSinceMove + tickFraction) / TICKS_PER_MOVE);
+}
+
+function getSlidePosition(from: Position, to: Position, progress: number): Position {
+  return { x: from.x + (to.x - from.x) * progress, y: from.y + (to.y - from.y) * progress };
+}
+
+/** Where to draw the Guy, in Tiles. */
+export function getGuyDrawPosition(motion: Motion, tickFraction: number): Position {
+  return getSlidePosition(motion.from, motion.to, getProgress(motion, tickFraction));
+}
+
+/** Where to draw each Dirt Block, in Tiles, in the Snapshot's order. */
+export function getDirtBlockDrawPositions(motion: Motion, tickFraction: number): Position[] {
+  const progress = getProgress(motion, tickFraction);
+  return motion.dirtBlocksTo.map((to, index) =>
+    getSlidePosition(motion.dirtBlocksFrom[index] ?? to, to, progress),
+  );
 }

@@ -1,5 +1,5 @@
 import type { Position } from './position';
-import { charToTile, GUY_START_CHAR, HINT_CHAR_PATTERN, type Tile } from './tiles';
+import { charToTile, DIRT_BLOCK_CHAR, GUY_START_CHAR, HINT_CHAR_PATTERN, type Tile } from './tiles';
 
 /** A Hint Tile's position and the message it shows while the Guy stands on it. */
 export interface Hint {
@@ -17,6 +17,8 @@ export interface Level {
   /** Whole seconds allowed in Countdown mode: the header's, or DEFAULT_TIME_LIMIT_SECONDS. */
   readonly timeLimitSeconds: number;
   readonly hints: readonly Hint[];
+  /** Where each Dirt Block starts, row by row. */
+  readonly dirtBlocks: readonly Position[];
 }
 
 /** One line of a Level file, with its 1-based line number for error messages. */
@@ -200,6 +202,12 @@ function gridRowsToGuyStart(rows: readonly FileLine[]): Position {
   return first.position;
 }
 
+function gridRowsToDirtBlocks(rows: readonly FileLine[]): Position[] {
+  return rows.flatMap((line, y) =>
+    [...line.text].flatMap((char, x) => (char === DIRT_BLOCK_CHAR ? [{ x, y }] : [])),
+  );
+}
+
 function rowToTiles(row: FileLine): Tile[] {
   return [...row.text].map((char) => {
     const tile = charToTile(char);
@@ -232,5 +240,6 @@ export function levelTextToLevel(levelText: string): Level {
     name,
     timeLimitSeconds,
     hints: gridRowsToHints(gridRows, hintMessages),
+    dirtBlocks: gridRowsToDirtBlocks(gridRows),
   };
 }

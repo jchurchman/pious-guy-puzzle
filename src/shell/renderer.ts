@@ -14,7 +14,7 @@ const FOG_RADIUS = (FOG_SIZE - 1) / 2;
 /** Placeholder art: flat colors only (ADR-0001). */
 const TILE_COLOR: Readonly<Record<Tile, string>> = {
   [TILE.WALL]: '#555b66',
-  [TILE.FLOOR]: '#d9d4c7',
+  [TILE.STONE_FLOOR]: '#d9d4c7',
   [TILE.EXIT]: '#3a9d5d',
   [TILE.COLLECTIBLE]: '#d9d4c7',
   [TILE.GATE]: '#7a5aa6',
@@ -47,6 +47,17 @@ const GUY_COLOR = '#c0504d';
 const PAUSED_TEXT_COLOR = '#f4f1ea';
 const PAUSED_FONT = 'bold 28px sans-serif';
 const GUY_INSET_PX = 6;
+const DIRT_BLOCK_COLOR = '#8a6642';
+const DIRT_BLOCK_EDGE_COLOR = '#5e4429';
+const DIRT_BLOCK_INSET_PX = 2;
+const DIRT_BLOCK_EDGE_PX = 3;
+
+/** Where to draw things that slide between Tiles, in Tiles; fractional mid-slide. */
+export interface DrawPositions {
+  readonly guy: Position;
+  /** In the Snapshot's Dirt Block order. */
+  readonly dirtBlocks: readonly Position[];
+}
 
 function visibilityToColor(visibility: Visibility, tile: Tile | undefined): string | null {
   if (visibility === VISIBILITY.FOG) {
@@ -58,7 +69,7 @@ function visibilityToColor(visibility: Visibility, tile: Tile | undefined): stri
   return null;
 }
 
-/** A gold diamond on floor. */
+/** A gold diamond on Stone Floor. */
 function drawCollectibleSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   const middle = TILE_SIZE_PX / 2;
   context.fillStyle = COLLECTIBLE_COLOR;
@@ -110,17 +121,17 @@ function drawWaterSymbol(context: CanvasRenderingContext2D, left: number, top: n
   drawGlyph(context, left, top, DOOR_SYMBOL_COLOR, WATER_SYMBOL);
 }
 
-/** The Water Gear's symbol in its color on floor. */
+/** The Water Gear's symbol in its color on Stone Floor. */
 function drawWaterGearSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   drawGlyph(context, left, top, GEAR_ART.water.color, GEAR_ART.water.symbol);
 }
 
-/** A question mark on floor. */
+/** A question mark on Stone Floor. */
 function drawHintSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   drawGlyph(context, left, top, HINT_SYMBOL_COLOR, HINT_SYMBOL);
 }
 
-/** A Key is its color's symbol on floor; a Door is its color with the symbol in light. */
+/** A Key is its color's symbol on Stone Floor; a Door is its color with the symbol in light. */
 function drawKeyOrDoorSymbol(
   context: CanvasRenderingContext2D,
   tile: Tile,
@@ -201,7 +212,38 @@ function drawGuy(context: CanvasRenderingContext2D): void {
   );
 }
 
-/** guyDrawPosition is in Tiles and may be fractional while he slides between two Tiles. */
+/** Whether a position falls in the Viewport around the Guy, so what is on it may be shown. */
+function isInViewport(snapshot: Snapshot, position: Position): boolean {
+  const row = snapshot.vision[position.y - snapshot.guy.y + FOG_RADIUS];
+  return row?.[position.x - snapshot.guy.x + FOG_RADIUS] === VISIBILITY.VIEWPORT;
+}
+
+/** A brown square with a darker edge, drawn only in the Viewport; Fog hides it. */
+function drawDirtBlocks(
+  context: CanvasRenderingContext2D,
+  snapshot: Snapshot,
+  drawPositions: DrawPositions,
+): void {
+  snapshot.dirtBlocks.forEach((block, index) => {
+    const drawPosition = drawPositions.dirtBlocks[index];
+    if (drawPosition === undefined || !isInViewport(snapshot, block)) {
+      return;
+    }
+    const left = (drawPosition.x - drawPositions.guy.x + FOG_RADIUS) * TILE_SIZE_PX;
+    const top = (drawPosition.y - drawPositions.guy.y + FOG_RADIUS) * TILE_SIZE_PX;
+    const size = TILE_SIZE_PX - 2 * DIRT_BLOCK_INSET_PX;
+    context.fillStyle = DIRT_BLOCK_EDGE_COLOR;
+    context.fillRect(left + DIRT_BLOCK_INSET_PX, top + DIRT_BLOCK_INSET_PX, size, size);
+    context.fillStyle = DIRT_BLOCK_COLOR;
+    context.fillRect(
+      left + DIRT_BLOCK_INSET_PX + DIRT_BLOCK_EDGE_PX,
+      top + DIRT_BLOCK_INSET_PX + DIRT_BLOCK_EDGE_PX,
+      size - 2 * DIRT_BLOCK_EDGE_PX,
+      size - 2 * DIRT_BLOCK_EDGE_PX,
+    );
+  });
+}
+
 /** The canvas's 2D context, sized to the Fog. */
 function getSizedContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
   // Setting a canvas's size clears it and its context state, so only do it when it changes.
@@ -215,13 +257,14 @@ function getSizedContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D | 
 export function drawSnapshot(
   canvas: HTMLCanvasElement,
   snapshot: Snapshot,
-  guyDrawPosition: Position,
+  drawPositions: DrawPositions,
 ): void {
   const context = getSizedContext(canvas);
   if (context === null) {
     return;
   }
-  drawVision(context, snapshot, guyDrawPosition);
+  drawVision(context, snapshot, drawPositions.guy);
+  drawDirtBlocks(context, snapshot, drawPositions);
   drawGuy(context);
 }
 

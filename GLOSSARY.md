@@ -27,8 +27,8 @@ The dimmed ring of Tiles drawn around the Viewport (out to 11×11), hinting at w
 _Avoid_: Darkness, shroud
 
 **Tile**:
-A single square of a Level's grid, holding exactly one kind of terrain or object.
-_Avoid_: Cell, square, block
+A single square of a Level's grid, holding exactly one kind of terrain or object. A Dirt Block may sit on top of a Tile holding an object, hiding the object until the block is pushed off.
+_Avoid_: Cell, square
 
 ### Timing
 
@@ -68,8 +68,16 @@ _Avoid_: User, gamer
 A colored object the Guy picks up and spends to open a Door of the same color. Each color has its own symbol, shown on its Keys and its Doors. This is a rule name; the skin may show it as something else.
 
 **Door**:
-A colored Tile that blocks the Guy until he opens it with a matching Key, leaving floor behind. This is a rule name; the skin may show it as something else.
+A colored Tile that blocks the Guy until he opens it with a matching Key, leaving Stone Floor behind. This is a rule name; the skin may show it as something else.
 _Avoid_: Lock, gate
+
+**Stone Floor**:
+Plain ground the Guy walks on freely. Picking up an object, or opening a Door or the Gate, leaves Stone Floor behind.
+_Avoid_: Floor, ground
+
+**Dirt Block**:
+A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, another Dirt Block, Doors, the Gate, the Exit, Water and the Level's edge stop it; a stopped push is a blocked move.
+_Avoid_: Box, crate, boulder
 
 **Hazard**:
 A kind of Tile that is deadly or impassable unless the Guy carries the matching Gear. Water is the first.

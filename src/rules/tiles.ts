@@ -4,7 +4,7 @@ import { KEY_COLOR, type KeyColor } from './keys';
 
 export const TILE = {
   WALL: 'wall',
-  FLOOR: 'floor',
+  STONE_FLOOR: 'stone-floor',
   EXIT: 'exit',
   COLLECTIBLE: 'collectible',
   GATE: 'gate',
@@ -25,14 +25,18 @@ export type Tile = ValueOf<typeof TILE>;
 
 export const GUY_START_CHAR = '@';
 
+/** A Dirt Block sits on Stone Floor; the Level file can't place one on top of an object. */
+export const DIRT_BLOCK_CHAR = '%';
+
 /** A digit is a Hint Tile; the digit names the header's `hint <digit>:` message it shows. */
 export const HINT_CHAR_PATTERN = /^[0-9]$/;
 
-/** The Level-file legend: one character per Tile. The Guy starts on floor. */
+/** The Level-file legend: one character per Tile. The Guy and Dirt Blocks start on Stone Floor. */
 const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
   '#': TILE.WALL,
-  '.': TILE.FLOOR,
-  [GUY_START_CHAR]: TILE.FLOOR,
+  '.': TILE.STONE_FLOOR,
+  [GUY_START_CHAR]: TILE.STONE_FLOOR,
+  [DIRT_BLOCK_CHAR]: TILE.STONE_FLOOR,
   E: TILE.EXIT,
   '*': TILE.COLLECTIBLE,
   '=': TILE.GATE,
