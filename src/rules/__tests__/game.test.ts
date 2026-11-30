@@ -10,9 +10,11 @@ import {
   GAME_STATUS,
   getSnapshot,
   TICKS_PER_MOVE,
+  TICKS_PER_SECOND,
 } from 'src/rules/game';
 import { GEAR, KEY_COLOR } from 'src/rules/keys';
 import { TILE } from 'src/rules/tiles';
+import { TIMER_MODE } from 'src/rules/timerMode';
 import { VISIBILITY, type Visibility } from 'src/rules/vision';
 
 const { WALL, FLOOR, EXIT } = TILE;
@@ -243,6 +245,15 @@ describe('rejecting a malformed Level file', () => {
       'Line 5: the Hint Tile "1" has no message "hint 1:"',
     );
   });
+
+  it.each(['0', '-5', '1.5', 'ten', ''])(
+    'rejects the Time Limit "%s", naming its line',
+    (limit) => {
+      expect(startFrom('code: TEST', `time limit: ${limit}`, '', '###', '#@#', '###')).toThrow(
+        `Line 2: the Time Limit "${limit}" is not a whole number of seconds above zero`,
+      );
+    },
+  );
 
   it('rejects a file with no blank line between the header and the grid', () => {
     expect(startFrom('code: TEST', '###', '#@#', '###')).toThrow(
@@ -632,5 +643,72 @@ describe('elapsed time', () => {
 
     expect(getSnapshot(game).status).toBe(GAME_STATUS.COMPLETE);
     expect(getSnapshot(game).elapsedTicks).toBe(2 * TICKS_PER_MOVE + 1);
+  });
+});
+
+describe('Countdown time', () => {
+  const text = levelText('code: TEST', 'time limit: 2', '', '#######', '#.@..E#', '#######');
+
+  it('reports the whole Time Limit as remaining until the Level is Started', () => {
+    const game = advanceTicks(createGame(text, TIMER_MODE.COUNTDOWN), holdFor(null, 10));
+
+    expect(getSnapshot(game).remainingTicks).toBe(2 * TICKS_PER_SECOND);
+  });
+
+  it('counts down every Tick from the one that Started the Level', () => {
+    const game = advanceTicks(createGame(text, TIMER_MODE.COUNTDOWN), [LEFT, ...holdFor(null, 6)]);
+
+    expect(getSnapshot(game).remainingTicks).toBe(2 * TICKS_PER_SECOND - 7);
+  });
+
+  it('allows 999 seconds when the Level file sets no Time Limit', () => {
+    const file = levelText('code: TEST', '', '####', '#@E#', '####');
+
+    expect(getSnapshot(createGame(file, TIMER_MODE.COUNTDOWN)).remainingTicks).toBe(
+      999 * TICKS_PER_SECOND,
+    );
+  });
+
+  it('reports no time remaining in Casual mode', () => {
+    expect(getSnapshot(createGame(text, TIMER_MODE.CASUAL)).remainingTicks).toBeUndefined();
+  });
+});
+
+describe('running out of time', () => {
+  const text = levelText('code: TEST', 'time limit: 1', '', '#######', '#.@...#', '#######');
+  const limitTicks = TICKS_PER_SECOND;
+
+  it('is a Death with the reason out of time on the Tick the time remaining reaches zero', () => {
+    const almost = advanceTicks(createGame(text, TIMER_MODE.COUNTDOWN), [
+      LEFT,
+      ...holdFor(null, limitTicks - 2),
+    ]);
+    const outOfTime = advanceGame(almost, null);
+
+    expect(getSnapshot(almost).status).toBe(GAME_STATUS.PLAYING);
+    expect(getSnapshot(outOfTime).status).toBe(GAME_STATUS.DEAD);
+    expect(getSnapshot(outOfTime).deathReason).toBe(DEATH_REASON.OUT_OF_TIME);
+    expect(getSnapshot(outOfTime).remainingTicks).toBe(0);
+  });
+
+  it('never happens in Casual mode', () => {
+    const game = advanceTicks(createGame(text, TIMER_MODE.CASUAL), [
+      LEFT,
+      ...holdFor(null, limitTicks * 2),
+    ]);
+
+    expect(getSnapshot(game).status).toBe(GAME_STATUS.PLAYING);
+  });
+
+  it('counts reaching the Exit on the last Tick as completing the Level', () => {
+    const file = levelText('code: TEST', 'time limit: 1', '', '#####', '#@.E#', '#####');
+    const game = advanceTicks(createGame(file, TIMER_MODE.COUNTDOWN), [
+      DOWN,
+      ...holdFor(null, limitTicks - TICKS_PER_MOVE - 2),
+      ...holdFor(RIGHT, TICKS_PER_MOVE + 1),
+    ]);
+
+    expect(getSnapshot(game).remainingTicks).toBe(0);
+    expect(getSnapshot(game).status).toBe(GAME_STATUS.COMPLETE);
   });
 });

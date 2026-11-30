@@ -1,5 +1,6 @@
 import { DEATH_REASON, type DeathReason } from 'src/rules/death';
 import { GEAR, type Gear, KEY_COLOR, type KeyColor } from 'src/rules/keys';
+import { TIMER_MODE, type TimerMode } from 'src/rules/timerMode';
 
 /** Text the Player reads on screen. */
 export const MESSAGES = {
@@ -9,11 +10,19 @@ export const MESSAGES = {
   PAUSED: 'Paused',
   LEVEL_CODE: 'Level Code',
   GO: 'Go',
+  TIMER_MODE: 'Timer Mode',
 } as const;
+
+/** The settings panel's name for each Timer Mode. */
+export const TIMER_MODE_LABEL: Readonly<Record<TimerMode, string>> = {
+  [TIMER_MODE.CASUAL]: 'Casual',
+  [TIMER_MODE.COUNTDOWN]: 'Countdown',
+};
 
 /** What the Player reads after a Death, until the restarted Level is Started. */
 export const DEATH_MESSAGE: Readonly<Record<DeathReason, string>> = {
   [DEATH_REASON.DROWNED]: 'Drowned',
+  [DEATH_REASON.OUT_OF_TIME]: 'Out of time',
 };
 
 /** The side panel's Inventory line for a Gear the Guy carries. */
@@ -44,7 +53,7 @@ export function keyCountToLabel(color: KeyColor, keyCount: number): string {
   return `${KEY_COLOR_NAME[color]} Keys: ${keyCount}`;
 }
 
-/** The side panel's time: whole seconds since the Level was Started. */
+/** The side panel's time in whole seconds: elapsed in Casual mode, remaining in Countdown. */
 export function secondsToTimeLabel(seconds: number): string {
   return `Time: ${seconds}`;
 }

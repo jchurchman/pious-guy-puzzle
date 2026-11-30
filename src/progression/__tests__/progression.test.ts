@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  chooseTimerMode,
   createProgression,
   enterLevelCode,
   getLevel,
   getLevelAfter,
   getStartingLevel,
+  isTimerModeLocked,
   LEVEL_AFTER,
   loadLastLevelReached,
+  loadTimerMode,
   recordLevelCompleted,
 } from 'src/progression/progression';
 import { createMemoryStorage } from 'src/progression/storage';
+import { GAME_STATUS } from 'src/rules/game';
+import { TIMER_MODE } from 'src/rules/timerMode';
 
 function levelText(code: string): string {
   return [`code: ${code}`, '', '###', '#@E', '###'].join('\n');
@@ -120,5 +125,51 @@ describe('opening the game', () => {
     enterLevelCode(createProgression(LEVEL_TEXTS, storage), 'TRES');
     const shorter = createProgression(LEVEL_TEXTS.slice(0, 2), storage);
     expect(getStartingLevel(shorter).levelNumber).toBe(1);
+  });
+});
+
+describe('the Timer Mode setting', () => {
+  it('is Casual until the Player chooses', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+
+    expect(loadTimerMode(progression)).toBe(TIMER_MODE.CASUAL);
+  });
+
+  it('is remembered between visits', () => {
+    const storage = createMemoryStorage();
+    chooseTimerMode(
+      createProgression(LEVEL_TEXTS, storage),
+      TIMER_MODE.COUNTDOWN,
+      GAME_STATUS.NOT_STARTED,
+    );
+
+    expect(loadTimerMode(createProgression(LEVEL_TEXTS, storage))).toBe(TIMER_MODE.COUNTDOWN);
+  });
+
+  it('is locked while the current Level is Started', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+
+    expect(isTimerModeLocked(GAME_STATUS.PLAYING)).toBe(true);
+    expect(chooseTimerMode(progression, TIMER_MODE.COUNTDOWN, GAME_STATUS.PLAYING)).toBe(
+      TIMER_MODE.CASUAL,
+    );
+    expect(loadTimerMode(progression)).toBe(TIMER_MODE.CASUAL);
+  });
+
+  it.each([GAME_STATUS.NOT_STARTED, GAME_STATUS.DEAD, GAME_STATUS.COMPLETE])(
+    'is unlocked while the current Level is %s',
+    (status) => {
+      const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+
+      expect(isTimerModeLocked(status)).toBe(false);
+      expect(chooseTimerMode(progression, TIMER_MODE.COUNTDOWN, status)).toBe(TIMER_MODE.COUNTDOWN);
+    },
+  );
+
+  it('reads anything unrecognised in storage as Casual', () => {
+    const storage = createMemoryStorage();
+    storage.save('timerMode', 'sideways');
+
+    expect(loadTimerMode(createProgression(LEVEL_TEXTS, storage))).toBe(TIMER_MODE.CASUAL);
   });
 });

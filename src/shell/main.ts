@@ -1,11 +1,14 @@
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
 import {
+  chooseTimerMode,
   createProgression,
   enterLevelCode,
   getLevelAfter,
   getStartingLevel,
+  isTimerModeLocked,
   LEVEL_AFTER,
   type LevelAfter,
+  loadTimerMode,
   type Progression,
   recordLevelCompleted,
   type SequenceLevel,
@@ -25,6 +28,7 @@ import {
   clearLevelCodeEntry,
   drawSettingsPanel,
   listenForLevelCode,
+  listenForTimerMode,
   writeSettingsText,
 } from './settings';
 
@@ -49,6 +53,8 @@ const levelCompleteHeading = document.querySelector<HTMLElement>('#level-complet
 const nextLevelCode = document.querySelector<HTMLElement>('#next-level-code');
 const continueButton = document.querySelector<HTMLButtonElement>('#continue');
 const settingsPanel = document.querySelector<HTMLElement>('#settings');
+const timerModeFieldset = document.querySelector<HTMLFieldSetElement>('#timer-mode');
+const timerModeLegend = document.querySelector<HTMLElement>('#timer-mode-legend');
 const levelCodeForm = document.querySelector<HTMLFormElement>('#level-code-form');
 const levelCodeLabel = document.querySelector<HTMLElement>('#level-code-label');
 const levelCodeInput = document.querySelector<HTMLInputElement>('#level-code-input');
@@ -68,6 +74,8 @@ if (
   nextLevelCode !== null &&
   continueButton !== null &&
   settingsPanel !== null &&
+  timerModeFieldset !== null &&
+  timerModeLegend !== null &&
   levelCodeForm !== null &&
   levelCodeLabel !== null &&
   levelCodeInput !== null &&
@@ -76,6 +84,8 @@ if (
 ) {
   const settingsElements = {
     panel: settingsPanel,
+    timerModeFieldset,
+    timerModeLegend,
     levelCodeForm,
     levelCodeLabel,
     levelCodeInput,
@@ -101,7 +111,8 @@ if (
   const progression = createProgression(LEVEL_SEQUENCE_TEXTS, createLocalStorage(localStorage));
   let level =
     levelParamToLevel(progression, window.location.search) ?? getStartingLevel(progression);
-  let game = createGame(level.levelText);
+  let timerMode = loadTimerMode(progression);
+  let game = createGame(level.levelText, timerMode);
   let motion = createGuyMotion(getSnapshot(game).guy);
   /** Shown after a Death, over the restarted Level, until the Player Starts it. */
   let deathMessage = '';
@@ -109,7 +120,7 @@ if (
   let levelAfter: LevelAfter | undefined;
 
   function restartLevel(): void {
-    game = createGame(level.levelText);
+    game = createGame(level.levelText, timerMode);
     motion = createGuyMotion(getSnapshot(game).guy);
     levelAfter = undefined;
   }
@@ -135,6 +146,16 @@ if (
       restartLevel();
     }
     return enteredLevel;
+  });
+
+  // A Level not yet Started is started again in the new mode, so its time shows the new way. A
+  // complete Level keeps its screen; the next Level starts in the new mode.
+  listenForTimerMode(settingsElements, (chosenMode) => {
+    const { status } = getSnapshot(game);
+    timerMode = chooseTimerMode(progression, chosenMode, status);
+    if (status === GAME_STATUS.NOT_STARTED) {
+      restartLevel();
+    }
   });
 
   startLoop({
@@ -173,7 +194,12 @@ if (
       );
       message.textContent = deathMessage;
       drawLevelCompleteScreen(levelCompleteElements, levelAfter);
-      drawSettingsPanel(settingsElements, pause.isPaused());
+      drawSettingsPanel(
+        settingsElements,
+        pause.isPaused(),
+        timerMode,
+        isTimerModeLocked(snapshot.status),
+      );
     },
   });
 }

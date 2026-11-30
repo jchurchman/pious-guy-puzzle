@@ -14,11 +14,12 @@ name: An optional name
 
 ## Header
 
-| Key            | Required                      | Meaning                                        |
-| -------------- | ----------------------------- | ---------------------------------------------- |
-| `code`         | yes                           | The Level Code: four letters, shown as written |
-| `name`         | no                            | Shown beside the Level's number                |
-| `hint <digit>` | for each Hint Tile digit used | The message Hint Tile `<digit>` shows          |
+| Key            | Required                      | Meaning                                                                  |
+| -------------- | ----------------------------- | ------------------------------------------------------------------------ |
+| `code`         | yes                           | The Level Code: four letters, shown as written                           |
+| `name`         | no                            | Shown beside the Level's number                                          |
+| `time limit`   | no                            | Countdown mode's Time Limit in whole seconds above zero; 999 when absent |
+| `hint <digit>` | for each Hint Tile digit used | The message Hint Tile `<digit>` shows                                    |
 
 The Level's number is its position in the Level Sequence (`src/progression/levelSequence.ts`),
 not set in the file.
@@ -54,7 +55,7 @@ grid. Several Hint Tiles may share a digit and its message.
 ## Errors
 
 Starting a game from a malformed Level file throws an error naming the problem and its line, e.g.
-`Line 4: unknown Tile character "?"`. A file is malformed if it has no blank line after the
-header, an unknown header key, no Level Code or one that is not four letters, grid rows of
-unequal length, an unknown Tile character, no Guy start or more than one, or a Hint Tile whose message the header
-leaves out or blank.
+`Line 4: unknown Tile character "?"`. A file is malformed if it has no blank line after the header,
+an unknown header key, no Level Code or one that is not four letters, a Time Limit that is not a
+whole number of seconds above zero, grid rows of unequal length, an unknown Tile character, no Guy
+start or more than one, or a Hint Tile whose message the header leaves out or blank.

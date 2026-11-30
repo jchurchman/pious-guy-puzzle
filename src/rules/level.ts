@@ -14,6 +14,8 @@ export interface Level {
   readonly code: string;
   /** The optional name from the header; undefined when the file sets none. */
   readonly name: string | undefined;
+  /** Whole seconds allowed in Countdown mode: the header's, or DEFAULT_TIME_LIMIT_SECONDS. */
+  readonly timeLimitSeconds: number;
   readonly hints: readonly Hint[];
 }
 
@@ -56,7 +58,12 @@ function levelTextToSections(levelText: string): LevelFileSections {
 const HEADER_KEY = {
   CODE: 'code',
   NAME: 'name',
+  TIME_LIMIT: 'time limit',
 } as const;
+
+export const DEFAULT_TIME_LIMIT_SECONDS = 999;
+
+const TIME_LIMIT_PATTERN = /^[0-9]+$/;
 
 const HEADER_KEYS: readonly string[] = Object.values(HEADER_KEY);
 
@@ -102,6 +109,22 @@ function getLevelName(entries: readonly HeaderEntry[]): string | undefined {
   return name === '' ? undefined : name;
 }
 
+/** A Time Limit must be a whole number of seconds above zero. */
+function getTimeLimitSeconds(entries: readonly HeaderEntry[]): number {
+  const entry = entries.find((each) => each.key === HEADER_KEY.TIME_LIMIT);
+  if (entry === undefined) {
+    return DEFAULT_TIME_LIMIT_SECONDS;
+  }
+  const seconds = Number(entry.value);
+  if (!TIME_LIMIT_PATTERN.test(entry.value) || seconds === 0) {
+    throw createLineError(
+      entry.line,
+      `the Time Limit "${entry.value}" is not a whole number of seconds above zero`,
+    );
+  }
+  return seconds;
+}
+
 /** Each Hint Tile character with its message. A blank message counts as none. */
 function getHintMessages(entries: readonly HeaderEntry[]): ReadonlyMap<string, string> {
   return new Map(
@@ -116,6 +139,7 @@ function getHintMessages(entries: readonly HeaderEntry[]): ReadonlyMap<string, s
 interface LevelHeader {
   readonly code: string;
   readonly name: string | undefined;
+  readonly timeLimitSeconds: number;
   readonly hintMessages: ReadonlyMap<string, string>;
 }
 
@@ -124,6 +148,7 @@ function headerLinesToLevelHeader(headerLines: readonly FileLine[]): LevelHeader
   return {
     code: getLevelCode(headerLines, entries),
     name: getLevelName(entries),
+    timeLimitSeconds: getTimeLimitSeconds(entries),
     hintMessages: getHintMessages(entries),
   };
 }
@@ -198,13 +223,14 @@ function checkGridIsRectangular(rows: readonly FileLine[]): void {
 
 export function levelTextToLevel(levelText: string): Level {
   const { headerLines, gridRows } = levelTextToSections(levelText);
-  const { code, name, hintMessages } = headerLinesToLevelHeader(headerLines);
+  const { code, name, timeLimitSeconds, hintMessages } = headerLinesToLevelHeader(headerLines);
   checkGridIsRectangular(gridRows);
   return {
     tiles: gridRows.map(rowToTiles),
     guyStart: gridRowsToGuyStart(gridRows),
     code,
     name,
+    timeLimitSeconds,
     hints: gridRowsToHints(gridRows, hintMessages),
   };
 }

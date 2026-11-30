@@ -1,9 +1,17 @@
 import type { SequenceLevel } from 'src/progression/progression';
-import { levelLoadedToLabel, MESSAGES, unknownLevelCodeToLabel } from 'src/strings/messages';
+import { TIMER_MODE, type TimerMode } from 'src/rules/timerMode';
+import {
+  levelLoadedToLabel,
+  MESSAGES,
+  TIMER_MODE_LABEL,
+  unknownLevelCodeToLabel,
+} from 'src/strings/messages';
 
 /** The settings panel, which is also the pause screen. */
 export interface SettingsElements {
   readonly panel: HTMLElement;
+  readonly timerModeFieldset: HTMLFieldSetElement;
+  readonly timerModeLegend: HTMLElement;
   readonly levelCodeForm: HTMLFormElement;
   readonly levelCodeLabel: HTMLElement;
   readonly levelCodeInput: HTMLInputElement;
@@ -11,7 +19,24 @@ export interface SettingsElements {
   readonly levelCodeMessage: HTMLElement;
 }
 
+const TIMER_MODES: readonly string[] = Object.values(TIMER_MODE);
+
+function isTimerMode(value: string): value is TimerMode {
+  return TIMER_MODES.includes(value);
+}
+
+function getTimerModeRadios(elements: SettingsElements): HTMLInputElement[] {
+  return [...elements.timerModeFieldset.querySelectorAll<HTMLInputElement>('input[type=radio]')];
+}
+
 export function writeSettingsText(elements: SettingsElements): void {
+  elements.timerModeLegend.textContent = MESSAGES.TIMER_MODE;
+  for (const radio of getTimerModeRadios(elements)) {
+    const label = radio.nextElementSibling;
+    if (isTimerMode(radio.value) && label !== null) {
+      label.textContent = TIMER_MODE_LABEL[radio.value];
+    }
+  }
   elements.levelCodeLabel.textContent = MESSAGES.LEVEL_CODE;
   elements.levelCodeButton.textContent = MESSAGES.GO;
 }
@@ -44,9 +69,35 @@ export function listenForLevelCode(
   });
 }
 
-/** Shows the panel only while paused. */
-export function drawSettingsPanel(elements: SettingsElements, paused: boolean): void {
+/**
+ * Choosing a Timer Mode calls onTimerMode with it. The choice hands the keyboard back to the game,
+ * so arrow keys after resuming move the Guy instead of changing the choice.
+ */
+export function listenForTimerMode(
+  elements: SettingsElements,
+  onTimerMode: (timerMode: TimerMode) => void,
+): void {
+  elements.timerModeFieldset.addEventListener('change', (event) => {
+    const radio = event.target;
+    if (radio instanceof HTMLInputElement && isTimerMode(radio.value)) {
+      onTimerMode(radio.value);
+      radio.blur();
+    }
+  });
+}
+
+/** Shows the panel only while paused, with the Timer Mode in effect checked and maybe locked. */
+export function drawSettingsPanel(
+  elements: SettingsElements,
+  paused: boolean,
+  timerMode: TimerMode,
+  timerModeLocked: boolean,
+): void {
   elements.panel.hidden = !paused;
+  elements.timerModeFieldset.disabled = timerModeLocked;
+  for (const radio of getTimerModeRadios(elements)) {
+    radio.checked = radio.value === timerMode;
+  }
 }
 
 /** Empties the field and its message, so the next pause opens a clean panel. */

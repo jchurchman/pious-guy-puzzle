@@ -59,14 +59,21 @@ function setText(element: HTMLElement, text: string): void {
   }
 }
 
+/**
+ * Whole seconds elapsed in Casual mode. In Countdown mode, whole seconds remaining rounded up,
+ * so 0 shows only once the time has run out.
+ */
+function getShownSeconds(snapshot: Snapshot): number {
+  return snapshot.remainingTicks === undefined
+    ? Math.floor(snapshot.elapsedTicks / TICKS_PER_SECOND)
+    : Math.ceil(snapshot.remainingTicks / TICKS_PER_SECOND);
+}
+
 /** Writes the side panel's text. levelNumber is the Level's position in the Level Sequence. */
 export function drawPanel(panel: PanelElements, snapshot: Snapshot, levelNumber: number): void {
   setText(panel.levelLabel, levelNumberToLabel(levelNumber, snapshot.levelName));
   setText(panel.collectiblesLabel, collectiblesNeededToLabel(snapshot.collectiblesNeeded));
-  setText(
-    panel.timeLabel,
-    secondsToTimeLabel(Math.floor(snapshot.elapsedTicks / TICKS_PER_SECOND)),
-  );
+  setText(panel.timeLabel, secondsToTimeLabel(getShownSeconds(snapshot)));
   for (const color of KEY_COLORS) {
     const keyCount = getKeyCount(snapshot.inventory, color);
     setText(panel.keyCountLabels[color], keyCountToLabel(color, keyCount));

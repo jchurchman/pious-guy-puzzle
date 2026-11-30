@@ -14,6 +14,7 @@ import {
 import { type Hint, levelTextToLevel } from './level';
 import type { Position } from './position';
 import { doorTileToKeyColor, keyTileToKeyColor, TILE, type Tile } from './tiles';
+import { TIMER_MODE, type TimerMode } from './timerMode';
 import { getVision, type Visibility } from './vision';
 
 export const TICKS_PER_SECOND = 20;
@@ -42,6 +43,9 @@ export interface Game {
   readonly moveCooldown: number;
   /** Ticks that have passed since the Level was Started, counting the Tick that Started it. */
   readonly elapsedTicks: number;
+  readonly timerMode: TimerMode;
+  /** The Level's Time Limit in Ticks, which Countdown mode counts down from. */
+  readonly timeLimitTicks: number;
 }
 
 /** A read-only view of a game, for the shell to draw and tests to assert on. */
@@ -63,9 +67,11 @@ export interface Snapshot {
   readonly vision: readonly (readonly Visibility[])[];
   /** Ticks that have passed since the Level was Started; 0 before then. */
   readonly elapsedTicks: number;
+  /** Countdown mode only: Ticks left of the Time Limit; undefined in Casual mode. */
+  readonly remainingTicks: number | undefined;
 }
 
-export function createGame(levelText: string): Game {
+export function createGame(levelText: string, timerMode: TimerMode = TIMER_MODE.CASUAL): Game {
   const level = levelTextToLevel(levelText);
   return {
     tiles: level.tiles,
@@ -77,6 +83,8 @@ export function createGame(levelText: string): Game {
     hints: level.hints,
     moveCooldown: 0,
     elapsedTicks: 0,
+    timerMode,
+    timeLimitTicks: level.timeLimitSeconds * TICKS_PER_SECOND,
   };
 }
 
@@ -176,10 +184,24 @@ export function advanceGame(game: Game, direction: Direction | null): Game {
     return game;
   }
   const playing = { ...game, status: GAME_STATUS.PLAYING, elapsedTicks: game.elapsedTicks + 1 };
-  if (direction === null || game.moveCooldown > 0) {
-    return { ...playing, moveCooldown: Math.max(0, game.moveCooldown - 1) };
+  const moved =
+    direction === null || game.moveCooldown > 0
+      ? { ...playing, moveCooldown: Math.max(0, game.moveCooldown - 1) }
+      : moveGuy(playing, direction);
+  return gameToGameAfterTimeCheck(moved);
+}
+
+/**
+ * In Countdown mode, the Guy dies out of time on the Tick the Time Limit runs out, unless that
+ * Tick already completed the Level or killed him.
+ */
+function gameToGameAfterTimeCheck(game: Game): Game {
+  const isOutOfTime =
+    game.timerMode === TIMER_MODE.COUNTDOWN && game.elapsedTicks >= game.timeLimitTicks;
+  if (!isOutOfTime || game.status !== GAME_STATUS.PLAYING) {
+    return game;
   }
-  return moveGuy(playing, direction);
+  return { ...game, status: GAME_STATUS.DEAD, deathReason: DEATH_REASON.OUT_OF_TIME };
 }
 
 /** Hint Tiles never change, so the Hint under the Guy is found by his position alone. */
@@ -200,5 +222,7 @@ export function getSnapshot(game: Game): Snapshot {
     hint: getHintAt(game, game.guy),
     vision: getVision(game.tiles, game.guy),
     elapsedTicks: game.elapsedTicks,
+    remainingTicks:
+      game.timerMode === TIMER_MODE.COUNTDOWN ? game.timeLimitTicks - game.elapsedTicks : undefined,
   };
 }

@@ -1,4 +1,6 @@
+import { GAME_STATUS, type GameStatus } from 'src/rules/game';
 import { levelTextToLevel } from 'src/rules/level';
+import { TIMER_MODE, type TimerMode } from 'src/rules/timerMode';
 
 import type { StoragePort } from './storage';
 
@@ -98,4 +100,36 @@ export function enterLevelCode(
 /** Where the game opens: the last Level reached, or Level 1 when there is none. */
 export function getStartingLevel(progression: Progression): SequenceLevel {
   return loadLastLevelReached(progression) ?? getLevel(progression, 1);
+}
+
+const TIMER_MODE_KEY = 'timerMode';
+
+const TIMER_MODES: readonly string[] = Object.values(TIMER_MODE);
+
+function isTimerMode(value: string | undefined): value is TimerMode {
+  return value !== undefined && TIMER_MODES.includes(value);
+}
+
+/** The Timer Mode the Player chose last, or Casual when there is none. */
+export function loadTimerMode(progression: Progression): TimerMode {
+  const saved = progression.storage.load(TIMER_MODE_KEY);
+  return isTimerMode(saved) ? saved : TIMER_MODE.CASUAL;
+}
+
+/** The Timer Mode can't change while the current Level is Started, so a time never mixes both. */
+export function isTimerModeLocked(currentLevelStatus: GameStatus): boolean {
+  return currentLevelStatus === GAME_STATUS.PLAYING;
+}
+
+/** Saves the Player's choice unless the Timer Mode is locked. Returns the Timer Mode in effect. */
+export function chooseTimerMode(
+  progression: Progression,
+  timerMode: TimerMode,
+  currentLevelStatus: GameStatus,
+): TimerMode {
+  if (isTimerModeLocked(currentLevelStatus)) {
+    return loadTimerMode(progression);
+  }
+  progression.storage.save(TIMER_MODE_KEY, timerMode);
+  return timerMode;
 }
