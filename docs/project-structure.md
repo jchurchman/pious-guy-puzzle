@@ -16,7 +16,8 @@ Update this file whenever the layout changes. Folders marked (planned) don't exi
 ```text
 src/
   rules/         the Game: pure, deterministic simulation and Level-file parsing (ADR-0002)
-  progression/   (planned) Level Sequence, Level Codes, settings, Best Times; storage port + adapters
+  progression/   Level Sequence, Level Codes, (planned) settings and Best Times; storage port +
+                 in-memory adapter (the local-storage adapter is in shell/)
   shell/         real-time loop, input, canvas renderer, DOM screens (thin, untested)
   strings/       text players read (except Hint messages, which live in Level files)
   types/         types shared by more than one module

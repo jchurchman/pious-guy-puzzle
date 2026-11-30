@@ -11,9 +11,6 @@ import {
 import { GEAR_ART, GEARS } from './gearArt';
 import { KEY_ART, KEY_COLORS } from './keyArt';
 
-/** Until the Level Sequence exists, the single playable Level is Level 1. */
-const LEVEL_NUMBER = 1;
-
 export interface PanelElements {
   readonly levelLabel: HTMLElement;
   readonly collectiblesLabel: HTMLElement;
@@ -62,9 +59,9 @@ function setText(element: HTMLElement, text: string): void {
   }
 }
 
-/** Writes the side panel's text. */
-export function drawPanel(panel: PanelElements, snapshot: Snapshot): void {
-  setText(panel.levelLabel, levelNumberToLabel(LEVEL_NUMBER, snapshot.levelName));
+/** Writes the side panel's text. levelNumber is the Level's position in the Level Sequence. */
+export function drawPanel(panel: PanelElements, snapshot: Snapshot, levelNumber: number): void {
+  setText(panel.levelLabel, levelNumberToLabel(levelNumber, snapshot.levelName));
   setText(panel.collectiblesLabel, collectiblesNeededToLabel(snapshot.collectiblesNeeded));
   setText(
     panel.timeLabel,

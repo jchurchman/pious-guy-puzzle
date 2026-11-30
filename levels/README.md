@@ -14,11 +14,14 @@ name: An optional name
 
 ## Header
 
-| Key            | Required                      | Meaning                               |
-| -------------- | ----------------------------- | ------------------------------------- |
-| `code`         | yes                           | The Level Code: four letters          |
-| `name`         | no                            | Shown beside the Level's number       |
-| `hint <digit>` | for each Hint Tile digit used | The message Hint Tile `<digit>` shows |
+| Key            | Required                      | Meaning                                        |
+| -------------- | ----------------------------- | ---------------------------------------------- |
+| `code`         | yes                           | The Level Code: four letters, shown as written |
+| `name`         | no                            | Shown beside the Level's number                |
+| `hint <digit>` | for each Hint Tile digit used | The message Hint Tile `<digit>` shows          |
+
+The Level's number is its position in the Level Sequence (`src/progression/levelSequence.ts`),
+not set in the file.
 
 ## Legend
 

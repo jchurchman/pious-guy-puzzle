@@ -1,0 +1,76 @@
+import { levelTextToLevel } from 'src/rules/level';
+
+import type { StoragePort } from './storage';
+
+/** A Level in the Level Sequence. */
+export interface SequenceLevel {
+  /** Its position in the Level Sequence, from 1. */
+  readonly levelNumber: number;
+  readonly levelCode: string;
+  readonly levelText: string;
+}
+
+export interface Progression {
+  readonly levels: readonly SequenceLevel[];
+  readonly storage: StoragePort;
+}
+
+/** The Level Sequence is the Level files in play order. */
+export function createProgression(
+  levelTexts: readonly string[],
+  storage: StoragePort,
+): Progression {
+  const levels = levelTexts.map((levelText, index) => ({
+    levelNumber: index + 1,
+    levelCode: levelTextToLevel(levelText).code,
+    levelText,
+  }));
+  return { levels, storage };
+}
+
+/** Throws for a number outside the Level Sequence. */
+export function getLevel(progression: Progression, levelNumber: number): SequenceLevel {
+  const level = progression.levels[levelNumber - 1];
+  if (level === undefined) {
+    throw new Error(`There is no Level ${levelNumber} in the Level Sequence`);
+  }
+  return level;
+}
+
+export const LEVEL_AFTER = {
+  NEXT_LEVEL: 'next-level',
+  SEQUENCE_COMPLETE: 'sequence-complete',
+} as const;
+
+/** What follows a completed Level: the next Level, or the end of the Level Sequence. */
+export type LevelAfter =
+  | { readonly kind: typeof LEVEL_AFTER.NEXT_LEVEL; readonly level: SequenceLevel }
+  | { readonly kind: typeof LEVEL_AFTER.SEQUENCE_COMPLETE };
+
+export function getLevelAfter(progression: Progression, levelNumber: number): LevelAfter {
+  const level = progression.levels[levelNumber];
+  return level === undefined
+    ? { kind: LEVEL_AFTER.SEQUENCE_COMPLETE }
+    : { kind: LEVEL_AFTER.NEXT_LEVEL, level };
+}
+
+const LAST_LEVEL_REACHED_KEY = 'lastLevelReached';
+
+/** Saves the Level the Player has reached: the next one, or the final Level if this was it. */
+export function recordLevelCompleted(progression: Progression, levelNumber: number): void {
+  const levelAfter = getLevelAfter(progression, levelNumber);
+  const reached =
+    levelAfter.kind === LEVEL_AFTER.NEXT_LEVEL
+      ? levelAfter.level
+      : getLevel(progression, levelNumber);
+  progression.storage.save(LAST_LEVEL_REACHED_KEY, reached.levelCode);
+}
+
+/**
+ * The Level saved as reached, found by its Level Code so that inserting Levels doesn't move it.
+ * Undefined when none is saved, or its Level is no longer in the Level Sequence.
+ */
+export function loadLastLevelReached(progression: Progression): SequenceLevel | undefined {
+  const levelCode = progression.storage.load(LAST_LEVEL_REACHED_KEY);
+  return progression.levels.find((level) => level.levelCode === levelCode);
+}

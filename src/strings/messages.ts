@@ -4,6 +4,8 @@ import { GEAR, type Gear, KEY_COLOR, type KeyColor } from 'src/rules/keys';
 /** Text the Player reads on screen. */
 export const MESSAGES = {
   LEVEL_COMPLETE: 'Level complete',
+  SEQUENCE_COMPLETE: 'Level Sequence complete',
+  CONTINUE: 'Continue (Enter)',
   PAUSED: 'Paused',
 } as const;
 
@@ -43,4 +45,9 @@ export function keyCountToLabel(color: KeyColor, keyCount: number): string {
 /** The side panel's time: whole seconds since the Level was Started. */
 export function secondsToTimeLabel(seconds: number): string {
   return `Time: ${seconds}`;
+}
+
+/** The Level-complete screen's line giving the next Level's Level Code. */
+export function nextLevelCodeToLabel(levelCode: string): string {
+  return `Next Level Code: ${levelCode}`;
 }

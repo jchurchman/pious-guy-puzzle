@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  createProgression,
+  getLevel,
+  getLevelAfter,
+  LEVEL_AFTER,
+  loadLastLevelReached,
+  recordLevelCompleted,
+} from 'src/progression/progression';
+import { createMemoryStorage } from 'src/progression/storage';
+
+function levelText(code: string): string {
+  return [`code: ${code}`, '', '###', '#@E', '###'].join('\n');
+}
+
+const LEVEL_TEXTS = [levelText('ONEE'), levelText('twoo'), levelText('TRES')];
+
+describe('the Level Sequence', () => {
+  it('numbers each Level by its position and keeps its handwritten Level Code', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+    expect(getLevel(progression, 2)).toEqual({
+      levelNumber: 2,
+      levelCode: 'twoo',
+      levelText: LEVEL_TEXTS[1],
+    });
+  });
+});
+
+describe('completing a Level', () => {
+  const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+
+  it('gives the next Level and its Level Code', () => {
+    expect(getLevelAfter(progression, 1)).toEqual({
+      kind: LEVEL_AFTER.NEXT_LEVEL,
+      level: { levelNumber: 2, levelCode: 'twoo', levelText: LEVEL_TEXTS[1] },
+    });
+  });
+
+  it('ends the Level Sequence after the final Level', () => {
+    expect(getLevelAfter(progression, 3)).toEqual({ kind: LEVEL_AFTER.SEQUENCE_COMPLETE });
+  });
+});
+
+describe('the last Level reached', () => {
+  it('is none before any Level is completed', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+    expect(loadLastLevelReached(progression)).toBeUndefined();
+  });
+
+  it('is the next Level once a Level is completed, and is kept in storage', () => {
+    const storage = createMemoryStorage();
+    recordLevelCompleted(createProgression(LEVEL_TEXTS, storage), 1);
+    expect(loadLastLevelReached(createProgression(LEVEL_TEXTS, storage))).toEqual(
+      getLevel(createProgression(LEVEL_TEXTS, storage), 2),
+    );
+  });
+
+  it('stays the final Level once the Level Sequence is complete', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+    recordLevelCompleted(progression, 3);
+    expect(loadLastLevelReached(progression)?.levelNumber).toBe(3);
+  });
+
+  it('is found by its Level Code, so it survives a Level added before it', () => {
+    const storage = createMemoryStorage();
+    recordLevelCompleted(createProgression(LEVEL_TEXTS, storage), 1);
+    const longer = createProgression([levelText('ZERO'), ...LEVEL_TEXTS], storage);
+    expect(loadLastLevelReached(longer)?.levelCode).toBe('twoo');
+  });
+});

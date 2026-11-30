@@ -10,6 +10,8 @@ export interface Hint {
 export interface Level {
   readonly tiles: readonly (readonly Tile[])[];
   readonly guyStart: Position;
+  /** The four-letter Level Code, as written in the file. */
+  readonly code: string;
   /** The optional name from the header; undefined when the file sets none. */
   readonly name: string | undefined;
   readonly hints: readonly Hint[];
@@ -80,7 +82,7 @@ function headerLineToEntry(line: FileLine): HeaderEntry {
   return { key, value: line.text.slice(keyEnd + 1).trim(), line };
 }
 
-function checkLevelCode(headerLines: readonly FileLine[], entries: readonly HeaderEntry[]): void {
+function getLevelCode(headerLines: readonly FileLine[], entries: readonly HeaderEntry[]): string {
   const codeEntry = entries.find((entry) => entry.key === HEADER_KEY.CODE);
   if (codeEntry === undefined) {
     throw createLinesError(headerLines, `the header has no Level Code "${HEADER_KEY.CODE}:"`);
@@ -91,6 +93,7 @@ function checkLevelCode(headerLines: readonly FileLine[], entries: readonly Head
       `the Level Code "${codeEntry.value}" is not four letters`,
     );
   }
+  return codeEntry.value;
 }
 
 /** A blank name counts as no name. */
@@ -109,16 +112,20 @@ function getHintMessages(entries: readonly HeaderEntry[]): ReadonlyMap<string, s
   );
 }
 
-/** What the header gives a Level. The Level Code is checked but not yet kept: nothing reads it. */
+/** What the header gives a Level. */
 interface LevelHeader {
+  readonly code: string;
   readonly name: string | undefined;
   readonly hintMessages: ReadonlyMap<string, string>;
 }
 
 function headerLinesToLevelHeader(headerLines: readonly FileLine[]): LevelHeader {
   const entries = headerLines.map(headerLineToEntry);
-  checkLevelCode(headerLines, entries);
-  return { name: getLevelName(entries), hintMessages: getHintMessages(entries) };
+  return {
+    code: getLevelCode(headerLines, entries),
+    name: getLevelName(entries),
+    hintMessages: getHintMessages(entries),
+  };
 }
 
 /** Every Hint Tile in the grid with its message; throws for one whose message is missing. */
@@ -191,11 +198,12 @@ function checkGridIsRectangular(rows: readonly FileLine[]): void {
 
 export function levelTextToLevel(levelText: string): Level {
   const { headerLines, gridRows } = levelTextToSections(levelText);
-  const { name, hintMessages } = headerLinesToLevelHeader(headerLines);
+  const { code, name, hintMessages } = headerLinesToLevelHeader(headerLines);
   checkGridIsRectangular(gridRows);
   return {
     tiles: gridRows.map(rowToTiles),
     guyStart: gridRowsToGuyStart(gridRows),
+    code,
     name,
     hints: gridRowsToHints(gridRows, hintMessages),
   };
