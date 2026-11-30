@@ -4,6 +4,7 @@ import { KEY_COLOR, type KeyColor } from './keys';
 
 export const TILE = {
   WALL: 'wall',
+  FRACTURED_WALL: 'fractured-wall',
   STONE_FLOOR: 'stone-floor',
   DIRT_FLOOR: 'dirt-floor',
   GRAVEL: 'gravel',
@@ -12,6 +13,7 @@ export const TILE = {
   GATE: 'gate',
   WATER: 'water',
   WATER_GEAR: 'water-gear',
+  DYNAMITE: 'dynamite',
   HINT: 'hint',
   KEY_RED: 'key-red',
   KEY_BLUE: 'key-blue',
@@ -36,6 +38,7 @@ export const HINT_CHAR_PATTERN = /^[0-9]$/;
 /** The Level-file legend: one character per Tile. The Guy and Dirt Blocks start on Stone Floor. */
 const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
   '#': TILE.WALL,
+  X: TILE.FRACTURED_WALL,
   '.': TILE.STONE_FLOOR,
   ':': TILE.DIRT_FLOOR,
   ',': TILE.GRAVEL,
@@ -46,6 +49,7 @@ const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
   '=': TILE.GATE,
   '~': TILE.WATER,
   '^': TILE.WATER_GEAR,
+  '!': TILE.DYNAMITE,
   r: TILE.KEY_RED,
   b: TILE.KEY_BLUE,
   y: TILE.KEY_YELLOW,

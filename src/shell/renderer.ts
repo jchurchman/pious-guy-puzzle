@@ -6,6 +6,7 @@ import { FOG_SIZE, VISIBILITY, type Visibility } from 'src/rules/vision';
 
 import { GEAR_ART, WATER_COLOR } from './gearArt';
 import { KEY_ART } from './keyArt';
+import { DYNAMITE_ART } from './toolArt';
 
 const TILE_SIZE_PX = 32;
 const CANVAS_SIZE_PX = FOG_SIZE * TILE_SIZE_PX;
@@ -14,6 +15,7 @@ const FOG_RADIUS = (FOG_SIZE - 1) / 2;
 /** Placeholder art: flat colors only (ADR-0001). */
 const TILE_COLOR: Readonly<Record<Tile, string>> = {
   [TILE.WALL]: '#555b66',
+  [TILE.FRACTURED_WALL]: '#555b66',
   [TILE.STONE_FLOOR]: '#d9d4c7',
   [TILE.DIRT_FLOOR]: '#b8916a',
   [TILE.GRAVEL]: '#a8a398',
@@ -22,6 +24,7 @@ const TILE_COLOR: Readonly<Record<Tile, string>> = {
   [TILE.GATE]: '#7a5aa6',
   [TILE.WATER]: WATER_COLOR,
   [TILE.WATER_GEAR]: '#d9d4c7',
+  [TILE.DYNAMITE]: '#d9d4c7',
   [TILE.HINT]: '#d9d4c7',
   [TILE.KEY_RED]: '#d9d4c7',
   [TILE.KEY_BLUE]: '#d9d4c7',
@@ -43,6 +46,8 @@ const HINT_SYMBOL = '?';
 const HINT_SYMBOL_COLOR = '#3d6fb0';
 const GRAVEL_SYMBOL = '∴';
 const GRAVEL_SYMBOL_COLOR = '#6e6a62';
+const FRACTURED_WALL_SYMBOL = '╳';
+const FRACTURED_WALL_SYMBOL_COLOR = '#9aa0ab';
 /** Fog hides what is on its Tiles, so every Fog Tile gets the same dimmed color. */
 const FOG_COLOR = '#6b6862';
 /** Positions outside the Level, and anything beyond the Fog, are drawn as empty. */
@@ -140,6 +145,20 @@ function drawGravelSymbol(context: CanvasRenderingContext2D, left: number, top: 
   drawGlyph(context, left, top, GRAVEL_SYMBOL_COLOR, GRAVEL_SYMBOL);
 }
 
+/** Light cracks on a wall's color. */
+function drawFracturedWallSymbol(
+  context: CanvasRenderingContext2D,
+  left: number,
+  top: number,
+): void {
+  drawGlyph(context, left, top, FRACTURED_WALL_SYMBOL_COLOR, FRACTURED_WALL_SYMBOL);
+}
+
+/** Dynamite's symbol in its color on Stone Floor. */
+function drawDynamiteSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
+  drawGlyph(context, left, top, DYNAMITE_ART.color, DYNAMITE_ART.symbol);
+}
+
 /** A Key is its color's symbol on Stone Floor; a Door is its color with the symbol in light. */
 function drawKeyOrDoorSymbol(
   context: CanvasRenderingContext2D,
@@ -168,6 +187,8 @@ const SYMBOL_DRAWER: Partial<Record<Tile, SymbolDrawer>> = {
   [TILE.WATER_GEAR]: drawWaterGearSymbol,
   [TILE.HINT]: drawHintSymbol,
   [TILE.GRAVEL]: drawGravelSymbol,
+  [TILE.FRACTURED_WALL]: drawFracturedWallSymbol,
+  [TILE.DYNAMITE]: drawDynamiteSymbol,
 };
 
 function drawSymbol(

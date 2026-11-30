@@ -13,27 +13,37 @@ const DIRECTION_BY_KEY: Readonly<Record<string, Direction>> = {
 
 const RESTART_KEY = 'KeyR';
 
+/** The Use key, for Tools. */
+const USE_KEY = 'KeyE';
+
 export interface KeyboardInput {
   /** The direction to feed the next Tick, or null. Clears any tap made since the last call. */
   readonly takeDirection: () => Direction | null;
   /** Whether R was pressed since the last call. */
   readonly takeRestart: () => boolean;
-  /** Forgets taps and R presses not yet taken, e.g. ones made while paused. Held keys stay held. */
+  /** Whether the Use key was pressed since the last call; holding it down counts once. */
+  readonly takeUse: () => boolean;
+  /** Forgets taps, R and Use key presses not yet taken, e.g. ones made while paused. Held keys stay held. */
   readonly discardPresses: () => void;
 }
 
 /**
- * Listens to the keyboard: movement keys and R. The most recently pressed held movement key wins; a key pressed and released
+ * Listens to the keyboard: movement keys, R and the Use key. The most recently pressed held movement key wins; a key pressed and released
  * between two Ticks still counts for the next Tick, so quick taps are never lost.
  */
 export function makeKeyboardInput(target: Window): KeyboardInput {
   const heldKeys: string[] = [];
   let tapped: Direction | null = null;
   let restartPressed = false;
+  let usePressed = false;
 
   target.addEventListener('keydown', (event) => {
     if (event.code === RESTART_KEY && !event.repeat) {
       restartPressed = true;
+      return;
+    }
+    if (event.code === USE_KEY && !event.repeat) {
+      usePressed = true;
       return;
     }
     const direction = DIRECTION_BY_KEY[event.code];
@@ -68,9 +78,15 @@ export function makeKeyboardInput(target: Window): KeyboardInput {
       restartPressed = false;
       return pressed;
     },
+    takeUse: () => {
+      const pressed = usePressed;
+      usePressed = false;
+      return pressed;
+    },
     discardPresses: () => {
       tapped = null;
       restartPressed = false;
+      usePressed = false;
     },
   };
 }

@@ -33,7 +33,7 @@ import {
   getDirtBlockDrawPositions,
   getGuyDrawPosition,
 } from './motion';
-import { createGearRows, createKeyCountLabels, drawPanel } from './panel';
+import { createDynamiteCountLabel, createGearRows, createKeyCountLabels, drawPanel } from './panel';
 import { makePauseControl } from './pause';
 import { drawPausedOverlay, drawSnapshot } from './renderer';
 import {
@@ -146,6 +146,7 @@ if (
   completeClearBestTimes.textContent = MESSAGES.CLEAR_BEST_TIMES;
   const keyCountLabels = createKeyCountLabels(inventoryList);
   const gearRows = createGearRows(inventoryList);
+  const dynamiteCountLabel = createDynamiteCountLabel(inventoryList);
   const input = makeKeyboardInput(window);
   // Presses made while paused are dropped, so resuming never moves the Guy or restarts on its own.
   const pause = makePauseControl(window, document, () => {
@@ -225,7 +226,7 @@ if (
         restartLevel();
       }
       const statusBefore = getSnapshot(game).status;
-      game = advanceGame(game, input.takeDirection());
+      game = advanceGame(game, input.takeDirection(), input.takeUse());
       const snapshot = getSnapshot(game);
       const { status, deathReason } = snapshot;
       if (status === GAME_STATUS.DEAD && deathReason !== undefined) {
@@ -252,7 +253,15 @@ if (
         });
       }
       drawPanel(
-        { levelLabel, collectiblesLabel, timeLabel, keyCountLabels, gearRows, hintLabel },
+        {
+          levelLabel,
+          collectiblesLabel,
+          timeLabel,
+          keyCountLabels,
+          gearRows,
+          dynamiteCountLabel,
+          hintLabel,
+        },
         snapshot,
         level.levelNumber,
       );

@@ -76,7 +76,7 @@ Plain ground the Guy walks on freely. Picking up an object, opening a Door or th
 _Avoid_: Floor, ground
 
 **Dirt Block**:
-A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel and the Level's edge stop it; a stopped push is a blocked move. Pushed into Water, it sinks and fills the Water.
+A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, Fractured Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel and the Level's edge stop it; a stopped push is a blocked move. Pushed into Water, it sinks and fills the Water.
 _Avoid_: Box, crate, boulder
 
 **Dirt Floor**:
@@ -84,8 +84,12 @@ Soft ground the Guy walks on, which turns to Stone Floor the moment he enters it
 _Avoid_: Mud, soil
 
 **Gravel**:
-Loose ground the Guy walks on normally and that never changes, but which stops a pushed Dirt Block.
+Loose ground the Guy walks on normally and that never changes, but which stops a pushed Dirt Block. Dynamite turns Fractured Walls into Gravel.
 _Avoid_: Rubble, stones
+
+**Fractured Wall**:
+A cracked wall that blocks the Guy and Dirt Blocks like any wall, until Dynamite turns it to Gravel.
+_Avoid_: Cracked wall, breakable wall, rubble
 
 **Hazard**:
 A kind of Tile that is deadly or impassable unless the Guy carries the matching Gear. Water is the first.
@@ -101,6 +105,18 @@ _Avoid_: Boots, shoes, equipment, power-up
 **Water Gear**:
 The Gear that lets the Guy cross Water.
 _Avoid_: Flippers, boat
+
+**Tool**:
+An object the Guy picks up and uses on purpose with the Use key, used up by each use (unlike Gear, which works by itself for the rest of the Level). Using a Tool costs no move.
+_Avoid_: Item, power-up, weapon
+
+**Dynamite**:
+A Tool. Each stick, used with a Fractured Wall up, down, left or right of the Guy, turns every such Fractured Wall into Gravel. Picking a stick up leaves Stone Floor behind.
+_Avoid_: Bomb, explosive, TNT
+
+**Use key**:
+The key (E) the Player presses to use a Tool. Pressing it when the Tool has nothing to act on, or with none carried, does nothing. It does not Start a Level.
+_Avoid_: Action key, fire button
 
 **Collectible**:
 An object scattered through a Level; the Guy must collect every one before the Gate will open. This is a rule name; the skin may show it as something else.
@@ -119,7 +135,7 @@ A Tile that shows a short authored message while the Guy stands on it, used to t
 _Avoid_: Sign, tip, clue
 
 **Inventory**:
-The Keys (with counts) and Gear the Guy is carrying in the current Level.
+The Keys (with counts), Gear and sticks of Dynamite (with a count) the Guy is carrying in the current Level.
 _Avoid_: Items, bag
 
 **Death**:
