@@ -7,6 +7,8 @@ export const MESSAGES = {
   SEQUENCE_COMPLETE: 'Level Sequence complete',
   CONTINUE: 'Continue (Enter)',
   PAUSED: 'Paused',
+  LEVEL_CODE: 'Level Code',
+  GO: 'Go',
 } as const;
 
 /** What the Player reads after a Death, until the restarted Level is Started. */
@@ -50,4 +52,14 @@ export function secondsToTimeLabel(seconds: number): string {
 /** The Level-complete screen's line giving the next Level's Level Code. */
 export function nextLevelCodeToLabel(levelCode: string): string {
   return `Next Level Code: ${levelCode}`;
+}
+
+/** The settings panel's reply to a Level Code that loaded a Level. */
+export function levelLoadedToLabel(levelNumber: number, levelCode: string): string {
+  return `Level loaded: Level ${levelNumber} (${levelCode})`;
+}
+
+/** The settings panel's reply to a Level Code no Level has. */
+export function unknownLevelCodeToLabel(enteredCode: string): string {
+  return `Unknown Level Code: ${enteredCode}`;
 }

@@ -4,7 +4,7 @@ Run from the repository root:
 
 ```bash
 npm i           # install dependencies
-npm run dev     # dev server; (planned) add ?level=N to jump to Level N, development only
+npm run dev     # dev server; add ?level=N to jump to Level N, development only
 npm test        # run every test once
 npm run build   # production build into dist/; needs approval
 npm run look -- <keys>   # screenshot the game in a headless browser (below)

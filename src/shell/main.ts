@@ -1,11 +1,14 @@
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
 import {
   createProgression,
-  getLevel,
+  enterLevelCode,
   getLevelAfter,
+  getStartingLevel,
   LEVEL_AFTER,
   type LevelAfter,
+  type Progression,
   recordLevelCompleted,
+  type SequenceLevel,
 } from 'src/progression/progression';
 import { advanceGame, createGame, GAME_STATUS, getSnapshot } from 'src/rules/game';
 import { DEATH_MESSAGE, MESSAGES } from 'src/strings/messages';
@@ -18,6 +21,21 @@ import { advanceGuyMotion, createGuyMotion, getGuyDrawPosition } from './motion'
 import { createGearRows, createKeyCountLabels, drawPanel } from './panel';
 import { makePauseControl } from './pause';
 import { drawPausedOverlay, drawSnapshot } from './renderer';
+import {
+  clearLevelCodeEntry,
+  drawSettingsPanel,
+  listenForLevelCode,
+  writeSettingsText,
+} from './settings';
+
+/** Development builds only: the Level N in a `?level=N` URL parameter, if there is one. */
+function levelParamToLevel(progression: Progression, search: string): SequenceLevel | undefined {
+  if (!import.meta.env.DEV) {
+    return undefined;
+  }
+  const levelNumber = Number(new URLSearchParams(search).get('level'));
+  return progression.levels[levelNumber - 1];
+}
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game');
 const message = document.querySelector<HTMLElement>('#message');
@@ -30,6 +48,12 @@ const levelCompleteScreen = document.querySelector<HTMLElement>('#level-complete
 const levelCompleteHeading = document.querySelector<HTMLElement>('#level-complete-heading');
 const nextLevelCode = document.querySelector<HTMLElement>('#next-level-code');
 const continueButton = document.querySelector<HTMLButtonElement>('#continue');
+const settingsPanel = document.querySelector<HTMLElement>('#settings');
+const levelCodeForm = document.querySelector<HTMLFormElement>('#level-code-form');
+const levelCodeLabel = document.querySelector<HTMLElement>('#level-code-label');
+const levelCodeInput = document.querySelector<HTMLInputElement>('#level-code-input');
+const levelCodeButton = document.querySelector<HTMLButtonElement>('#level-code-button');
+const levelCodeMessage = document.querySelector<HTMLElement>('#level-code-message');
 
 if (
   canvas !== null &&
@@ -42,8 +66,23 @@ if (
   levelCompleteScreen !== null &&
   levelCompleteHeading !== null &&
   nextLevelCode !== null &&
-  continueButton !== null
+  continueButton !== null &&
+  settingsPanel !== null &&
+  levelCodeForm !== null &&
+  levelCodeLabel !== null &&
+  levelCodeInput !== null &&
+  levelCodeButton !== null &&
+  levelCodeMessage !== null
 ) {
+  const settingsElements = {
+    panel: settingsPanel,
+    levelCodeForm,
+    levelCodeLabel,
+    levelCodeInput,
+    levelCodeButton,
+    levelCodeMessage,
+  };
+  writeSettingsText(settingsElements);
   const levelCompleteElements = {
     screen: levelCompleteScreen,
     heading: levelCompleteHeading,
@@ -55,9 +94,13 @@ if (
   const gearRows = createGearRows(inventoryList);
   const input = makeKeyboardInput(window);
   // Presses made while paused are dropped, so resuming never moves the Guy or restarts on its own.
-  const pause = makePauseControl(window, document, input.discardPresses);
+  const pause = makePauseControl(window, document, () => {
+    input.discardPresses();
+    clearLevelCodeEntry(settingsElements);
+  });
   const progression = createProgression(LEVEL_SEQUENCE_TEXTS, createLocalStorage(localStorage));
-  let level = getLevel(progression, 1);
+  let level =
+    levelParamToLevel(progression, window.location.search) ?? getStartingLevel(progression);
   let game = createGame(level.levelText);
   let motion = createGuyMotion(getSnapshot(game).guy);
   /** Shown after a Death, over the restarted Level, until the Player Starts it. */
@@ -81,6 +124,17 @@ if (
       level = levelAfter.level;
       restartLevel();
     }
+  });
+
+  // A known code abandons the current Level at once; it shows, not Started, when play resumes.
+  listenForLevelCode(settingsElements, (enteredCode) => {
+    const enteredLevel = enterLevelCode(progression, enteredCode);
+    if (enteredLevel !== undefined) {
+      level = enteredLevel;
+      deathMessage = '';
+      restartLevel();
+    }
+    return enteredLevel;
   });
 
   startLoop({
@@ -119,6 +173,7 @@ if (
       );
       message.textContent = deathMessage;
       drawLevelCompleteScreen(levelCompleteElements, levelAfter);
+      drawSettingsPanel(settingsElements, pause.isPaused());
     },
   });
 }

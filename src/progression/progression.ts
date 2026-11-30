@@ -63,7 +63,11 @@ export function recordLevelCompleted(progression: Progression, levelNumber: numb
     levelAfter.kind === LEVEL_AFTER.NEXT_LEVEL
       ? levelAfter.level
       : getLevel(progression, levelNumber);
-  progression.storage.save(LAST_LEVEL_REACHED_KEY, reached.levelCode);
+  saveLastLevelReached(progression, reached);
+}
+
+function saveLastLevelReached(progression: Progression, level: SequenceLevel): void {
+  progression.storage.save(LAST_LEVEL_REACHED_KEY, level.levelCode);
 }
 
 /**
@@ -73,4 +77,25 @@ export function recordLevelCompleted(progression: Progression, levelNumber: numb
 export function loadLastLevelReached(progression: Progression): SequenceLevel | undefined {
   const levelCode = progression.storage.load(LAST_LEVEL_REACHED_KEY);
   return progression.levels.find((level) => level.levelCode === levelCode);
+}
+
+/**
+ * The Level with the Level Code the Player entered, ignoring letter case, saved as the last Level
+ * reached. Undefined when no Level has that code; nothing is saved then.
+ */
+export function enterLevelCode(
+  progression: Progression,
+  enteredCode: string,
+): SequenceLevel | undefined {
+  const wantedCode = enteredCode.toUpperCase();
+  const level = progression.levels.find((each) => each.levelCode.toUpperCase() === wantedCode);
+  if (level !== undefined) {
+    saveLastLevelReached(progression, level);
+  }
+  return level;
+}
+
+/** Where the game opens: the last Level reached, or Level 1 when there is none. */
+export function getStartingLevel(progression: Progression): SequenceLevel {
+  return loadLastLevelReached(progression) ?? getLevel(progression, 1);
 }

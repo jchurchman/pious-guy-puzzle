@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
   createProgression,
+  enterLevelCode,
   getLevel,
   getLevelAfter,
+  getStartingLevel,
   LEVEL_AFTER,
   loadLastLevelReached,
   recordLevelCompleted,
@@ -67,5 +69,56 @@ describe('the last Level reached', () => {
     recordLevelCompleted(createProgression(LEVEL_TEXTS, storage), 1);
     const longer = createProgression([levelText('ZERO'), ...LEVEL_TEXTS], storage);
     expect(loadLastLevelReached(longer)?.levelCode).toBe('twoo');
+  });
+});
+
+describe('entering a Level Code', () => {
+  it('gives the Level with that code', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+    expect(enterLevelCode(progression, 'TRES')).toEqual(getLevel(progression, 3));
+  });
+
+  it('ignores letter case, in the entry and in the Level file', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+    expect(enterLevelCode(progression, 'tReS')?.levelNumber).toBe(3);
+    expect(enterLevelCode(progression, 'TWOO')?.levelNumber).toBe(2);
+  });
+
+  it('rejects a code no Level has', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+    expect(enterLevelCode(progression, 'NOPE')).toBeUndefined();
+  });
+
+  it('makes that Level the last Level reached', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+    enterLevelCode(progression, 'tres');
+    expect(loadLastLevelReached(progression)?.levelNumber).toBe(3);
+  });
+
+  it('leaves the last Level reached alone when the code is rejected', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+    recordLevelCompleted(progression, 1);
+    enterLevelCode(progression, 'NOPE');
+    expect(loadLastLevelReached(progression)?.levelNumber).toBe(2);
+  });
+});
+
+describe('opening the game', () => {
+  it('starts at Level 1 for a new Player', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+    expect(getStartingLevel(progression).levelNumber).toBe(1);
+  });
+
+  it('resumes at the last Level reached', () => {
+    const storage = createMemoryStorage();
+    enterLevelCode(createProgression(LEVEL_TEXTS, storage), 'TRES');
+    expect(getStartingLevel(createProgression(LEVEL_TEXTS, storage)).levelNumber).toBe(3);
+  });
+
+  it('starts at Level 1 when the saved Level is no longer in the Level Sequence', () => {
+    const storage = createMemoryStorage();
+    enterLevelCode(createProgression(LEVEL_TEXTS, storage), 'TRES');
+    const shorter = createProgression(LEVEL_TEXTS.slice(0, 2), storage);
+    expect(getStartingLevel(shorter).levelNumber).toBe(1);
   });
 });
