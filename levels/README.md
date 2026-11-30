@@ -30,6 +30,8 @@ not set in the file.
 | --------- | ----------------------------- |
 | `#`       | Wall                          |
 | `.`       | Stone Floor                   |
+| `:`       | Dirt Floor                    |
+| `,`       | Gravel                        |
 | `@`       | The Guy's start (Stone Floor) |
 | `E`       | Exit                          |
 | `*`       | Collectible                   |

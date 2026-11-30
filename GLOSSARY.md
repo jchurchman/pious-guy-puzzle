@@ -72,19 +72,27 @@ A colored Tile that blocks the Guy until he opens it with a matching Key, leavin
 _Avoid_: Lock, gate
 
 **Stone Floor**:
-Plain ground the Guy walks on freely. Picking up an object, or opening a Door or the Gate, leaves Stone Floor behind.
+Plain ground the Guy walks on freely. Picking up an object, opening a Door or the Gate, or stepping on Dirt Floor leaves Stone Floor behind.
 _Avoid_: Floor, ground
 
 **Dirt Block**:
-A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, another Dirt Block, Doors, the Gate, the Exit, Water and the Level's edge stop it; a stopped push is a blocked move.
+A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel and the Level's edge stop it; a stopped push is a blocked move. Pushed into Water, it sinks and fills the Water.
 _Avoid_: Box, crate, boulder
+
+**Dirt Floor**:
+Soft ground the Guy walks on, which turns to Stone Floor the moment he enters it. It stops a pushed Dirt Block. Water filled by a Dirt Block becomes Dirt Floor.
+_Avoid_: Mud, soil
+
+**Gravel**:
+Loose ground the Guy walks on normally and that never changes, but which stops a pushed Dirt Block.
+_Avoid_: Rubble, stones
 
 **Hazard**:
 A kind of Tile that is deadly or impassable unless the Guy carries the matching Gear. Water is the first.
 _Avoid_: Trap, obstacle
 
 **Water**:
-A Hazard that drowns the Guy if he enters it without Water Gear.
+A Hazard that drowns the Guy if he enters it without Water Gear. A Dirt Block pushed into it sinks and fills it, leaving Dirt Floor.
 
 **Gear**:
 An object the Guy picks up that makes one kind of Hazard safe for the rest of the Level. This is a rule name; the skin may show it as something else.

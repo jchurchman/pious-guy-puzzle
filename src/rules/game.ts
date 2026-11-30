@@ -39,7 +39,7 @@ export interface Game {
   readonly levelName: string | undefined;
   readonly inventory: Inventory;
   readonly hints: readonly Hint[];
-  /** Each Dirt Block's position, in a fixed order, so a block keeps its index as it is pushed. */
+  /** Each Dirt Block's position, in grid order at the start; a block sunk in Water drops out. */
   readonly dirtBlocks: readonly Position[];
   /** Ticks left before the Guy may move again; 0 means he may move this Tick. */
   readonly moveCooldown: number;
@@ -66,7 +66,7 @@ export interface Snapshot {
   /** The message of the Hint Tile the Guy stands on; undefined when he is on none. */
   readonly hint: string | undefined;
   /**
-   * Each Dirt Block's position, in a fixed order that pushing never changes. The Tiles under a
+   * Each Dirt Block's position; a block sunk in Water drops out. The Tiles under a
    * block read as Stone Floor: any object there is hidden until the block is pushed off.
    */
   readonly dirtBlocks: readonly Position[];
@@ -126,15 +126,19 @@ function isObjectOnStoneFloor(tile: Tile): boolean {
   );
 }
 
-/** The Tile the Guy leaves behind on entering a Tile: Stone Floor, if he picked it up or opened it. */
+/**
+ * The Tile the Guy leaves behind on entering a Tile: Stone Floor, if he picked it up, opened it
+ * or stepped on Dirt Floor.
+ */
 function tileToTileAfterEntering(tile: Tile): Tile {
-  const isPickedUpOrOpened =
+  const becomesStoneFloor =
+    tile === TILE.DIRT_FLOOR ||
     tile === TILE.COLLECTIBLE ||
     tile === TILE.GATE ||
     tile === TILE.WATER_GEAR ||
     keyTileToKeyColor(tile) !== undefined ||
     doorTileToKeyColor(tile) !== undefined;
-  return isPickedUpOrOpened ? TILE.STONE_FLOOR : tile;
+  return becomesStoneFloor ? TILE.STONE_FLOOR : tile;
 }
 
 /**
@@ -181,7 +185,7 @@ function moveGuy(game: Game, direction: Direction): Game {
   if (pushed === undefined) {
     return spent;
   }
-  const tiles = replaceTileAt(game.tiles, target, tileToTileAfterEntering(targetTile));
+  const tiles = replaceTileAt(pushed.tiles, target, tileToTileAfterEntering(targetTile));
   const inventory = inventoryToInventoryAfterEntering(game.inventory, targetTile);
   return gameToGameAfterEntering({ ...pushed, guy: target, tiles, inventory }, targetTile);
 }
@@ -209,7 +213,8 @@ function canDirtBlockEnter(game: Game, position: Position): boolean {
 
 /**
  * The game after the Guy pushes whatever Dirt Block is at a position one Tile on: unchanged if
- * there is none, undefined if the block is stopped.
+ * there is none, undefined if the block is stopped. A block pushed into Water sinks, filling it
+ * with Dirt Floor.
  */
 function gameToGameAfterPush(
   game: Game,
@@ -220,6 +225,13 @@ function gameToGameAfterPush(
     return game;
   }
   const beyond = positionToNeighbour(position, direction);
+  if (getTileAt(game, beyond) === TILE.WATER) {
+    return {
+      ...game,
+      tiles: replaceTileAt(game.tiles, beyond, TILE.DIRT_FLOOR),
+      dirtBlocks: game.dirtBlocks.filter((block) => !isSamePosition(block, position)),
+    };
+  }
   if (!canDirtBlockEnter(game, beyond)) {
     return undefined;
   }

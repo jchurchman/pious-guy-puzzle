@@ -12,6 +12,8 @@ import wholeRoadMoves from 'levels/05-the-whole-road.moves.txt?raw';
 import wholeRoadText from 'levels/05-the-whole-road.txt?raw';
 import movingEarthMoves from 'levels/06-moving-earth.moves.txt?raw';
 import movingEarthText from 'levels/06-moving-earth.txt?raw';
+import solidGroundMoves from 'levels/07-solid-ground.moves.txt?raw';
+import solidGroundText from 'levels/07-solid-ground.txt?raw';
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
 import { DIRECTION, type Direction } from 'src/rules/direction';
 import {
@@ -33,6 +35,7 @@ const SHIPPED_LEVELS = [
   { levelText: deepWaterText, movesText: deepWaterMoves },
   { levelText: wholeRoadText, movesText: wholeRoadMoves },
   { levelText: movingEarthText, movesText: movingEarthMoves },
+  { levelText: solidGroundText, movesText: solidGroundMoves },
 ];
 
 /** An input script is one letter per move (see levels/README.md); whitespace is ignored. */

@@ -5,6 +5,8 @@ import { KEY_COLOR, type KeyColor } from './keys';
 export const TILE = {
   WALL: 'wall',
   STONE_FLOOR: 'stone-floor',
+  DIRT_FLOOR: 'dirt-floor',
+  GRAVEL: 'gravel',
   EXIT: 'exit',
   COLLECTIBLE: 'collectible',
   GATE: 'gate',
@@ -35,6 +37,8 @@ export const HINT_CHAR_PATTERN = /^[0-9]$/;
 const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
   '#': TILE.WALL,
   '.': TILE.STONE_FLOOR,
+  ':': TILE.DIRT_FLOOR,
+  ',': TILE.GRAVEL,
   [GUY_START_CHAR]: TILE.STONE_FLOOR,
   [DIRT_BLOCK_CHAR]: TILE.STONE_FLOOR,
   E: TILE.EXIT,

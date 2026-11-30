@@ -54,10 +54,19 @@ export function getGuyDrawPosition(motion: Motion, tickFraction: number): Positi
   return getSlidePosition(motion.from, motion.to, getProgress(motion, tickFraction));
 }
 
-/** Where to draw each Dirt Block, in Tiles, in the Snapshot's order. */
+function isSamePosition(a: Position, b: Position): boolean {
+  return a.x === b.x && a.y === b.y;
+}
+
+/**
+ * Where to draw each Dirt Block, in Tiles, in the Snapshot's order. A block that was not already
+ * where it is now was pushed out of the Tile the Guy moved into, so it slides from there. (Blocks
+ * are matched by position, not index: a block sunk in Water drops out of the list.)
+ */
 export function getDirtBlockDrawPositions(motion: Motion, tickFraction: number): Position[] {
   const progress = getProgress(motion, tickFraction);
-  return motion.dirtBlocksTo.map((to, index) =>
-    getSlidePosition(motion.dirtBlocksFrom[index] ?? to, to, progress),
-  );
+  return motion.dirtBlocksTo.map((to) => {
+    const wasHere = motion.dirtBlocksFrom.some((from) => isSamePosition(from, to));
+    return wasHere ? to : getSlidePosition(motion.to, to, progress);
+  });
 }

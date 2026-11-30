@@ -739,7 +739,8 @@ describe('Dirt Blocks', () => {
     ['a Door', '#@%R.'],
     ['the Gate', '#@%=*'],
     ['the Exit', '#@%E.'],
-    ['Water', '#@%~.'],
+    ['Dirt Floor', '#@%:.'],
+    ['Gravel', '#@%,.'],
     ["the Level's edge", '#.@%'],
   ])('is stopped by %s, leaving the Guy and the block in place', (_, row) => {
     const text = levelText('code: TEST', '', row);
@@ -822,5 +823,59 @@ describe('Dirt Blocks', () => {
       expect(snapshot.tiles[0]?.[2]).toBe(TILE.HINT);
       expect(snapshot.hint).toBe('Under.');
     });
+  });
+});
+
+describe('Dirt Floor', () => {
+  it('turns to Stone Floor on the Tick the Guy enters it', () => {
+    const text = levelText('code: TEST', '', '@:.');
+    const before = getSnapshot(createGame(text));
+    const after = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(before.tiles[0]?.[1]).toBe(TILE.DIRT_FLOOR);
+    expect(after.guy).toEqual({ x: 1, y: 0 });
+    expect(after.tiles[0]?.[1]).toBe(STONE_FLOOR);
+  });
+});
+
+describe('Gravel', () => {
+  it('lets the Guy walk on it and never changes', () => {
+    const text = levelText('code: TEST', '', '@,.');
+    const snapshot = getSnapshot(
+      advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1)),
+    );
+
+    expect(snapshot.guy).toEqual({ x: 2, y: 0 });
+    expect(snapshot.tiles[0]?.[1]).toBe(TILE.GRAVEL);
+  });
+});
+
+describe('filling Water with a Dirt Block', () => {
+  it('sinks the block and leaves Dirt Floor, and moves the Guy into the Tile it left', () => {
+    const text = levelText('code: TEST', '', '@%~.');
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.dirtBlocks).toEqual([]);
+    expect(snapshot.tiles[0]?.[2]).toBe(TILE.DIRT_FLOOR);
+    expect(snapshot.guy).toEqual({ x: 1, y: 0 });
+    expect(snapshot.status).toBe(GAME_STATUS.PLAYING);
+  });
+
+  it('leaves the other Dirt Blocks where they are', () => {
+    const text = levelText('code: TEST', '', '%.@%~', '.....');
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.dirtBlocks).toEqual([{ x: 0, y: 0 }]);
+  });
+
+  it('lets the Guy walk on over the filled Water without Water Gear', () => {
+    const text = levelText('code: TEST', '', '@%~.');
+    const snapshot = getSnapshot(
+      advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1)),
+    );
+
+    expect(snapshot.guy).toEqual({ x: 2, y: 0 });
+    expect(snapshot.status).toBe(GAME_STATUS.PLAYING);
+    expect(snapshot.tiles[0]?.[2]).toBe(STONE_FLOOR);
   });
 });
