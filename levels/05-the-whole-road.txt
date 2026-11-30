@@ -1,0 +1,11 @@
+code: PATH
+name: The Whole Road
+hint 1: Everything you have learned, all at once. Collect it all, then find the Exit.
+
+###############
+#@1..#*..~~~*.#
+#....R...~~~..#
+#.y..###Y######
+#.*..#*..######
+#r.^.#..bB.=.E#
+###############

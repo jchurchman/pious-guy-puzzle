@@ -1,4 +1,14 @@
-import placeholderLevelText from 'levels/placeholder.txt?raw';
+import firstStepsText from 'levels/01-first-steps.txt?raw';
+import gatheringText from 'levels/02-gathering.txt?raw';
+import openDoorsText from 'levels/03-open-doors.txt?raw';
+import deepWaterText from 'levels/04-deep-water.txt?raw';
+import wholeRoadText from 'levels/05-the-whole-road.txt?raw';
 
 /** The Level Sequence: every Level file, in play order. */
-export const LEVEL_SEQUENCE_TEXTS: readonly string[] = [placeholderLevelText];
+export const LEVEL_SEQUENCE_TEXTS: readonly string[] = [
+  firstStepsText,
+  gatheringText,
+  openDoorsText,
+  deepWaterText,
+  wholeRoadText,
+];

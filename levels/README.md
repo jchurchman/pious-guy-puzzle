@@ -52,6 +52,15 @@ A Hint Tile shows its message in the side panel while the Guy stands on it. Its 
 the header line with the same digit, e.g. `hint 1: Collect everything first.` for every `1` in the
 grid. Several Hint Tiles may share a digit and its message.
 
+## Input scripts
+
+Each Level `NN-name.txt` has a stored input script `NN-name.moves.txt` that completes it. The
+content test (`src/progression/__tests__/levelSequence.test.ts`) replays every script through the
+Game, in both Timer Modes, and fails unless the Level ends complete. A script is one letter per
+move, `U`, `D`, `L` or `R`, each held for one move's worth of Ticks; whitespace is ignored, so
+group moves however reads best. A Level change that breaks its script must update the script in
+the same change.
+
 ## Errors
 
 Starting a game from a malformed Level file throws an error naming the problem and its line, e.g.

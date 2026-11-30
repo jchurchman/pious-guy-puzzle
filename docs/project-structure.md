@@ -16,13 +16,13 @@ Update this file whenever the layout changes. Folders marked (planned) don't exi
 ```text
 src/
   rules/         the Game: pure, deterministic simulation and Level-file parsing (ADR-0002)
-  progression/   Level Sequence, Level Codes, the Timer Mode setting, (planned) Best Times;
+  progression/   Level Sequence, Level Codes, the Timer Mode setting, Best Times;
                  storage port + in-memory adapter (the local-storage adapter is in shell/)
   shell/         real-time loop, input, canvas renderer, DOM screens (thin, untested)
   strings/       text players read (except Hint messages, which live in Level files)
   types/         types shared by more than one module
-levels/          plain-text Level files (format and legend in levels/README.md) and, later, their
-                 stored completion input scripts
+levels/          plain-text Level files (format and legend in levels/README.md) and their stored
+                 completion input scripts (`*.moves.txt`)
 scripts/         developer tools run with Node, e.g. look.ts (screenshots the game)
 shots/           screenshots from `npm run look` (gitignored)
 index.html       the page the dev server and build start from

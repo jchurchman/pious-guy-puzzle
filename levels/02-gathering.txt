@@ -1,0 +1,12 @@
+code: ALMS
+name: Gathering
+hint 1: Collect everything scattered here. The Gate above stays shut until none are left.
+
+#############
+#*...###...*#
+#.#..###..#.#
+#.#*.#E#.*#.#
+#...##=##...#
+#.....1.....#
+######@######
+#############
