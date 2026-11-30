@@ -133,3 +133,75 @@ export function chooseTimerMode(
   progression.storage.save(TIMER_MODE_KEY, timerMode);
   return timerMode;
 }
+
+const BEST_TIMES_KEY = 'bestTimes';
+
+/** Best Times in Ticks, keyed by Level Code and Timer Mode, as saved under BEST_TIMES_KEY. */
+type BestTimes = Readonly<Record<string, number>>;
+
+function toBestTimeKey(levelCode: string, timerMode: TimerMode): string {
+  return `${levelCode}:${timerMode}`;
+}
+
+/** The saved Best Times, or none when nothing (or nothing readable) is saved. */
+function loadBestTimes(progression: Progression): BestTimes {
+  const saved = progression.storage.load(BEST_TIMES_KEY);
+  if (saved === undefined) {
+    return {};
+  }
+  try {
+    const parsed: unknown = JSON.parse(saved);
+    return typeof parsed === 'object' && parsed !== null ? (parsed as BestTimes) : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * The Level's Best Time in Ticks for the Timer Mode: elapsed in Casual, remaining in Countdown.
+ * Undefined when the Level hasn't been completed in that mode.
+ */
+export function loadBestTime(
+  progression: Progression,
+  levelCode: string,
+  timerMode: TimerMode,
+): number | undefined {
+  const bestTicks = loadBestTimes(progression)[toBestTimeKey(levelCode, timerMode)];
+  return typeof bestTicks === 'number' ? bestTicks : undefined;
+}
+
+/** Fewer Ticks elapsed is better in Casual; more Ticks remaining is better in Countdown. */
+function isBetterTime(timerMode: TimerMode, ticks: number, bestTicks: number): boolean {
+  return timerMode === TIMER_MODE.CASUAL ? ticks < bestTicks : ticks > bestTicks;
+}
+
+export interface BestTimeResult {
+  /** The Best Time after this run, in Ticks. */
+  readonly bestTicks: number;
+  /** Whether this run beat the Best Time. A first completion beats it; a tie doesn't. */
+  readonly beaten: boolean;
+}
+
+/**
+ * Saves a completed run's time as the Level's Best Time in the Timer Mode when it beats it.
+ * ticks is elapsed in Casual and remaining in Countdown.
+ */
+export function recordBestTime(
+  progression: Progression,
+  levelCode: string,
+  timerMode: TimerMode,
+  ticks: number,
+): BestTimeResult {
+  const previousTicks = loadBestTime(progression, levelCode, timerMode);
+  if (previousTicks !== undefined && !isBetterTime(timerMode, ticks, previousTicks)) {
+    return { bestTicks: previousTicks, beaten: false };
+  }
+  const bestTimes = { ...loadBestTimes(progression), [toBestTimeKey(levelCode, timerMode)]: ticks };
+  progression.storage.save(BEST_TIMES_KEY, JSON.stringify(bestTimes));
+  return { bestTicks: ticks, beaten: true };
+}
+
+/** Forgets every Best Time, for every Level in both Timer Modes. */
+export function clearBestTimes(progression: Progression): void {
+  progression.storage.save(BEST_TIMES_KEY, JSON.stringify({}));
+}

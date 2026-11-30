@@ -17,6 +17,8 @@ export interface SettingsElements {
   readonly levelCodeInput: HTMLInputElement;
   readonly levelCodeButton: HTMLButtonElement;
   readonly levelCodeMessage: HTMLElement;
+  readonly clearBestTimesButton: HTMLButtonElement;
+  readonly bestTimesMessage: HTMLElement;
 }
 
 const TIMER_MODES: readonly string[] = Object.values(TIMER_MODE);
@@ -39,6 +41,22 @@ export function writeSettingsText(elements: SettingsElements): void {
   }
   elements.levelCodeLabel.textContent = MESSAGES.LEVEL_CODE;
   elements.levelCodeButton.textContent = MESSAGES.GO;
+  elements.clearBestTimesButton.textContent = MESSAGES.CLEAR_BEST_TIMES;
+}
+
+/**
+ * Clear Best Times calls onClearBestTimes and says they are cleared. The button hands the keyboard
+ * back to the game, so Enter after resuming doesn't press it again.
+ */
+export function listenForClearBestTimes(
+  elements: SettingsElements,
+  onClearBestTimes: () => void,
+): void {
+  elements.clearBestTimesButton.addEventListener('click', () => {
+    onClearBestTimes();
+    elements.bestTimesMessage.textContent = MESSAGES.BEST_TIMES_CLEARED;
+    elements.clearBestTimesButton.blur();
+  });
 }
 
 /**
@@ -100,8 +118,9 @@ export function drawSettingsPanel(
   }
 }
 
-/** Empties the field and its message, so the next pause opens a clean panel. */
-export function clearLevelCodeEntry(elements: SettingsElements): void {
+/** Empties the field and the panel's messages, so the next pause opens a clean panel. */
+export function clearSettingsMessages(elements: SettingsElements): void {
   elements.levelCodeInput.value = '';
   elements.levelCodeMessage.textContent = '';
+  elements.bestTimesMessage.textContent = '';
 }

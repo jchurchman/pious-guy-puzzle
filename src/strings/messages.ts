@@ -1,4 +1,5 @@
 import { DEATH_REASON, type DeathReason } from 'src/rules/death';
+import { TICKS_PER_SECOND } from 'src/rules/game';
 import { GEAR, type Gear, KEY_COLOR, type KeyColor } from 'src/rules/keys';
 import { TIMER_MODE, type TimerMode } from 'src/rules/timerMode';
 
@@ -11,6 +12,9 @@ export const MESSAGES = {
   LEVEL_CODE: 'Level Code',
   GO: 'Go',
   TIMER_MODE: 'Timer Mode',
+  NEW_BEST_TIME: 'New Best Time!',
+  CLEAR_BEST_TIMES: 'Clear Best Times',
+  BEST_TIMES_CLEARED: 'Best Times cleared',
 } as const;
 
 /** The settings panel's name for each Timer Mode. */
@@ -71,4 +75,23 @@ export function levelLoadedToLabel(levelNumber: number, levelCode: string): stri
 /** The settings panel's reply to a Level Code no Level has. */
 export function unknownLevelCodeToLabel(enteredCode: string): string {
   return `Unknown Level Code: ${enteredCode}`;
+}
+
+const HUNDREDTHS_PER_TICK = 100 / TICKS_PER_SECOND;
+
+/** A recorded time: whole seconds, then the Ticks as hundredths of a second, e.g. 12.35. */
+function ticksToSecondsText(ticks: number): string {
+  const seconds = Math.floor(ticks / TICKS_PER_SECOND);
+  const hundredths = (ticks % TICKS_PER_SECOND) * HUNDREDTHS_PER_TICK;
+  return `${seconds}.${String(hundredths).padStart(2, '0')}`;
+}
+
+/** The Level-complete screen's time for this run: elapsed in Casual, remaining in Countdown. */
+export function runTimeToLabel(ticks: number): string {
+  return `Time: ${ticksToSecondsText(ticks)}`;
+}
+
+/** The Level-complete screen's Best Time for this Level in the current Timer Mode. */
+export function bestTimeToLabel(ticks: number): string {
+  return `Best Time: ${ticksToSecondsText(ticks)}`;
 }

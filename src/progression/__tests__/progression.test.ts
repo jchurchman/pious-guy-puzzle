@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   chooseTimerMode,
+  clearBestTimes,
   createProgression,
   enterLevelCode,
   getLevel,
@@ -9,8 +10,10 @@ import {
   getStartingLevel,
   isTimerModeLocked,
   LEVEL_AFTER,
+  loadBestTime,
   loadLastLevelReached,
   loadTimerMode,
+  recordBestTime,
   recordLevelCompleted,
 } from 'src/progression/progression';
 import { createMemoryStorage } from 'src/progression/storage';
@@ -172,4 +175,106 @@ describe('the Timer Mode setting', () => {
 
     expect(loadTimerMode(createProgression(LEVEL_TEXTS, storage))).toBe(TIMER_MODE.CASUAL);
   });
+});
+
+describe('Best Times', () => {
+  it('are none before a Level is completed', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+
+    expect(loadBestTime(progression, 'ONEE', TIMER_MODE.CASUAL)).toBeUndefined();
+  });
+
+  it('count a first completion as beating the Best Time', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+
+    expect(recordBestTime(progression, 'ONEE', TIMER_MODE.CASUAL, 87)).toEqual({
+      bestTicks: 87,
+      beaten: true,
+    });
+    expect(loadBestTime(progression, 'ONEE', TIMER_MODE.CASUAL)).toBe(87);
+  });
+
+  it('in Casual are beaten by fewer Ticks elapsed', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+    recordBestTime(progression, 'ONEE', TIMER_MODE.CASUAL, 87);
+
+    expect(recordBestTime(progression, 'ONEE', TIMER_MODE.CASUAL, 90)).toEqual({
+      bestTicks: 87,
+      beaten: false,
+    });
+    expect(recordBestTime(progression, 'ONEE', TIMER_MODE.CASUAL, 86)).toEqual({
+      bestTicks: 86,
+      beaten: true,
+    });
+    expect(loadBestTime(progression, 'ONEE', TIMER_MODE.CASUAL)).toBe(86);
+  });
+
+  it('in Countdown are beaten by more Ticks remaining', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+    recordBestTime(progression, 'ONEE', TIMER_MODE.COUNTDOWN, 87);
+
+    expect(recordBestTime(progression, 'ONEE', TIMER_MODE.COUNTDOWN, 86)).toEqual({
+      bestTicks: 87,
+      beaten: false,
+    });
+    expect(recordBestTime(progression, 'ONEE', TIMER_MODE.COUNTDOWN, 90)).toEqual({
+      bestTicks: 90,
+      beaten: true,
+    });
+  });
+
+  it.each([TIMER_MODE.CASUAL, TIMER_MODE.COUNTDOWN])('are not beaten by a tie in %s', (mode) => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+    recordBestTime(progression, 'ONEE', mode, 87);
+
+    expect(recordBestTime(progression, 'ONEE', mode, 87)).toEqual({ bestTicks: 87, beaten: false });
+  });
+
+  it('are kept apart per Level and per Timer Mode', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+    recordBestTime(progression, 'ONEE', TIMER_MODE.CASUAL, 87);
+    recordBestTime(progression, 'ONEE', TIMER_MODE.COUNTDOWN, 40);
+    recordBestTime(progression, 'twoo', TIMER_MODE.CASUAL, 120);
+
+    expect(loadBestTime(progression, 'ONEE', TIMER_MODE.CASUAL)).toBe(87);
+    expect(loadBestTime(progression, 'ONEE', TIMER_MODE.COUNTDOWN)).toBe(40);
+    expect(loadBestTime(progression, 'twoo', TIMER_MODE.CASUAL)).toBe(120);
+    expect(loadBestTime(progression, 'twoo', TIMER_MODE.COUNTDOWN)).toBeUndefined();
+  });
+
+  it('are remembered between visits', () => {
+    const storage = createMemoryStorage();
+    recordBestTime(createProgression(LEVEL_TEXTS, storage), 'TRES', TIMER_MODE.CASUAL, 87);
+
+    expect(loadBestTime(createProgression(LEVEL_TEXTS, storage), 'TRES', TIMER_MODE.CASUAL)).toBe(
+      87,
+    );
+  });
+
+  it('can all be cleared, after which the next completion beats them again', () => {
+    const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
+    recordBestTime(progression, 'ONEE', TIMER_MODE.CASUAL, 87);
+    recordBestTime(progression, 'twoo', TIMER_MODE.COUNTDOWN, 40);
+
+    clearBestTimes(progression);
+
+    expect(loadBestTime(progression, 'ONEE', TIMER_MODE.CASUAL)).toBeUndefined();
+    expect(loadBestTime(progression, 'twoo', TIMER_MODE.COUNTDOWN)).toBeUndefined();
+    expect(recordBestTime(progression, 'ONEE', TIMER_MODE.CASUAL, 200)).toEqual({
+      bestTicks: 200,
+      beaten: true,
+    });
+  });
+
+  it.each(['not json', '42', 'null', '{"ONEE:casual":"fast"}'])(
+    'read unreadable storage (%s) as none',
+    (saved) => {
+      const storage = createMemoryStorage();
+      storage.save('bestTimes', saved);
+
+      expect(
+        loadBestTime(createProgression(LEVEL_TEXTS, storage), 'ONEE', TIMER_MODE.CASUAL),
+      ).toBeUndefined();
+    },
+  );
 });
