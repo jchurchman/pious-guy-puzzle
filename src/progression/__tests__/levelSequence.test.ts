@@ -14,6 +14,8 @@ import movingEarthMoves from 'levels/06-moving-earth.moves.txt?raw';
 import movingEarthText from 'levels/06-moving-earth.txt?raw';
 import solidGroundMoves from 'levels/07-solid-ground.moves.txt?raw';
 import solidGroundText from 'levels/07-solid-ground.txt?raw';
+import breakingThroughMoves from 'levels/08-breaking-through.moves.txt?raw';
+import breakingThroughText from 'levels/08-breaking-through.txt?raw';
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
 import { DIRECTION, type Direction } from 'src/rules/direction';
 import {
@@ -36,9 +38,10 @@ const SHIPPED_LEVELS = [
   { levelText: wholeRoadText, movesText: wholeRoadMoves },
   { levelText: movingEarthText, movesText: movingEarthMoves },
   { levelText: solidGroundText, movesText: solidGroundMoves },
+  { levelText: breakingThroughText, movesText: breakingThroughMoves },
 ];
 
-/** An input script is one letter per move (see levels/README.md); whitespace is ignored. */
+/** An input script is one letter per move or Use (see levels/README.md); whitespace is ignored. */
 const DIRECTION_BY_MOVE_CHAR: Readonly<Record<string, Direction>> = {
   U: DIRECTION.UP,
   D: DIRECTION.DOWN,
@@ -46,25 +49,29 @@ const DIRECTION_BY_MOVE_CHAR: Readonly<Record<string, Direction>> = {
   R: DIRECTION.RIGHT,
 };
 
-function movesTextToDirections(movesText: string): Direction[] {
-  return [...movesText.replace(/\s/g, '')].map((char) => {
-    const direction = DIRECTION_BY_MOVE_CHAR[char];
-    if (direction === undefined) {
-      throw new Error(`unknown move "${char}" in an input script`);
-    }
-    return direction;
-  });
+/** Presses the Use key on one Tick with no direction held. */
+const USE_CHAR = 'E';
+
+/** The Ticks one script letter stands for: each Tick's held direction and Use press. */
+function moveCharToTicks(char: string): { direction: Direction | null; isUsePressed: boolean }[] {
+  if (char === USE_CHAR) {
+    return [{ direction: null, isUsePressed: true }];
+  }
+  const direction = DIRECTION_BY_MOVE_CHAR[char];
+  if (direction === undefined) {
+    throw new Error(`unknown move "${char}" in an input script`);
+  }
+  return Array.from({ length: TICKS_PER_MOVE }, () => ({ direction, isUsePressed: false }));
 }
 
 /** Holds each move's direction for TICKS_PER_MOVE Ticks, so each letter is one Tile's step. */
 function replayMoves(levelText: string, movesText: string, timerMode: TimerMode): Game {
-  let game = createGame(levelText, timerMode);
-  for (const direction of movesTextToDirections(movesText)) {
-    for (let tick = 0; tick < TICKS_PER_MOVE; tick += 1) {
-      game = advanceGame(game, direction);
-    }
-  }
-  return game;
+  return [...movesText.replace(/\s/g, '')]
+    .flatMap(moveCharToTicks)
+    .reduce(
+      (game, { direction, isUsePressed }) => advanceGame(game, direction, isUsePressed),
+      createGame(levelText, timerMode),
+    );
 }
 
 describe('the shipped Level Sequence', () => {

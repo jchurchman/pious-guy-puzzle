@@ -67,7 +67,7 @@ describe('starting a game from Level text', () => {
 
 /** One held direction (or none) per Tick, in order. */
 function advanceTicks(game: Game, inputs: readonly (Direction | null)[]): Game {
-  return inputs.reduce(advanceGame, game);
+  return inputs.reduce((current, direction) => advanceGame(current, direction), game);
 }
 
 function holdFor(direction: Direction | null, ticks: number): (Direction | null)[] {
@@ -877,5 +877,135 @@ describe('filling Water with a Dirt Block', () => {
     expect(snapshot.guy).toEqual({ x: 2, y: 0 });
     expect(snapshot.status).toBe(GAME_STATUS.PLAYING);
     expect(snapshot.tiles[0]?.[2]).toBe(STONE_FLOOR);
+  });
+});
+
+describe('Fractured Walls', () => {
+  it('block the Guy like a wall', () => {
+    const text = levelText('code: TEST', '', '@X.');
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.guy).toEqual({ x: 0, y: 0 });
+    expect(snapshot.tiles[0]?.[1]).toBe(TILE.FRACTURED_WALL);
+  });
+
+  it('stop a pushed Dirt Block', () => {
+    const text = levelText('code: TEST', '', '@%X.');
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.guy).toEqual({ x: 0, y: 0 });
+    expect(snapshot.dirtBlocks).toEqual([{ x: 1, y: 0 }]);
+  });
+});
+
+describe('picking up Dynamite', () => {
+  const text = levelText('code: TEST', '', '@!!.');
+
+  it('starts the Guy with no Dynamite', () => {
+    expect(getSnapshot(createGame(text)).inventory.dynamite).toBe(0);
+  });
+
+  it('counts each stick the Guy steps onto, leaving Stone Floor behind', () => {
+    const one = getSnapshot(advanceGame(createGame(text), RIGHT));
+    const two = getSnapshot(advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1)));
+
+    expect(one.tiles[0]?.[1]).toBe(STONE_FLOOR);
+    expect(one.inventory.dynamite).toBe(1);
+    expect(two.inventory.dynamite).toBe(2);
+  });
+
+  it('may have a Dirt Block pushed onto it, hiding it', () => {
+    const pushText = levelText('code: TEST', '', '@%!.');
+    const snapshot = getSnapshot(advanceGame(createGame(pushText), RIGHT));
+
+    expect(snapshot.dirtBlocks).toEqual([{ x: 2, y: 0 }]);
+    expect(snapshot.tiles[0]?.[2]).toBe(STONE_FLOOR);
+  });
+});
+
+describe('using Dynamite with the Use key', () => {
+  // The Guy steps right onto the stick; Fractured Walls lie up and right of him and on all four
+  // diagonals, and an ordinary wall below.
+  const text = levelText('code: TEST', '', 'XXX#', '@!X#', 'X#X#');
+  const pickedUp = advanceGame(createGame(text), RIGHT);
+
+  it('spends one stick and turns every Fractured Wall up, down, left and right into Gravel', () => {
+    const snapshot = getSnapshot(advanceGame(pickedUp, null, true));
+
+    expect(snapshot.inventory.dynamite).toBe(0);
+    expect(snapshot.tiles[0]?.[1]).toBe(TILE.GRAVEL);
+    expect(snapshot.tiles[1]?.[2]).toBe(TILE.GRAVEL);
+  });
+
+  it('leaves diagonal Fractured Walls and ordinary walls as they are', () => {
+    const { tiles } = getSnapshot(advanceGame(pickedUp, null, true));
+
+    expect([tiles[0]?.[0], tiles[0]?.[2], tiles[2]?.[0], tiles[2]?.[2]]).toEqual(
+      Array.from({ length: 4 }, () => TILE.FRACTURED_WALL),
+    );
+    expect(tiles[2]?.[1]).toBe(WALL);
+  });
+
+  it('spends only one stick when the Guy carries more', () => {
+    const twoText = levelText('code: TEST', '', '@!!X');
+    const carrying = advanceTicks(createGame(twoText), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(advanceGame(carrying, null, true)).inventory.dynamite).toBe(1);
+  });
+
+  it('does nothing with no stick', () => {
+    const noStickText = levelText('code: TEST', '', '@.X');
+    const walked = advanceGame(createGame(noStickText), RIGHT);
+
+    expect(getSnapshot(advanceGame(walked, null, true)).tiles[0]?.[2]).toBe(TILE.FRACTURED_WALL);
+  });
+
+  it('does nothing and keeps the Dynamite with no Fractured Wall beside the Guy', () => {
+    const apartText = levelText('code: TEST', '', '@!.X');
+    const walked = advanceGame(createGame(apartText), RIGHT);
+    const snapshot = getSnapshot(advanceGame(walked, null, true));
+
+    expect(snapshot.inventory.dynamite).toBe(1);
+    expect(snapshot.tiles[0]?.[3]).toBe(TILE.FRACTURED_WALL);
+  });
+
+  it('does not cost a move: the Guy moves on the same Tick if a direction is held', () => {
+    const walkText = levelText('code: TEST', '', '.X.', '@!.');
+    const ready = advanceTicks(createGame(walkText), [RIGHT, ...holdFor(null, TICKS_PER_MOVE)]);
+    const snapshot = getSnapshot(advanceGame(ready, RIGHT, true));
+
+    expect(snapshot.tiles[0]?.[1]).toBe(TILE.GRAVEL);
+    expect(snapshot.guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it('does not start the move cooldown: the Guy may move on the next Tick', () => {
+    const walkText = levelText('code: TEST', '', '.X.', '@!.');
+    const ready = advanceTicks(createGame(walkText), [RIGHT, ...holdFor(null, TICKS_PER_MOVE)]);
+    const snapshot = getSnapshot(advanceGame(advanceGame(ready, null, true), RIGHT));
+
+    expect(snapshot.guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it('does not reset the move cooldown when used while it runs', () => {
+    const walkText = levelText('code: TEST', '', '.X..', '@!..');
+    const usedMidCooldown = advanceGame(advanceGame(createGame(walkText), RIGHT), RIGHT, true);
+    const snapshot = getSnapshot(advanceTicks(usedMidCooldown, holdFor(RIGHT, TICKS_PER_MOVE - 1)));
+
+    expect(snapshot.tiles[0]?.[1]).toBe(TILE.GRAVEL);
+    expect(snapshot.guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it('lets the Guy walk onto the Gravel left behind', () => {
+    const used = advanceGame(pickedUp, null, true);
+    const ready = advanceTicks(used, holdFor(null, TICKS_PER_MOVE));
+
+    expect(getSnapshot(advanceGame(ready, UP)).guy).toEqual({ x: 1, y: 0 });
+  });
+
+  it('does nothing before the Level is Started, and does not Start it', () => {
+    const game = createGame(levelText('code: TEST', '', '@X'));
+
+    expect(getSnapshot(advanceGame(game, null, true)).status).toBe(GAME_STATUS.NOT_STARTED);
+    expect(getSnapshot(advanceGame(game, null, true))).toEqual(getSnapshot(game));
   });
 });

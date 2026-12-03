@@ -29,6 +29,7 @@ not set in the file.
 | Character | Tile                          |
 | --------- | ----------------------------- |
 | `#`       | Wall                          |
+| `X`       | Fractured Wall                |
 | `.`       | Stone Floor                   |
 | `:`       | Dirt Floor                    |
 | `,`       | Gravel                        |
@@ -46,6 +47,7 @@ not set in the file.
 | `G`       | Green Door                    |
 | `~`       | Water                         |
 | `^`       | Water Gear                    |
+| `!`       | Dynamite                      |
 | `0`–`9`   | Hint Tile (Stone Floor)       |
 | `%`       | Dirt Block (on Stone Floor)   |
 
@@ -63,8 +65,8 @@ grid. Several Hint Tiles may share a digit and its message.
 Each Level `NN-name.txt` has a stored input script `NN-name.moves.txt` that completes it. The
 content test (`src/progression/__tests__/levelSequence.test.ts`) replays every script through the
 Game, in both Timer Modes, and fails unless the Level ends complete. A script is one letter per
-move, `U`, `D`, `L` or `R`, each held for one move's worth of Ticks; whitespace is ignored, so
-group moves however reads best. A Level change that breaks its script must update the script in
+move, `U`, `D`, `L` or `R`, each held for one move's worth of Ticks, or `E`, a press of the Use
+key on one Tick with no direction held; whitespace is ignored, so group moves however reads best. A Level change that breaks its script must update the script in
 the same change.
 
 ## Errors

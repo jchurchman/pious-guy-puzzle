@@ -2,6 +2,7 @@ import { type Snapshot, TICKS_PER_SECOND } from 'src/rules/game';
 import { type Gear, getKeyCount, hasGear, type KeyColor } from 'src/rules/keys';
 import {
   collectiblesNeededToLabel,
+  dynamiteCountToLabel,
   GEAR_LABEL,
   keyCountToLabel,
   levelNumberToLabel,
@@ -10,6 +11,7 @@ import {
 
 import { GEAR_ART, GEARS } from './gearArt';
 import { KEY_ART, KEY_COLORS } from './keyArt';
+import { DYNAMITE_ART } from './toolArt';
 
 export interface PanelElements {
   readonly levelLabel: HTMLElement;
@@ -17,6 +19,7 @@ export interface PanelElements {
   readonly timeLabel: HTMLElement;
   readonly keyCountLabels: Readonly<Record<KeyColor, HTMLElement>>;
   readonly gearRows: Readonly<Record<Gear, HTMLElement>>;
+  readonly dynamiteCountLabel: HTMLElement;
   readonly hintLabel: HTMLElement;
 }
 
@@ -52,6 +55,18 @@ export function createGearRows(inventoryList: HTMLElement): Readonly<Record<Gear
   return Object.fromEntries(entries) as Record<Gear, HTMLElement>;
 }
 
+/** Adds the Inventory row for Dynamite: its symbol, then a count label. */
+export function createDynamiteCountLabel(inventoryList: HTMLElement): HTMLElement {
+  const row = document.createElement('li');
+  const symbol = document.createElement('span');
+  symbol.textContent = DYNAMITE_ART.symbol;
+  symbol.style.color = DYNAMITE_ART.color;
+  const label = document.createElement('span');
+  row.append(symbol, ' ', label);
+  inventoryList.append(row);
+  return label;
+}
+
 /** Touches the DOM only when the text changes. */
 function setText(element: HTMLElement, text: string): void {
   if (element.textContent !== text) {
@@ -81,6 +96,7 @@ export function drawPanel(panel: PanelElements, snapshot: Snapshot, levelNumber:
   for (const gear of GEARS) {
     panel.gearRows[gear].hidden = !hasGear(snapshot.inventory, gear);
   }
+  setText(panel.dynamiteCountLabel, dynamiteCountToLabel(snapshot.inventory.dynamite));
   setText(panel.hintLabel, snapshot.hint ?? '');
   panel.hintLabel.hidden = snapshot.hint === undefined;
 }

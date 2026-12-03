@@ -23,6 +23,8 @@ export interface Inventory {
   readonly keys: KeyCounts;
   /** Whether he carries each Gear. */
   readonly gear: Readonly<Record<Gear, boolean>>;
+  /** How many sticks of Dynamite he carries. */
+  readonly dynamite: number;
 }
 
 export function createInventory(): Inventory {
@@ -34,6 +36,7 @@ export function createInventory(): Inventory {
       [KEY_COLOR.GREEN]: 0,
     },
     gear: { [GEAR.WATER]: false },
+    dynamite: 0,
   };
 }
 
@@ -56,4 +59,12 @@ export function hasGear(inventory: Inventory, gear: Gear): boolean {
 
 export function inventoryToInventoryWithGear(inventory: Inventory, gear: Gear): Inventory {
   return { ...inventory, gear: { ...inventory.gear, [gear]: true } };
+}
+
+/** Adds change (+1 to pick a stick up, -1 to use one) to the Dynamite count. */
+export function inventoryToInventoryWithDynamiteChange(
+  inventory: Inventory,
+  change: number,
+): Inventory {
+  return { ...inventory, dynamite: inventory.dynamite + change };
 }
