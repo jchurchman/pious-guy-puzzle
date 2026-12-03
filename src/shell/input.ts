@@ -17,8 +17,12 @@ const RESTART_KEY = 'KeyR';
 const USE_KEY = 'KeyE';
 
 export interface KeyboardInput {
-  /** Forgets taps, R and Use key presses not yet taken, e.g. ones made while paused. Held keys stay held. */
+  /** Forgets key presses not yet taken, e.g. ones made while paused. Held keys stay held. */
   readonly discardPresses: () => void;
+  /** Forgets key presses not yet taken and every held key, until it is pressed again. */
+  readonly forgetKeys: () => void;
+  /** Whether any key was pressed since the last call; holding a key down counts once. */
+  readonly takeAnyPress: () => boolean;
   /** The direction to feed the next Tick, or null. Clears any tap made since the last call. */
   readonly takeDirection: () => Direction | null;
   /** Whether R was pressed since the last call. */
@@ -36,8 +40,19 @@ export function makeKeyboardInput(target: Window): KeyboardInput {
   let tapped: Direction | null = null;
   let restartPressed = false;
   let usePressed = false;
+  let anyPressed = false;
+
+  function discardPresses(): void {
+    tapped = null;
+    restartPressed = false;
+    usePressed = false;
+    anyPressed = false;
+  }
 
   target.addEventListener('keydown', (event) => {
+    if (!event.repeat) {
+      anyPressed = true;
+    }
     if (event.code === RESTART_KEY && !event.repeat) {
       restartPressed = true;
       return;
@@ -51,7 +66,7 @@ export function makeKeyboardInput(target: Window): KeyboardInput {
       return;
     }
     event.preventDefault();
-    if (!heldKeys.includes(event.code)) {
+    if (!event.repeat && !heldKeys.includes(event.code)) {
       heldKeys.push(event.code);
       tapped = direction;
     }
@@ -67,10 +82,15 @@ export function makeKeyboardInput(target: Window): KeyboardInput {
   });
 
   return {
-    discardPresses: () => {
-      tapped = null;
-      restartPressed = false;
-      usePressed = false;
+    discardPresses,
+    forgetKeys: () => {
+      discardPresses();
+      heldKeys.length = 0;
+    },
+    takeAnyPress: () => {
+      const pressed = anyPressed;
+      anyPressed = false;
+      return pressed;
     },
     takeDirection: () => {
       const lastHeld = heldKeys.at(-1);

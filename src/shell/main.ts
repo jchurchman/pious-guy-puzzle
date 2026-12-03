@@ -156,18 +156,21 @@ if (
     dynamiteCountRow.row
   );
   const input = makeKeyboardInput(window);
-  const pause = makePauseControl(window, document, () => {
-    input.discardPresses();
-    clearSettingsMessages(settingsElements);
-  });
+  const pause = makePauseControl(
+    window,
+    document,
+    () => {
+      input.discardPresses();
+      clearSettingsMessages(settingsElements);
+    },
+    () => getSnapshot(game).status === GAME_STATUS.DEAD
+  );
   const progression = createProgression(LEVEL_SEQUENCE_TEXTS, createLocalStorage(localStorage));
   let level =
     levelParamToLevel(progression, window.location.search) ?? loadStartingLevel(progression);
   let timerMode = loadTimerMode(progression);
   let game = createGame(level.levelText, timerMode);
   let motion = createMotion(getSnapshot(game));
-  /** Shown after a Death, over the restarted Level, until the Player Starts it. */
-  let deathMessage = '';
   let levelAfter: LevelAfter | undefined;
   let completedRun: CompletedRun | undefined;
 
@@ -206,7 +209,6 @@ if (
     const enteredLevel = enterLevelCode(progression, enteredCode);
     if (enteredLevel !== undefined) {
       level = enteredLevel;
-      deathMessage = '';
       restartLevel();
     }
     return enteredLevel;
@@ -245,7 +247,8 @@ if (
         snapshot,
         level.levelNumber
       );
-      message.textContent = deathMessage;
+      message.textContent =
+        snapshot.deathReason === undefined ? '' : DEATH_MESSAGE[snapshot.deathReason];
       drawLevelCompleteScreen(levelCompleteElements, levelAfter, completedRun);
       drawSettingsPanel(
         settingsElements,
@@ -255,23 +258,24 @@ if (
       );
     },
     onTick: () => {
+      const isAnyKeyPressed = input.takeAnyPress();
+      if (getSnapshot(game).status === GAME_STATUS.DEAD) {
+        if (isAnyKeyPressed) {
+          input.forgetKeys();
+          restartLevel();
+        } else {
+          motion = advanceMotion(motion, getSnapshot(game));
+        }
+        return;
+      }
       if (input.takeRestart()) {
         restartLevel();
       }
       const statusBefore = getSnapshot(game).status;
       game = advanceGame(game, input.takeDirection(), input.takeUse());
       const snapshot = getSnapshot(game);
-      const { deathReason, status } = snapshot;
-      if (status === GAME_STATUS.DEAD && deathReason !== undefined) {
-        deathMessage = DEATH_MESSAGE[deathReason];
-        restartLevel();
-        return;
-      }
-      if (status === GAME_STATUS.COMPLETE && statusBefore !== GAME_STATUS.COMPLETE) {
+      if (snapshot.status === GAME_STATUS.COMPLETE && statusBefore !== GAME_STATUS.COMPLETE) {
         completeLevel(snapshot);
-      }
-      if (status !== GAME_STATUS.NOT_STARTED) {
-        deathMessage = '';
       }
       motion = advanceMotion(motion, snapshot);
     },
