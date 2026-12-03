@@ -1,0 +1,76 @@
+# Levels
+
+Each Level is a plain-text file: a header of `key: value` lines, one blank line, then the grid,
+with one character per Tile.
+
+```text
+code: ABCD
+name: An optional name
+
+#####
+#@.E#
+#####
+```
+
+## Header
+
+| Key            | Required                      | Meaning                                                                  |
+| -------------- | ----------------------------- | ------------------------------------------------------------------------ |
+| `code`         | yes                           | The Level Code: four letters, shown as written                           |
+| `name`         | no                            | Shown beside the Level's number                                          |
+| `time limit`   | no                            | Countdown mode's Time Limit in whole seconds above zero; 999 when absent |
+| `hint <digit>` | for each Hint Tile digit used | The message Hint Tile `<digit>` shows                                    |
+
+The Level's number is its position in the Level Sequence (`src/progression/levelSequence.ts`),
+not set in the file.
+
+## Legend
+
+| Character | Tile                          |
+| --------- | ----------------------------- |
+| `#`       | Wall                          |
+| `.`       | Stone Floor                   |
+| `:`       | Dirt Floor                    |
+| `,`       | Gravel                        |
+| `@`       | The Guy's start (Stone Floor) |
+| `E`       | Exit                          |
+| `*`       | Collectible                   |
+| `=`       | Gate                          |
+| `r`       | Red Key                       |
+| `b`       | Blue Key                      |
+| `y`       | Yellow Key                    |
+| `g`       | Green Key                     |
+| `R`       | Red Door                      |
+| `B`       | Blue Door                     |
+| `Y`       | Yellow Door                   |
+| `G`       | Green Door                    |
+| `~`       | Water                         |
+| `^`       | Water Gear                    |
+| `0`–`9`   | Hint Tile (Stone Floor)       |
+| `%`       | Dirt Block (on Stone Floor)   |
+
+A Key is lower case and the Door it opens is the same letter in upper case.
+
+A Dirt Block always starts on Stone Floor: the grid can't place one on top of an object. Only
+pushing one onto an object hides it.
+
+A Hint Tile shows its message in the side panel while the Guy stands on it. Its digit refers to
+the header line with the same digit, e.g. `hint 1: Collect everything first.` for every `1` in the
+grid. Several Hint Tiles may share a digit and its message.
+
+## Input scripts
+
+Each Level `NN-name.txt` has a stored input script `NN-name.moves.txt` that completes it. The
+content test (`src/progression/__tests__/levelSequence.test.ts`) replays every script through the
+Game, in both Timer Modes, and fails unless the Level ends complete. A script is one letter per
+move, `U`, `D`, `L` or `R`, each held for one move's worth of Ticks; whitespace is ignored, so
+group moves however reads best. A Level change that breaks its script must update the script in
+the same change.
+
+## Errors
+
+Starting a game from a malformed Level file throws an error naming the problem and its line, e.g.
+`Line 4: unknown Tile character "?"`. A file is malformed if it has no blank line after the header,
+an unknown header key, no Level Code or one that is not four letters, a Time Limit that is not a
+whole number of seconds above zero, grid rows of unequal length, an unknown Tile character, no Guy
+start or more than one, or a Hint Tile whose message the header leaves out or blank.

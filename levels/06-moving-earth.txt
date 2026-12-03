@@ -1,0 +1,14 @@
+code: SOIL
+name: Moving Earth
+hint 1: This is a Dirt Block. Walk into it to push it one Tile, if the Tile beyond is clear.
+hint 2: A Dirt Block pushed onto something hides it until the block is pushed off again.
+hint 3: A Dirt Block won't move with another block behind it. Try pushing from another side.
+
+############
+#@1%.....###
+#######.####
+#.*%...2####
+####.##.####
+####.3%%.=E#
+####....####
+############

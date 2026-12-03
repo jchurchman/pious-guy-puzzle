@@ -1,0 +1,10 @@
+code: HOPE
+name: Open Doors
+hint 1: A Key opens a Door of its own color, and is used up doing it.
+hint 2: Each color has its own symbol, shown on its Keys and its Doors.
+
+#############
+#r..#...#..E#
+#.1.R.2.B...#
+#@..#.b.#...#
+#############

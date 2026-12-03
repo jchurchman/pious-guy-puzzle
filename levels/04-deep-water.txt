@@ -1,0 +1,10 @@
+code: WADE
+name: Deep Water
+hint 1: Water drowns you. Find the Water Gear before you try to cross.
+hint 2: Carrying Water Gear, you can walk through Water safely.
+
+###########
+#@.1.~~~..#
+#....~~~.E#
+#^..2~~~..#
+###########

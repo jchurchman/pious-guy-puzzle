@@ -1,0 +1,881 @@
+import { describe, expect, it } from 'vitest';
+
+import placeholderLevelText from 'levels/placeholder.txt?raw';
+import { DEATH_REASON } from 'src/rules/death';
+import { DIRECTION, type Direction } from 'src/rules/direction';
+import {
+  advanceGame,
+  createGame,
+  type Game,
+  GAME_STATUS,
+  getSnapshot,
+  TICKS_PER_MOVE,
+  TICKS_PER_SECOND,
+} from 'src/rules/game';
+import { GEAR, KEY_COLOR } from 'src/rules/keys';
+import { TILE } from 'src/rules/tiles';
+import { TIMER_MODE } from 'src/rules/timerMode';
+import { VISIBILITY, type Visibility } from 'src/rules/vision';
+
+const { WALL, STONE_FLOOR, EXIT } = TILE;
+
+function levelText(...lines: string[]): string {
+  return lines.join('\n');
+}
+
+describe('starting a game from Level text', () => {
+  const text = levelText('code: TEST', '', '#####', '#.@E#', '#####');
+
+  it('reports the Guy at his start', () => {
+    expect(getSnapshot(createGame(text)).guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it('reports the Tiles row by row, with Stone Floor under the Guy', () => {
+    expect(getSnapshot(createGame(text)).tiles).toEqual([
+      [WALL, WALL, WALL, WALL, WALL],
+      [WALL, STONE_FLOOR, STONE_FLOOR, EXIT, WALL],
+      [WALL, WALL, WALL, WALL, WALL],
+    ]);
+  });
+
+  it('reads a Level file with a name and a trailing newline', () => {
+    const file = levelText('code: TEST', 'name: First Steps', '', '###', '#@#', '###', '');
+
+    expect(getSnapshot(createGame(file)).tiles).toHaveLength(3);
+  });
+
+  it('reports the Level name its file sets', () => {
+    const file = levelText('code: TEST', 'name: First Steps', '', '###', '#@#', '###');
+
+    expect(getSnapshot(createGame(file)).levelName).toBe('First Steps');
+  });
+
+  it('reports no Level name when its file sets none', () => {
+    expect(getSnapshot(createGame(text)).levelName).toBeUndefined();
+  });
+
+  it('reports no Level name when its file leaves the name blank', () => {
+    const file = levelText('code: TEST', 'name:   ', '', '###', '#@#', '###');
+
+    expect(getSnapshot(createGame(file)).levelName).toBeUndefined();
+  });
+
+  it('loads the placeholder Level the shell draws', () => {
+    expect(getSnapshot(createGame(placeholderLevelText)).guy).toEqual({ x: 2, y: 2 });
+  });
+});
+
+/** One held direction (or none) per Tick, in order. */
+function advanceTicks(game: Game, inputs: readonly (Direction | null)[]): Game {
+  return inputs.reduce(advanceGame, game);
+}
+
+function holdFor(direction: Direction | null, ticks: number): (Direction | null)[] {
+  return Array.from({ length: ticks }, () => direction);
+}
+
+const { UP, DOWN, LEFT, RIGHT } = DIRECTION;
+
+describe('before the Level is Started', () => {
+  const text = levelText('code: TEST', '', '#####', '#.@E#', '#####');
+
+  it('reports the Level as not Started', () => {
+    expect(getSnapshot(createGame(text)).status).toBe(GAME_STATUS.NOT_STARTED);
+  });
+
+  it('advances nothing on Ticks with no direction held', () => {
+    const game = createGame(text);
+
+    expect(getSnapshot(advanceTicks(game, holdFor(null, 10)))).toEqual(getSnapshot(game));
+  });
+});
+
+describe('moving the Guy', () => {
+  const openText = levelText(
+    'code: TEST',
+    '',
+    '#######',
+    '#.....#',
+    '#..@..#',
+    '#.....#',
+    '#######',
+  );
+
+  it('Starts the Level on the first Tick with a direction held', () => {
+    expect(getSnapshot(advanceGame(createGame(openText), RIGHT)).status).toBe(GAME_STATUS.PLAYING);
+  });
+
+  it.each([
+    [UP, { x: 3, y: 1 }],
+    [DOWN, { x: 3, y: 3 }],
+    [LEFT, { x: 2, y: 2 }],
+    [RIGHT, { x: 4, y: 2 }],
+  ])('moves the Guy one Tile %s on that Tick', (direction, expected) => {
+    expect(getSnapshot(advanceGame(createGame(openText), direction)).guy).toEqual(expected);
+  });
+});
+
+describe('blocking a move', () => {
+  it('keeps the Guy in place when a wall is in the way', () => {
+    const text = levelText('code: TEST', '', '#####', '#.@##', '#####');
+
+    expect(getSnapshot(advanceGame(createGame(text), RIGHT)).guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it.each([UP, DOWN, LEFT, RIGHT])(
+    'keeps the Guy in place at the Level edge going %s',
+    (direction) => {
+      const text = levelText('code: TEST', '', '@');
+
+      expect(getSnapshot(advanceGame(createGame(text), direction)).guy).toEqual({ x: 0, y: 0 });
+    },
+  );
+
+  it('Starts the Level even though the Guy did not move', () => {
+    const text = levelText('code: TEST', '', '#####', '#.@##', '#####');
+
+    expect(getSnapshot(advanceGame(createGame(text), RIGHT)).status).toBe(GAME_STATUS.PLAYING);
+  });
+
+  it('makes the Guy wait out TICKS_PER_MOVE before he can try again', () => {
+    const text = levelText('code: TEST', '', '#####', '#.@##', '#####');
+    const guyAfter = (inputs: readonly (Direction | null)[]) =>
+      getSnapshot(advanceTicks(createGame(text), inputs)).guy;
+
+    expect(guyAfter([RIGHT, ...holdFor(LEFT, TICKS_PER_MOVE - 1)])).toEqual({ x: 2, y: 1 });
+    expect(guyAfter([RIGHT, ...holdFor(LEFT, TICKS_PER_MOVE)])).toEqual({ x: 1, y: 1 });
+  });
+});
+
+describe('holding a direction', () => {
+  const corridorText = levelText('code: TEST', '', '############', '#@.........#', '############');
+
+  function guyXAfter(inputs: readonly (Direction | null)[]): number {
+    return getSnapshot(advanceTicks(createGame(corridorText), inputs)).guy.x;
+  }
+
+  it('moves the Guy one Tile every TICKS_PER_MOVE Ticks', () => {
+    expect(guyXAfter(holdFor(RIGHT, TICKS_PER_MOVE))).toBe(2);
+    expect(guyXAfter(holdFor(RIGHT, TICKS_PER_MOVE + 1))).toBe(3);
+    expect(guyXAfter(holdFor(RIGHT, 2 * TICKS_PER_MOVE + 1))).toBe(4);
+  });
+
+  it('waits out the rest of TICKS_PER_MOVE after a tap before the next move', () => {
+    expect(guyXAfter([RIGHT, ...holdFor(null, TICKS_PER_MOVE - 2), RIGHT])).toBe(2);
+    expect(guyXAfter([RIGHT, ...holdFor(null, TICKS_PER_MOVE - 1), RIGHT])).toBe(3);
+  });
+});
+
+describe('reaching the Exit', () => {
+  const text = levelText('code: TEST', '', '######', '#.@E.#', '######');
+
+  it('completes the Level when the Guy steps onto the Exit', () => {
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.status).toBe(GAME_STATUS.COMPLETE);
+    expect(snapshot.guy).toEqual({ x: 3, y: 1 });
+  });
+
+  it('advances nothing once the Level is complete', () => {
+    const complete = advanceGame(createGame(text), RIGHT);
+
+    expect(getSnapshot(advanceTicks(complete, holdFor(RIGHT, 10)))).toEqual(getSnapshot(complete));
+  });
+
+  it('leaves the Level playing while the Guy is short of the Exit', () => {
+    expect(getSnapshot(advanceGame(createGame(text), LEFT)).status).toBe(GAME_STATUS.PLAYING);
+  });
+});
+
+describe('rejecting a malformed Level file', () => {
+  function startFrom(...lines: string[]): () => void {
+    return () => createGame(levelText(...lines));
+  }
+
+  it('names an unknown Tile character and its line', () => {
+    expect(startFrom('code: TEST', '', '#####', '#@?E#', '#####')).toThrow(
+      'Line 4: unknown Tile character "?"',
+    );
+  });
+
+  it('rejects a grid with no Guy start, naming its lines', () => {
+    expect(startFrom('code: TEST', '', '#####', '#..E#', '#####')).toThrow(
+      'Lines 3-5: the grid has no Guy start "@"',
+    );
+  });
+
+  it('rejects a second Guy start, naming its line', () => {
+    expect(startFrom('code: TEST', '', '#####', '#@.E#', '#.@.#', '#####')).toThrow(
+      'Line 5: a second Guy start "@" (the first is on line 4)',
+    );
+  });
+
+  it('rejects a grid row of a different length, naming its line', () => {
+    expect(startFrom('code: TEST', '', '#####', '#@.E#', '####')).toThrow(
+      'Line 5: the grid row is 4 Tiles wide, but line 3 is 5',
+    );
+  });
+
+  it('rejects a header with no Level Code, naming its lines', () => {
+    expect(startFrom('name: No Code', 'name: Still None', '', '###', '#@#', '###')).toThrow(
+      'Lines 1-2: the header has no Level Code "code:"',
+    );
+  });
+
+  it.each(['ABC', 'ABCDE', 'AB1D', ''])('rejects the Level Code "%s", naming its line', (code) => {
+    expect(startFrom('name: Bad Code', `code: ${code}`, '', '###', '#@#', '###')).toThrow(
+      `Line 2: the Level Code "${code}" is not four letters`,
+    );
+  });
+
+  it('rejects an unknown header key, naming its line', () => {
+    expect(startFrom('code: TEST', 'title: Oops', '', '###', '#@#', '###')).toThrow(
+      'Line 2: unknown header key "title"',
+    );
+  });
+
+  it('rejects a Hint Tile whose message the header does not define, naming its line', () => {
+    expect(startFrom('code: TEST', 'hint 1: Hello.', '', '#####', '#@12#', '#####')).toThrow(
+      'Line 5: the Hint Tile "2" has no message "hint 2:"',
+    );
+  });
+
+  it('rejects a Hint Tile whose message is blank, naming its line', () => {
+    expect(startFrom('code: TEST', 'hint 1:  ', '', '####', '#@1#', '####')).toThrow(
+      'Line 5: the Hint Tile "1" has no message "hint 1:"',
+    );
+  });
+
+  it.each(['0', '-5', '1.5', 'ten', ''])(
+    'rejects the Time Limit "%s", naming its line',
+    (limit) => {
+      expect(startFrom('code: TEST', `time limit: ${limit}`, '', '###', '#@#', '###')).toThrow(
+        `Line 2: the Time Limit "${limit}" is not a whole number of seconds above zero`,
+      );
+    },
+  );
+
+  it('rejects a file with no blank line between the header and the grid', () => {
+    expect(startFrom('code: TEST', '###', '#@#', '###')).toThrow(
+      'Lines 1-4: no blank line separates the header from the grid',
+    );
+  });
+});
+
+describe('what the Player can see', () => {
+  /** A square Level of Stone Floor, `size` Tiles a side, with the Guy starting at `guy`. */
+  function openLevelText(size: number, guy: { x: number; y: number }): string {
+    const rows = Array.from({ length: size }, (_, y) =>
+      Array.from({ length: size }, (_, x) => (x === guy.x && y === guy.y ? '@' : '.')).join(''),
+    );
+    return levelText('code: TEST', '', ...rows);
+  }
+
+  const VISIBILITY_BY_CHAR = { v: VISIBILITY.VIEWPORT, f: VISIBILITY.FOG, o: VISIBILITY.OUTSIDE };
+
+  /** One string per row: v Viewport, f Fog, o outside the Level. */
+  function visibilityPicture(...rows: string[]): Visibility[][] {
+    return rows.map((row) =>
+      [...row].map((char) => VISIBILITY_BY_CHAR[char as keyof typeof VISIBILITY_BY_CHAR]),
+    );
+  }
+
+  function getVisionAt(text: string): Visibility[][] {
+    return getSnapshot(createGame(text)).vision.map((row) => [...row]);
+  }
+
+  it('reports a Viewport ringed by Fog when the Guy is far from the edges', () => {
+    expect(getVisionAt(openLevelText(13, { x: 6, y: 6 }))).toEqual(
+      visibilityPicture(
+        'fffffffffff',
+        'fffffffffff',
+        'ffvvvvvvvff',
+        'ffvvvvvvvff',
+        'ffvvvvvvvff',
+        'ffvvvvvvvff',
+        'ffvvvvvvvff',
+        'ffvvvvvvvff',
+        'ffvvvvvvvff',
+        'fffffffffff',
+        'fffffffffff',
+      ),
+    );
+  });
+  const CORNER_PICTURE = visibilityPicture(
+    'ooooooooooo',
+    'ooooooooooo',
+    'ooooooooooo',
+    'ooooooooooo',
+    'ooooooooooo',
+    'ooooovvvvff',
+    'ooooovvvvff',
+    'ooooovvvvff',
+    'ooooovvvvff',
+    'oooooffffff',
+    'oooooffffff',
+  );
+
+  it('reports positions beyond a corner of the Level as outside', () => {
+    expect(getVisionAt(openLevelText(13, { x: 0, y: 0 }))).toEqual(CORNER_PICTURE);
+  });
+
+  it('reports positions beyond an edge of the Level as outside', () => {
+    expect(getVisionAt(openLevelText(13, { x: 12, y: 6 }))).toEqual(
+      visibilityPicture(
+        'ffffffooooo',
+        'ffffffooooo',
+        'ffvvvvooooo',
+        'ffvvvvooooo',
+        'ffvvvvooooo',
+        'ffvvvvooooo',
+        'ffvvvvooooo',
+        'ffvvvvooooo',
+        'ffvvvvooooo',
+        'ffffffooooo',
+        'ffffffooooo',
+      ),
+    );
+  });
+
+  it('reports no Fog when the whole Level fits in the Viewport', () => {
+    const inside = 'oooovvvoooo';
+    const outside = 'ooooooooooo';
+
+    expect(getVisionAt(openLevelText(3, { x: 1, y: 1 }))).toEqual(
+      visibilityPicture(
+        outside,
+        outside,
+        outside,
+        outside,
+        inside,
+        inside,
+        inside,
+        outside,
+        outside,
+        outside,
+        outside,
+      ),
+    );
+  });
+
+  it('keeps the area centered on the Guy after he moves', () => {
+    const moved = advanceGame(createGame(openLevelText(13, { x: 1, y: 0 })), LEFT);
+
+    expect(getSnapshot(moved).vision).toEqual(CORNER_PICTURE);
+  });
+});
+
+describe('collecting Collectibles', () => {
+  const text = levelText('code: TEST', '', '#######', '#.@**.#', '#######');
+
+  it('reports every Collectible in the Level as still needed at the start', () => {
+    expect(getSnapshot(createGame(text)).collectiblesNeeded).toBe(2);
+  });
+
+  it('collects a Collectible the Guy steps onto, leaving Stone Floor behind', () => {
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.guy).toEqual({ x: 3, y: 1 });
+    expect(snapshot.tiles[1]?.[3]).toBe(STONE_FLOOR);
+    expect(snapshot.collectiblesNeeded).toBe(1);
+  });
+
+  it('reports none needed once the Guy has collected them all', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).collectiblesNeeded).toBe(0);
+  });
+});
+
+describe('passing through the Gate', () => {
+  const text = levelText('code: TEST', '', '#######', '#*@=E.#', '#######');
+
+  it('blocks the Guy while a Collectible remains', () => {
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.guy).toEqual({ x: 2, y: 1 });
+    expect(snapshot.tiles[1]?.[3]).toBe(TILE.GATE);
+  });
+
+  it('makes the Guy wait out TICKS_PER_MOVE after the Gate blocks him', () => {
+    const game = advanceTicks(createGame(text), [RIGHT, ...holdFor(LEFT, TICKS_PER_MOVE - 1)]);
+
+    expect(getSnapshot(game).guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it('opens when the Guy enters it with no Collectibles remaining, leaving Stone Floor', () => {
+    const inputs = [LEFT, ...holdFor(null, TICKS_PER_MOVE - 1), ...holdFor(RIGHT, TICKS_PER_MOVE)];
+    const atGate = advanceTicks(createGame(text), [...inputs, RIGHT]);
+
+    expect(getSnapshot(atGate).guy).toEqual({ x: 3, y: 1 });
+    expect(getSnapshot(atGate).tiles[1]?.[3]).toBe(STONE_FLOOR);
+  });
+
+  it('lets the Guy on to the Exit through an opened Gate', () => {
+    const text = levelText('code: TEST', '', '#####', '#@=E#', '#####');
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).status).toBe(GAME_STATUS.COMPLETE);
+  });
+});
+
+describe('picking up Keys', () => {
+  const text = levelText('code: TEST', '', '#######', '#.@rr.#', '#######');
+
+  it('starts the Guy with no Keys of any color', () => {
+    expect(getSnapshot(createGame(text)).inventory.keys).toEqual({
+      [KEY_COLOR.RED]: 0,
+      [KEY_COLOR.BLUE]: 0,
+      [KEY_COLOR.YELLOW]: 0,
+      [KEY_COLOR.GREEN]: 0,
+    });
+  });
+
+  it('picks up a Key the Guy steps onto, leaving Stone Floor behind', () => {
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.tiles[1]?.[3]).toBe(STONE_FLOOR);
+    expect(snapshot.inventory.keys[KEY_COLOR.RED]).toBe(1);
+  });
+
+  it('carries more than one Key of the same color', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).inventory.keys[KEY_COLOR.RED]).toBe(2);
+  });
+});
+
+describe('opening Doors', () => {
+  it('blocks the Guy at a Door when he carries no Key', () => {
+    const text = levelText('code: TEST', '', '#####', '#@RE#', '#####');
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.guy).toEqual({ x: 1, y: 1 });
+    expect(snapshot.tiles[1]?.[2]).toBe(TILE.DOOR_RED);
+  });
+
+  it('blocks the Guy at a Door when he carries only a Key of another color', () => {
+    const text = levelText('code: TEST', '', '######', '#@bRE#', '######');
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).guy).toEqual({ x: 2, y: 1 });
+    expect(getSnapshot(game).inventory.keys[KEY_COLOR.BLUE]).toBe(1);
+  });
+
+  it('makes the Guy wait out TICKS_PER_MOVE after a Door blocks him', () => {
+    const text = levelText('code: TEST', '', '#####', '#.@R#', '#####');
+    const game = advanceTicks(createGame(text), [RIGHT, ...holdFor(LEFT, TICKS_PER_MOVE - 1)]);
+
+    expect(getSnapshot(game).guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it('opens a Door with a Key of its color, spending the Key and leaving Stone Floor', () => {
+    const text = levelText('code: TEST', '', '######', '#@yYE#', '######');
+    const snapshot = getSnapshot(
+      advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1)),
+    );
+
+    expect(snapshot.guy).toEqual({ x: 3, y: 1 });
+    expect(snapshot.tiles[1]?.[3]).toBe(STONE_FLOOR);
+    expect(snapshot.inventory.keys[KEY_COLOR.YELLOW]).toBe(0);
+  });
+
+  it("spends only one of several Keys of the Door's color", () => {
+    const text = levelText('code: TEST', '', '#######', '#@ggGE#', '#######');
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, 2 * TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).guy).toEqual({ x: 4, y: 1 });
+    expect(getSnapshot(game).inventory.keys[KEY_COLOR.GREEN]).toBe(1);
+  });
+
+  it.each([
+    [KEY_COLOR.RED, 'r', 'R'],
+    [KEY_COLOR.BLUE, 'b', 'B'],
+    [KEY_COLOR.YELLOW, 'y', 'Y'],
+    [KEY_COLOR.GREEN, 'g', 'G'],
+  ])('opens a %s Door (%s then %s) with a Key of its color', (color, keyChar, doorChar) => {
+    const text = levelText('code: TEST', '', '#####', `#@${keyChar}${doorChar}#`, '#####');
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).guy).toEqual({ x: 3, y: 1 });
+    expect(getSnapshot(game).inventory.keys[color]).toBe(0);
+  });
+});
+
+describe('drowning in Water', () => {
+  const text = levelText('code: TEST', '', '#####', '#@~E#', '#####');
+
+  it('is a Death with the reason drowned when the Guy enters Water without Water Gear', () => {
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.status).toBe(GAME_STATUS.DEAD);
+    expect(snapshot.deathReason).toBe(DEATH_REASON.DROWNED);
+    expect(snapshot.guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it('reports no Death reason while the Guy is alive', () => {
+    expect(getSnapshot(createGame(text)).deathReason).toBeUndefined();
+    expect(getSnapshot(advanceGame(createGame(text), LEFT)).deathReason).toBeUndefined();
+  });
+
+  it('advances nothing after a Death', () => {
+    const dead = advanceGame(createGame(text), RIGHT);
+
+    expect(getSnapshot(advanceTicks(dead, holdFor(RIGHT, 10)))).toEqual(getSnapshot(dead));
+  });
+
+  it('restarts from the beginning, frozen until the next move, when the Level is started again', () => {
+    const playedThenDead = advanceGame(createGame(text), RIGHT);
+    const restarted = createGame(text);
+
+    expect(getSnapshot(playedThenDead).status).toBe(GAME_STATUS.DEAD);
+    expect(getSnapshot(restarted).status).toBe(GAME_STATUS.NOT_STARTED);
+    expect(getSnapshot(restarted).guy).toEqual({ x: 1, y: 1 });
+  });
+});
+
+describe('Water Gear', () => {
+  const text = levelText('code: TEST', '', '#######', '#@^~~E#', '#######');
+
+  it('starts the Guy without Water Gear', () => {
+    expect(getSnapshot(createGame(text)).inventory.gear[GEAR.WATER]).toBe(false);
+  });
+
+  it('picks up Water Gear the Guy steps onto, leaving Stone Floor behind', () => {
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.tiles[1]?.[2]).toBe(STONE_FLOOR);
+    expect(snapshot.inventory.gear[GEAR.WATER]).toBe(true);
+  });
+
+  it('lets the Guy walk through Water, which stays Water, for the rest of the Level', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, 2 * TICKS_PER_MOVE + 1));
+    const snapshot = getSnapshot(game);
+
+    expect(snapshot.guy).toEqual({ x: 4, y: 1 });
+    expect(snapshot.status).toBe(GAME_STATUS.PLAYING);
+    expect(snapshot.tiles[1]?.[3]).toBe(TILE.WATER);
+    expect(snapshot.tiles[1]?.[4]).toBe(TILE.WATER);
+    expect(snapshot.inventory.gear[GEAR.WATER]).toBe(true);
+  });
+
+  it('carries the Guy across Water to the Exit', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, 3 * TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).status).toBe(GAME_STATUS.COMPLETE);
+  });
+});
+
+describe('reading Hint Tiles', () => {
+  const text = levelText(
+    'code: TEST',
+    'hint 1: Walk on.',
+    'hint 2: Nearly there.',
+    '',
+    '#######',
+    '#@1.2E#',
+    '#######',
+  );
+
+  it('reports no Hint while the Guy is not on a Hint Tile', () => {
+    expect(getSnapshot(createGame(text)).hint).toBeUndefined();
+  });
+
+  it("reports a Hint Tile's message while the Guy stands on it", () => {
+    const game = advanceTicks(createGame(text), [RIGHT]);
+
+    expect(getSnapshot(game).hint).toBe('Walk on.');
+  });
+
+  it('keeps reporting the message for as long as the Guy stays on the Hint Tile', () => {
+    const game = advanceTicks(createGame(text), [RIGHT, ...holdFor(null, 10)]);
+
+    expect(getSnapshot(game).hint).toBe('Walk on.');
+  });
+
+  it('reports no Hint once the Guy steps off the Hint Tile', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).hint).toBeUndefined();
+  });
+
+  it('reports each Hint Tile with its own message', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, 2 * TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).hint).toBe('Nearly there.');
+  });
+
+  it('treats a Hint Tile as walkable Stone Floor that stays a Hint Tile', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+    const snapshot = getSnapshot(game);
+
+    expect(snapshot.guy).toEqual({ x: 3, y: 1 });
+    expect(snapshot.tiles[1]?.[2]).toBe(TILE.HINT);
+  });
+
+  it('shows the same message on every Hint Tile that refers to it', () => {
+    const file = levelText('code: TEST', 'hint 3: Again.', '', '#####', '#3@3#', '#####');
+    const left = advanceTicks(createGame(file), [LEFT]);
+    const right = advanceTicks(createGame(file), [RIGHT]);
+
+    expect(getSnapshot(left).hint).toBe('Again.');
+    expect(getSnapshot(right).hint).toBe('Again.');
+  });
+});
+
+describe('elapsed time', () => {
+  const text = levelText('code: TEST', '', '#######', '#.@..E#', '#######');
+
+  it('stays at zero Ticks until the Level is Started', () => {
+    const game = advanceTicks(createGame(text), holdFor(null, 10));
+
+    expect(getSnapshot(game).elapsedTicks).toBe(0);
+  });
+
+  it('counts every Tick from the one that Started the Level, held direction or not', () => {
+    const game = advanceTicks(createGame(text), [LEFT, ...holdFor(null, 6)]);
+
+    expect(getSnapshot(game).elapsedTicks).toBe(7);
+  });
+
+  it('stops counting once the Level is complete', () => {
+    const game = advanceTicks(createGame(text), holdFor(RIGHT, 30));
+
+    expect(getSnapshot(game).status).toBe(GAME_STATUS.COMPLETE);
+    expect(getSnapshot(game).elapsedTicks).toBe(2 * TICKS_PER_MOVE + 1);
+  });
+});
+
+describe('Countdown time', () => {
+  const text = levelText('code: TEST', 'time limit: 2', '', '#######', '#.@..E#', '#######');
+
+  it('reports the whole Time Limit as remaining until the Level is Started', () => {
+    const game = advanceTicks(createGame(text, TIMER_MODE.COUNTDOWN), holdFor(null, 10));
+
+    expect(getSnapshot(game).remainingTicks).toBe(2 * TICKS_PER_SECOND);
+  });
+
+  it('counts down every Tick from the one that Started the Level', () => {
+    const game = advanceTicks(createGame(text, TIMER_MODE.COUNTDOWN), [LEFT, ...holdFor(null, 6)]);
+
+    expect(getSnapshot(game).remainingTicks).toBe(2 * TICKS_PER_SECOND - 7);
+  });
+
+  it('allows 999 seconds when the Level file sets no Time Limit', () => {
+    const file = levelText('code: TEST', '', '####', '#@E#', '####');
+
+    expect(getSnapshot(createGame(file, TIMER_MODE.COUNTDOWN)).remainingTicks).toBe(
+      999 * TICKS_PER_SECOND,
+    );
+  });
+
+  it('reports no time remaining in Casual mode', () => {
+    expect(getSnapshot(createGame(text, TIMER_MODE.CASUAL)).remainingTicks).toBeUndefined();
+  });
+});
+
+describe('running out of time', () => {
+  const text = levelText('code: TEST', 'time limit: 1', '', '#######', '#.@...#', '#######');
+  const limitTicks = TICKS_PER_SECOND;
+
+  it('is a Death with the reason out of time on the Tick the time remaining reaches zero', () => {
+    const almost = advanceTicks(createGame(text, TIMER_MODE.COUNTDOWN), [
+      LEFT,
+      ...holdFor(null, limitTicks - 2),
+    ]);
+    const outOfTime = advanceGame(almost, null);
+
+    expect(getSnapshot(almost).status).toBe(GAME_STATUS.PLAYING);
+    expect(getSnapshot(outOfTime).status).toBe(GAME_STATUS.DEAD);
+    expect(getSnapshot(outOfTime).deathReason).toBe(DEATH_REASON.OUT_OF_TIME);
+    expect(getSnapshot(outOfTime).remainingTicks).toBe(0);
+  });
+
+  it('never happens in Casual mode', () => {
+    const game = advanceTicks(createGame(text, TIMER_MODE.CASUAL), [
+      LEFT,
+      ...holdFor(null, limitTicks * 2),
+    ]);
+
+    expect(getSnapshot(game).status).toBe(GAME_STATUS.PLAYING);
+  });
+
+  it('counts reaching the Exit on the last Tick as completing the Level', () => {
+    const file = levelText('code: TEST', 'time limit: 1', '', '#####', '#@.E#', '#####');
+    const game = advanceTicks(createGame(file, TIMER_MODE.COUNTDOWN), [
+      DOWN,
+      ...holdFor(null, limitTicks - TICKS_PER_MOVE - 2),
+      ...holdFor(RIGHT, TICKS_PER_MOVE + 1),
+    ]);
+
+    expect(getSnapshot(game).remainingTicks).toBe(0);
+    expect(getSnapshot(game).status).toBe(GAME_STATUS.COMPLETE);
+  });
+});
+
+describe('Dirt Blocks', () => {
+  it('reports each Dirt Block in the Level file, on Stone Floor', () => {
+    const text = levelText('code: TEST', '', '######', '#@%.%#', '######');
+    const snapshot = getSnapshot(createGame(text));
+
+    expect(snapshot.dirtBlocks).toEqual([
+      { x: 2, y: 1 },
+      { x: 4, y: 1 },
+    ]);
+    expect(snapshot.tiles[1]?.[2]).toBe(STONE_FLOOR);
+  });
+
+  it('pushes a Dirt Block one Tile when the Guy moves into it, and moves him into its Tile', () => {
+    const text = levelText('code: TEST', '', '######', '#@%..#', '######');
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.dirtBlocks).toEqual([{ x: 3, y: 1 }]);
+    expect(snapshot.guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it.each([
+    ['a wall', '#@%##'],
+    ['another Dirt Block', '#@%%.'],
+    ['a Door', '#@%R.'],
+    ['the Gate', '#@%=*'],
+    ['the Exit', '#@%E.'],
+    ['Dirt Floor', '#@%:.'],
+    ['Gravel', '#@%,.'],
+    ["the Level's edge", '#.@%'],
+  ])('is stopped by %s, leaving the Guy and the block in place', (_, row) => {
+    const text = levelText('code: TEST', '', row);
+    const before = getSnapshot(createGame(text));
+    const after = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(after.guy).toEqual(before.guy);
+    expect(after.dirtBlocks).toEqual(before.dirtBlocks);
+  });
+
+  it('is stopped by a Door even when the Guy carries its Key', () => {
+    const text = levelText('code: TEST', '', '#r@%R.');
+    const game = advanceTicks(createGame(text), holdFor(LEFT, 1));
+    const pushed = advanceTicks(game, [
+      ...holdFor(null, TICKS_PER_MOVE - 1),
+      ...holdFor(RIGHT, TICKS_PER_MOVE + 1),
+    ]);
+
+    expect(getSnapshot(pushed).dirtBlocks).toEqual([{ x: 3, y: 0 }]);
+  });
+
+  it('is stopped by the Gate even with every Collectible collected', () => {
+    const text = levelText('code: TEST', '', '#*@%=.');
+    const game = advanceTicks(createGame(text), [
+      ...holdFor(LEFT, TICKS_PER_MOVE),
+      ...holdFor(RIGHT, TICKS_PER_MOVE * 2 + 1),
+    ]);
+
+    expect(getSnapshot(game).collectiblesNeeded).toBe(0);
+    expect(getSnapshot(game).dirtBlocks).toEqual([{ x: 3, y: 0 }]);
+  });
+
+  it('spends a stopped push: the Guy waits out TICKS_PER_MOVE before he can try again', () => {
+    const text = levelText('code: TEST', '', '#.@%#');
+    const guyAfter = (inputs: readonly (Direction | null)[]) =>
+      getSnapshot(advanceTicks(createGame(text), inputs)).guy;
+
+    expect(guyAfter([RIGHT, ...holdFor(LEFT, TICKS_PER_MOVE - 1)])).toEqual({ x: 2, y: 0 });
+    expect(guyAfter([RIGHT, ...holdFor(LEFT, TICKS_PER_MOVE)])).toEqual({ x: 1, y: 0 });
+  });
+
+  it.each([
+    ['a Collectible', '*'],
+    ['a Key', 'r'],
+    ['Water Gear', '^'],
+    ['a Hint Tile', '1'],
+  ])('may be pushed onto %s, which reads as Stone Floor while the block is on it', (_, char) => {
+    const text = levelText('code: TEST', 'hint 1: Under.', '', `@%${char}.`);
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.dirtBlocks).toEqual([{ x: 2, y: 0 }]);
+    expect(snapshot.tiles[0]?.[2]).toBe(STONE_FLOOR);
+  });
+
+  describe('pushed off an object', () => {
+    const twoPushes = holdFor(RIGHT, TICKS_PER_MOVE + 1);
+
+    it('gives the object back unchanged, for the Guy to enter as usual', () => {
+      const text = levelText('code: TEST', '', '@%r..');
+      const snapshot = getSnapshot(advanceTicks(createGame(text), twoPushes));
+
+      expect(snapshot.dirtBlocks).toEqual([{ x: 3, y: 0 }]);
+      expect(snapshot.guy).toEqual({ x: 2, y: 0 });
+      expect(snapshot.inventory.keys[KEY_COLOR.RED]).toBe(1);
+    });
+
+    it('keeps a hidden Collectible needed until the Guy collects it', () => {
+      const text = levelText('code: TEST', '', '@%*..');
+      const covered = advanceTicks(createGame(text), [RIGHT]);
+      const collected = advanceTicks(createGame(text), twoPushes);
+
+      expect(getSnapshot(covered).collectiblesNeeded).toBe(1);
+      expect(getSnapshot(collected).collectiblesNeeded).toBe(0);
+    });
+
+    it("shows a Hint Tile's message again once the block is off it", () => {
+      const text = levelText('code: TEST', 'hint 1: Under.', '', '@%1..');
+      const snapshot = getSnapshot(advanceTicks(createGame(text), twoPushes));
+
+      expect(snapshot.tiles[0]?.[2]).toBe(TILE.HINT);
+      expect(snapshot.hint).toBe('Under.');
+    });
+  });
+});
+
+describe('Dirt Floor', () => {
+  it('turns to Stone Floor on the Tick the Guy enters it', () => {
+    const text = levelText('code: TEST', '', '@:.');
+    const before = getSnapshot(createGame(text));
+    const after = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(before.tiles[0]?.[1]).toBe(TILE.DIRT_FLOOR);
+    expect(after.guy).toEqual({ x: 1, y: 0 });
+    expect(after.tiles[0]?.[1]).toBe(STONE_FLOOR);
+  });
+});
+
+describe('Gravel', () => {
+  it('lets the Guy walk on it and never changes', () => {
+    const text = levelText('code: TEST', '', '@,.');
+    const snapshot = getSnapshot(
+      advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1)),
+    );
+
+    expect(snapshot.guy).toEqual({ x: 2, y: 0 });
+    expect(snapshot.tiles[0]?.[1]).toBe(TILE.GRAVEL);
+  });
+});
+
+describe('filling Water with a Dirt Block', () => {
+  it('sinks the block and leaves Dirt Floor, and moves the Guy into the Tile it left', () => {
+    const text = levelText('code: TEST', '', '@%~.');
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.dirtBlocks).toEqual([]);
+    expect(snapshot.tiles[0]?.[2]).toBe(TILE.DIRT_FLOOR);
+    expect(snapshot.guy).toEqual({ x: 1, y: 0 });
+    expect(snapshot.status).toBe(GAME_STATUS.PLAYING);
+  });
+
+  it('leaves the other Dirt Blocks where they are', () => {
+    const text = levelText('code: TEST', '', '%.@%~', '.....');
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.dirtBlocks).toEqual([{ x: 0, y: 0 }]);
+  });
+
+  it('lets the Guy walk on over the filled Water without Water Gear', () => {
+    const text = levelText('code: TEST', '', '@%~.');
+    const snapshot = getSnapshot(
+      advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1)),
+    );
+
+    expect(snapshot.guy).toEqual({ x: 2, y: 0 });
+    expect(snapshot.status).toBe(GAME_STATUS.PLAYING);
+    expect(snapshot.tiles[0]?.[2]).toBe(STONE_FLOOR);
+  });
+});

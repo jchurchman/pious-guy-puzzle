@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pious Guy Puzzle</title>
+    <style>
+      #play {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+      }
+      #inventory {
+        list-style: none;
+        padding: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="play">
+      <canvas id="game"></canvas>
+      <aside id="panel">
+        <h2 id="level-label"></h2>
+        <p id="time-label"></p>
+        <p id="collectibles-label"></p>
+        <ul id="inventory"></ul>
+        <p id="hint" hidden></p>
+      </aside>
+    </div>
+    <section id="settings" hidden>
+      <fieldset id="timer-mode">
+        <legend id="timer-mode-legend"></legend>
+        <label><input type="radio" name="timer-mode" value="casual" /><span></span></label>
+        <label><input type="radio" name="timer-mode" value="countdown" /><span></span></label>
+      </fieldset>
+      <form id="level-code-form">
+        <label id="level-code-label" for="level-code-input"></label>
+        <input id="level-code-input" maxlength="4" autocomplete="off" spellcheck="false" />
+        <button id="level-code-button" type="submit"></button>
+      </form>
+      <p id="level-code-message" role="status"></p>
+      <button id="settings-clear-best-times" type="button"></button>
+      <p id="settings-best-times-message" role="status"></p>
+    </section>
+    <p id="message" role="status"></p>
+    <section id="level-complete" hidden>
+      <h2 id="level-complete-heading"></h2>
+      <p id="run-time"></p>
+      <p id="best-time"></p>
+      <p id="new-best-time"></p>
+      <button id="complete-clear-best-times" type="button"></button>
+      <p id="next-level-code"></p>
+      <button id="continue" type="button"></button>
+    </section>
+    <script type="module" src="/src/shell/main.ts"></script>
+  </body>
+</html>

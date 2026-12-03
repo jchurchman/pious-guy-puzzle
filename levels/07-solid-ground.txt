@@ -1,0 +1,11 @@
+code: FILL
+name: Solid Ground
+hint 1: This is Dirt Floor. A Dirt Block can't be pushed onto it, but it turns to Stone Floor once you step on it.
+hint 2: This is Gravel. You can walk on it, but a Dirt Block can't be pushed onto it.
+hint 3: Push a Dirt Block into Water and it sinks, filling the Water with Dirt Floor you can walk on.
+
+############
+#@.%::..~E##
+#.##1##3####
+#2,,.,..####
+############
