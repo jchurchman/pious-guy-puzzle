@@ -306,7 +306,7 @@ function getTilesSeen(game: Game): Game['tiles'] {
 
 export function getSnapshot(game: Game): Snapshot {
   return {
-    collectiblesNeeded: countCollectibles(game.tiles),
+    collectiblesRemaining: countCollectibles(game.tiles),
     deathReason: game.deathReason,
     dirtBlocks: game.dirtBlocks,
     elapsedTicks: game.elapsedTicks,

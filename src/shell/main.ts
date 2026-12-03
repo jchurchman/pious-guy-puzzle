@@ -6,8 +6,8 @@ import {
   createProgression,
   enterLevelCode,
   getLevelAfter,
-  getStartingLevel,
   isTimerModeLocked,
+  loadStartingLevel,
   loadTimerMode,
   recordBestTime,
   recordLevelCompleted,
@@ -31,7 +31,13 @@ import {
   getDirtBlockDrawPositions,
   getGuyDrawPosition,
 } from './motion';
-import { createDynamiteCountLabel, createGearRows, createKeyCountLabels, drawPanel } from './panel';
+import {
+  createDynamiteCountRow,
+  createGearRows,
+  createKeyCountRows,
+  drawPanel,
+  GEARS,
+} from './panel';
 import { makePauseControl } from './pause';
 import { drawPausedOverlay, drawSnapshot } from './renderer';
 import {
@@ -141,9 +147,14 @@ if (
   continueButton.textContent = MESSAGES.CONTINUE;
   newBestTime.textContent = MESSAGES.NEW_BEST_TIME;
   completeClearBestTimes.textContent = MESSAGES.CLEAR_BEST_TIMES;
-  const keyCountLabels = createKeyCountLabels(inventoryList);
-  const gearRows = createGearRows(inventoryList);
-  const dynamiteCountLabel = createDynamiteCountLabel(inventoryList);
+  const keyCountRows = createKeyCountRows();
+  const gearRows = createGearRows();
+  const dynamiteCountRow = createDynamiteCountRow();
+  inventoryList.append(
+    ...keyCountRows.rows,
+    ...GEARS.map((gear) => gearRows[gear]),
+    dynamiteCountRow.row
+  );
   const input = makeKeyboardInput(window);
   const pause = makePauseControl(window, document, () => {
     input.discardPresses();
@@ -151,7 +162,7 @@ if (
   });
   const progression = createProgression(LEVEL_SEQUENCE_TEXTS, createLocalStorage(localStorage));
   let level =
-    levelParamToLevel(progression, window.location.search) ?? getStartingLevel(progression);
+    levelParamToLevel(progression, window.location.search) ?? loadStartingLevel(progression);
   let timerMode = loadTimerMode(progression);
   let game = createGame(level.levelText, timerMode);
   let motion = createMotion(getSnapshot(game));
@@ -224,10 +235,10 @@ if (
       drawPanel(
         {
           collectiblesLabel,
-          dynamiteCountLabel,
+          dynamiteCountLabel: dynamiteCountRow.label,
           gearRows,
           hintLabel,
-          keyCountLabels,
+          keyCountLabels: keyCountRows.labels,
           levelLabel,
           timeLabel,
         },

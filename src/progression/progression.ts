@@ -75,7 +75,7 @@ export function enterLevelCode(
 }
 
 /** Where the game opens: the last Level reached, or Level 1 when there is none. */
-export function getStartingLevel(progression: Progression): SequenceLevel {
+export function loadStartingLevel(progression: Progression): SequenceLevel {
   return loadLastLevelReached(progression) ?? getLevel(progression, 1);
 }
 

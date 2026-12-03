@@ -8,10 +8,10 @@ import {
   enterLevelCode,
   getLevel,
   getLevelAfter,
-  getStartingLevel,
   isTimerModeLocked,
   loadBestTime,
   loadLastLevelReached,
+  loadStartingLevel,
   loadTimerMode,
   recordBestTime,
   recordLevelCompleted,
@@ -112,20 +112,20 @@ describe('entering a Level Code', () => {
 describe('opening the game', () => {
   it('starts at Level 1 for a new Player', () => {
     const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
-    expect(getStartingLevel(progression).levelNumber).toBe(1);
+    expect(loadStartingLevel(progression).levelNumber).toBe(1);
   });
 
   it('resumes at the last Level reached', () => {
     const storage = createMemoryStorage();
     enterLevelCode(createProgression(LEVEL_TEXTS, storage), 'TRES');
-    expect(getStartingLevel(createProgression(LEVEL_TEXTS, storage)).levelNumber).toBe(3);
+    expect(loadStartingLevel(createProgression(LEVEL_TEXTS, storage)).levelNumber).toBe(3);
   });
 
   it('starts at Level 1 when the saved Level is no longer in the Level Sequence', () => {
     const storage = createMemoryStorage();
     enterLevelCode(createProgression(LEVEL_TEXTS, storage), 'TRES');
     const shorter = createProgression(LEVEL_TEXTS.slice(0, 2), storage);
-    expect(getStartingLevel(shorter).levelNumber).toBe(1);
+    expect(loadStartingLevel(shorter).levelNumber).toBe(1);
   });
 });
 

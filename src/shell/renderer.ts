@@ -272,17 +272,13 @@ function sizeCanvasToFog(canvas: HTMLCanvasElement): void {
   }
 }
 
-function getSizedContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
-  sizeCanvasToFog(canvas);
-  return canvas.getContext('2d');
-}
-
 export function drawSnapshot(
   canvas: HTMLCanvasElement,
   snapshot: Snapshot,
   drawPositions: DrawPositions
 ): void {
-  const context = getSizedContext(canvas);
+  sizeCanvasToFog(canvas);
+  const context = canvas.getContext('2d');
   if (context === null) {
     return;
   }
@@ -293,7 +289,8 @@ export function drawSnapshot(
 
 /** Covers the whole canvas, so the Level can't be studied while paused, and writes the text on it. */
 export function drawPausedOverlay(canvas: HTMLCanvasElement, text: string): void {
-  const context = getSizedContext(canvas);
+  sizeCanvasToFog(canvas);
+  const context = canvas.getContext('2d');
   if (context === null) {
     return;
   }

@@ -41,8 +41,8 @@ export function levelNumberToLabel(levelNumber: number, levelName: string | unde
 }
 
 /** The side panel's Collectible count: how many the Guy still has to collect. */
-export function collectiblesNeededToLabel(collectiblesNeeded: number): string {
-  return `Collectibles needed: ${collectiblesNeeded}`;
+export function collectiblesRemainingToLabel(collectiblesRemaining: number): string {
+  return `Collectibles needed: ${collectiblesRemaining}`;
 }
 
 const KEY_COLOR_NAME: Readonly<Record<KeyColor, string>> = {

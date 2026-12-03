@@ -12,7 +12,7 @@ export type GameStatus = ValueOf<typeof GAME_STATUS>;
 /** A read-only view of a game, for the shell to draw and tests to assert on. */
 export interface Snapshot {
   /** How many Collectibles are left in the Level for the Guy to collect. */
-  readonly collectiblesNeeded: number;
+  readonly collectiblesRemaining: number;
   /** Why the Guy died, while status is DEAD; undefined otherwise. */
   readonly deathReason: DeathReason | undefined;
   /**

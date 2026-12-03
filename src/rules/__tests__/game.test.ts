@@ -369,7 +369,7 @@ describe('collecting Collectibles', () => {
   const text = levelText('code: TEST', '', '#######', '#.@**.#', '#######');
 
   it('reports every Collectible in the Level as still needed at the start', () => {
-    expect(getSnapshot(createGame(text)).collectiblesNeeded).toBe(2);
+    expect(getSnapshot(createGame(text)).collectiblesRemaining).toBe(2);
   });
 
   it('collects a Collectible the Guy steps onto, leaving Stone Floor behind', () => {
@@ -377,13 +377,13 @@ describe('collecting Collectibles', () => {
 
     expect(snapshot.guy).toEqual({ x: 3, y: 1 });
     expect(snapshot.tiles[1]?.[3]).toBe(STONE_FLOOR);
-    expect(snapshot.collectiblesNeeded).toBe(1);
+    expect(snapshot.collectiblesRemaining).toBe(1);
   });
 
   it('reports none needed once the Guy has collected them all', () => {
     const game = advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
 
-    expect(getSnapshot(game).collectiblesNeeded).toBe(0);
+    expect(getSnapshot(game).collectiblesRemaining).toBe(0);
   });
 });
 
@@ -769,7 +769,7 @@ describe('Dirt Blocks', () => {
       ...holdFor(RIGHT, TICKS_PER_MOVE * 2 + 1),
     ]);
 
-    expect(getSnapshot(game).collectiblesNeeded).toBe(0);
+    expect(getSnapshot(game).collectiblesRemaining).toBe(0);
     expect(getSnapshot(game).dirtBlocks).toEqual([{ x: 3, y: 0 }]);
   });
 
@@ -812,8 +812,8 @@ describe('Dirt Blocks', () => {
       const covered = advanceTicks(createGame(text), [RIGHT]);
       const collected = advanceTicks(createGame(text), twoPushes);
 
-      expect(getSnapshot(covered).collectiblesNeeded).toBe(1);
-      expect(getSnapshot(collected).collectiblesNeeded).toBe(0);
+      expect(getSnapshot(covered).collectiblesRemaining).toBe(1);
+      expect(getSnapshot(collected).collectiblesRemaining).toBe(0);
     });
 
     it("shows a Hint Tile's message again once the block is off it", () => {
