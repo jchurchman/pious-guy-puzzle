@@ -93,8 +93,9 @@ export default tseslint.config(
     rules: { 'local/doc-comments-only': 'error' },
   },
   {
-    // ADR-0002: the rules and progression never touch the browser.
-    files: ['src/rules/**', 'src/progression/**'],
+    // ADR-0002: the rules and progression, and the constants and types they share, never touch
+    // the browser.
+    files: ['src/rules/**', 'src/progression/**', 'src/constants.ts', 'src/types/**'],
     rules: {
       'no-restricted-globals': ['error', ...BROWSER_GLOBALS],
     },

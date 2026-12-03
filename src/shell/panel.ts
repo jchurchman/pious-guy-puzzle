@@ -1,5 +1,5 @@
-import { type Snapshot, TICKS_PER_SECOND } from 'src/rules/game';
-import { type Gear, getKeyCount, hasGear, type KeyColor } from 'src/rules/keys';
+import { GEAR, KEY_COLOR, TICKS_PER_SECOND } from 'src/constants';
+import { getKeyCount, hasGear } from 'src/rules/keys';
 import {
   collectiblesNeededToLabel,
   dynamiteCountToLabel,
@@ -8,10 +8,16 @@ import {
   levelNumberToLabel,
   secondsToTimeLabel,
 } from 'src/strings/messages';
+import type { Snapshot } from 'src/types/game';
+import type { Gear, KeyColor } from 'src/types/keys';
 
-import { GEAR_ART, GEARS } from './gearArt';
-import { KEY_ART, KEY_COLORS } from './keyArt';
-import { DYNAMITE_ART } from './toolArt';
+import { DYNAMITE_ART, GEAR_ART, KEY_ART } from './constants';
+
+/** Key colors in the order the panel lists them. */
+export const KEY_COLORS: readonly KeyColor[] = Object.values(KEY_COLOR);
+
+/** Gear in the order the panel lists it. */
+export const GEARS: readonly Gear[] = Object.values(GEAR);
 
 export interface PanelElements {
   readonly collectiblesLabel: HTMLElement;

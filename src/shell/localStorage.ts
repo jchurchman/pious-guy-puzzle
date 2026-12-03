@@ -1,4 +1,4 @@
-import type { StoragePort } from 'src/progression/storage';
+import type { StoragePort } from 'src/types/storage';
 
 export function createLocalStorage(storage: Storage): StoragePort {
   return {

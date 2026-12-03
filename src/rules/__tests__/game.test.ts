@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
 import placeholderLevelText from 'levels/placeholder.txt?raw';
-import { DEATH_REASON } from 'src/rules/death';
-import { DIRECTION, type Direction } from 'src/rules/direction';
 import {
-  advanceGame,
-  createGame,
-  type Game,
+  DEATH_REASON,
+  DIRECTION,
   GAME_STATUS,
-  getSnapshot,
+  GEAR,
+  KEY_COLOR,
   TICKS_PER_MOVE,
   TICKS_PER_SECOND,
-} from 'src/rules/game';
-import { GEAR, KEY_COLOR } from 'src/rules/keys';
-import { TILE } from 'src/rules/tiles';
-import { TIMER_MODE } from 'src/rules/timerMode';
-import { VISIBILITY, type Visibility } from 'src/rules/vision';
+  TILE,
+  TIMER_MODE,
+  VISIBILITY,
+} from 'src/constants';
+import { advanceGame, createGame, type Game, getSnapshot } from 'src/rules/game';
+import type { Direction } from 'src/types/direction';
+import type { Visibility } from 'src/types/vision';
 
 const { EXIT, STONE_FLOOR, WALL } = TILE;
 

@@ -1,7 +1,7 @@
-import { DEATH_REASON, type DeathReason } from 'src/rules/death';
-import { TICKS_PER_SECOND } from 'src/rules/game';
-import { GEAR, type Gear, KEY_COLOR, type KeyColor } from 'src/rules/keys';
-import { TIMER_MODE, type TimerMode } from 'src/rules/timerMode';
+import { DEATH_REASON, GEAR, KEY_COLOR, TICKS_PER_SECOND, TIMER_MODE } from 'src/constants';
+import type { DeathReason } from 'src/types/death';
+import type { Gear, KeyColor } from 'src/types/keys';
+import type { TimerMode } from 'src/types/timerMode';
 
 /** Text the Player reads on screen. */
 export const MESSAGES = {

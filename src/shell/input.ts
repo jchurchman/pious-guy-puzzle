@@ -1,4 +1,5 @@
-import { DIRECTION, type Direction } from 'src/rules/direction';
+import { DIRECTION } from 'src/constants';
+import type { Direction } from 'src/types/direction';
 
 const DIRECTION_BY_KEY: Readonly<Record<string, Direction>> = {
   ArrowDown: DIRECTION.DOWN,

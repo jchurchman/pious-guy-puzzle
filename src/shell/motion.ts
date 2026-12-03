@@ -1,6 +1,6 @@
-import { TICKS_PER_MOVE } from 'src/rules/game';
-import type { Snapshot } from 'src/rules/game';
-import type { Position } from 'src/rules/position';
+import { TICKS_PER_MOVE } from 'src/constants';
+import type { Snapshot } from 'src/types/game';
+import type { Position } from 'src/types/position';
 
 /**
  * The Guy's last move, and where the Dirt Blocks were before and after it, so the renderer can

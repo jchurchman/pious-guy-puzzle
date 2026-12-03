@@ -1,39 +1,8 @@
-import type { ValueOf } from 'src/types/utility';
+import { KEY_COLOR, TILE } from 'src/constants';
+import type { KeyColor } from 'src/types/keys';
+import type { Tile } from 'src/types/tiles';
 
-import { KEY_COLOR, type KeyColor } from './keys';
-
-export const TILE = {
-  COLLECTIBLE: 'collectible',
-  DIRT_FLOOR: 'dirt-floor',
-  DOOR_BLUE: 'door-blue',
-  DOOR_GREEN: 'door-green',
-  DOOR_RED: 'door-red',
-  DOOR_YELLOW: 'door-yellow',
-  DYNAMITE: 'dynamite',
-  EXIT: 'exit',
-  FRACTURED_WALL: 'fractured-wall',
-  GATE: 'gate',
-  GRAVEL: 'gravel',
-  HINT: 'hint',
-  KEY_BLUE: 'key-blue',
-  KEY_GREEN: 'key-green',
-  KEY_RED: 'key-red',
-  KEY_YELLOW: 'key-yellow',
-  STONE_FLOOR: 'stone-floor',
-  WALL: 'wall',
-  WATER: 'water',
-  WATER_GEAR: 'water-gear',
-} as const;
-
-export type Tile = ValueOf<typeof TILE>;
-
-export const GUY_START_CHAR = '@';
-
-/** A Dirt Block sits on Stone Floor; the Level file can't place one on top of an object. */
-export const DIRT_BLOCK_CHAR = '%';
-
-/** A digit is a Hint Tile; the digit names the header's `hint <digit>:` message it shows. */
-export const HINT_CHAR_PATTERN = /^[0-9]$/;
+import { DIRT_BLOCK_CHAR, GUY_START_CHAR, HINT_CHAR_PATTERN } from './constants';
 
 /** The Level-file legend: one character per Tile. The Guy and Dirt Blocks start on Stone Floor. */
 const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {

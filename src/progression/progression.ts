@@ -1,20 +1,9 @@
-import { GAME_STATUS, type GameStatus } from 'src/rules/game';
+import { GAME_STATUS, LEVEL_AFTER, TIMER_MODE } from 'src/constants';
 import { levelTextToLevel } from 'src/rules/level';
-import { TIMER_MODE, type TimerMode } from 'src/rules/timerMode';
-
-import type { StoragePort } from './storage';
-
-export interface SequenceLevel {
-  readonly levelCode: string;
-  /** Its position in the Level Sequence, from 1. */
-  readonly levelNumber: number;
-  readonly levelText: string;
-}
-
-export interface Progression {
-  readonly levels: readonly SequenceLevel[];
-  readonly storage: StoragePort;
-}
+import type { GameStatus } from 'src/types/game';
+import type { LevelAfter, Progression, SequenceLevel } from 'src/types/progression';
+import type { StoragePort } from 'src/types/storage';
+import type { TimerMode } from 'src/types/timerMode';
 
 export function createProgression(
   levelTexts: readonly string[],
@@ -36,15 +25,6 @@ export function getLevel(progression: Progression, levelNumber: number): Sequenc
   }
   return level;
 }
-
-export const LEVEL_AFTER = {
-  NEXT_LEVEL: 'next-level',
-  SEQUENCE_COMPLETE: 'sequence-complete',
-} as const;
-
-export type LevelAfter =
-  | { readonly kind: typeof LEVEL_AFTER.NEXT_LEVEL; readonly level: SequenceLevel }
-  | { readonly kind: typeof LEVEL_AFTER.SEQUENCE_COMPLETE };
 
 export function getLevelAfter(progression: Progression, levelNumber: number): LevelAfter {
   const level = progression.levels[levelNumber];

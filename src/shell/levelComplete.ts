@@ -1,10 +1,13 @@
-import { LEVEL_AFTER, type LevelAfter } from 'src/progression/progression';
+import { LEVEL_AFTER } from 'src/constants';
 import {
   bestTimeToLabel,
   MESSAGES,
   nextLevelCodeToLabel,
   runTimeToLabel,
 } from 'src/strings/messages';
+import type { LevelAfter } from 'src/types/progression';
+
+import type { CompletedRun } from './types';
 
 const CONTINUE_KEY = 'Enter';
 
@@ -36,15 +39,6 @@ export function listenForContinue(
     event.preventDefault();
     onContinue();
   });
-}
-
-/** How the Player did on the completed Level, in the current Timer Mode. */
-export interface CompletedRun {
-  readonly beaten: boolean;
-  /** The Best Time in Ticks, or undefined once the Best Times are cleared. */
-  readonly bestTicks: number | undefined;
-  /** This run's time in Ticks: elapsed in Casual, remaining in Countdown. */
-  readonly runTicks: number;
 }
 
 /**

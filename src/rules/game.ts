@@ -1,36 +1,34 @@
-import type { ValueOf } from 'src/types/utility';
+import {
+  DEATH_REASON,
+  DIRECTION,
+  GAME_STATUS,
+  GEAR,
+  TICKS_PER_MOVE,
+  TICKS_PER_SECOND,
+  TILE,
+  TIMER_MODE,
+} from 'src/constants';
+import type { DeathReason } from 'src/types/death';
+import type { Direction } from 'src/types/direction';
+import type { GameStatus, Snapshot } from 'src/types/game';
+import type { Inventory } from 'src/types/keys';
+import type { Position } from 'src/types/position';
+import type { Tile } from 'src/types/tiles';
+import type { TimerMode } from 'src/types/timerMode';
 
-import { DEATH_REASON, type DeathReason } from './death';
-import { DIRECTION, type Direction, positionToNeighbour } from './direction';
+import { positionToNeighbour } from './direction';
 import {
   createInventory,
-  GEAR,
   getKeyCount,
   hasGear,
-  type Inventory,
   inventoryToInventoryWithDynamiteChange,
   inventoryToInventoryWithGear,
   inventoryToInventoryWithKeyChange,
 } from './keys';
-import { type Hint, levelTextToLevel } from './level';
-import { doorTileToKeyColor, keyTileToKeyColor, TILE, type Tile } from './tiles';
-import { TIMER_MODE, type TimerMode } from './timerMode';
-import { getVision, type Visibility } from './vision';
-import type { Position } from './position';
-
-export const TICKS_PER_SECOND = 20;
-
-/** Holding a direction moves the Guy at most one Tile per this many Ticks. */
-export const TICKS_PER_MOVE = 4;
-
-export const GAME_STATUS = {
-  COMPLETE: 'complete',
-  DEAD: 'dead',
-  NOT_STARTED: 'not-started',
-  PLAYING: 'playing',
-} as const;
-
-export type GameStatus = ValueOf<typeof GAME_STATUS>;
+import { levelTextToLevel } from './level';
+import { doorTileToKeyColor, keyTileToKeyColor } from './tiles';
+import { getVision } from './vision';
+import type { Hint } from './types';
 
 export interface Game {
   readonly deathReason: DeathReason | undefined;
@@ -49,32 +47,6 @@ export interface Game {
   /** The Level's Time Limit in Ticks, which Countdown mode counts down from. */
   readonly timeLimitTicks: number;
   readonly timerMode: TimerMode;
-}
-
-/** A read-only view of a game, for the shell to draw and tests to assert on. */
-export interface Snapshot {
-  /** How many Collectibles are left in the Level for the Guy to collect. */
-  readonly collectiblesNeeded: number;
-  /** Why the Guy died, while status is DEAD; undefined otherwise. */
-  readonly deathReason: DeathReason | undefined;
-  /**
-   * Each Dirt Block's position; a block sunk in Water drops out. The Tiles under a
-   * block read as Stone Floor: any object there is hidden until the block is pushed off.
-   */
-  readonly dirtBlocks: readonly Position[];
-  /** Ticks that have passed since the Level was Started; 0 before then. */
-  readonly elapsedTicks: number;
-  readonly guy: Position;
-  /** The message of the Hint Tile the Guy stands on; undefined when he is on none. */
-  readonly hint: string | undefined;
-  readonly inventory: Inventory;
-  readonly levelName: string | undefined;
-  /** Countdown mode only: Ticks left of the Time Limit; undefined in Casual mode. */
-  readonly remainingTicks: number | undefined;
-  readonly status: GameStatus;
-  readonly tiles: readonly (readonly Tile[])[];
-  /** Which of the FOG_SIZE × FOG_SIZE positions centered on the Guy are Viewport, Fog or outside. */
-  readonly vision: readonly (readonly Visibility[])[];
 }
 
 export function createGame(levelText: string, timerMode: TimerMode = TIMER_MODE.CASUAL): Game {

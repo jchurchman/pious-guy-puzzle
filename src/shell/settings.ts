@@ -1,11 +1,12 @@
-import { TIMER_MODE, type TimerMode } from 'src/rules/timerMode';
+import { TIMER_MODE } from 'src/constants';
 import {
   levelLoadedToLabel,
   MESSAGES,
   TIMER_MODE_LABEL,
   unknownLevelCodeToLabel,
 } from 'src/strings/messages';
-import type { SequenceLevel } from 'src/progression/progression';
+import type { SequenceLevel } from 'src/types/progression';
+import type { TimerMode } from 'src/types/timerMode';
 
 /** The settings panel, which is also the pause screen. */
 export interface SettingsElements {

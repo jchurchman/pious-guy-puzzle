@@ -1,31 +1,5 @@
-import type { ValueOf } from 'src/types/utility';
-
-/* eslint-disable perfectionist/sort-objects */
-export const KEY_COLOR = {
-  RED: 'red',
-  BLUE: 'blue',
-  YELLOW: 'yellow',
-  GREEN: 'green',
-} as const;
-/* eslint-enable perfectionist/sort-objects */
-
-export type KeyColor = ValueOf<typeof KEY_COLOR>;
-
-export type KeyCounts = Readonly<Record<KeyColor, number>>;
-
-/** Each Gear makes one kind of Hazard safe for the rest of the Level. */
-export const GEAR = {
-  WATER: 'water',
-} as const;
-
-export type Gear = ValueOf<typeof GEAR>;
-
-/** What the Guy carries in the current Level. */
-export interface Inventory {
-  readonly dynamite: number;
-  readonly gear: Readonly<Record<Gear, boolean>>;
-  readonly keys: KeyCounts;
-}
+import { GEAR, KEY_COLOR } from 'src/constants';
+import type { Gear, Inventory, KeyColor } from 'src/types/keys';
 
 export function createInventory(): Inventory {
   return {

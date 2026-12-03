@@ -1,17 +1,6 @@
-import type { ValueOf } from 'src/types/utility';
-
-import type { Position } from './position';
-
-/* eslint-disable perfectionist/sort-objects */
-export const DIRECTION = {
-  UP: 'up',
-  DOWN: 'down',
-  LEFT: 'left',
-  RIGHT: 'right',
-} as const;
-/* eslint-enable perfectionist/sort-objects */
-
-export type Direction = ValueOf<typeof DIRECTION>;
+import { DIRECTION } from 'src/constants';
+import type { Direction } from 'src/types/direction';
+import type { Position } from 'src/types/position';
 
 const STEP_BY_DIRECTION: Readonly<Record<Direction, Position>> = {
   [DIRECTION.DOWN]: { x: 0, y: 1 },

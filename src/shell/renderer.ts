@@ -1,12 +1,12 @@
-import { doorTileToKeyColor, keyTileToKeyColor, TILE, type Tile } from 'src/rules/tiles';
-import { FOG_SIZE, VISIBILITY, type Visibility } from 'src/rules/vision';
-import type { Snapshot } from 'src/rules/game';
-import type { KeyColor } from 'src/rules/keys';
-import type { Position } from 'src/rules/position';
+import { FOG_SIZE, TILE, VISIBILITY } from 'src/constants';
+import { doorTileToKeyColor, keyTileToKeyColor } from 'src/rules/tiles';
+import type { Snapshot } from 'src/types/game';
+import type { KeyColor } from 'src/types/keys';
+import type { Position } from 'src/types/position';
+import type { Tile } from 'src/types/tiles';
+import type { Visibility } from 'src/types/vision';
 
-import { GEAR_ART, WATER_COLOR } from './gearArt';
-import { KEY_ART } from './keyArt';
-import { DYNAMITE_ART } from './toolArt';
+import { DYNAMITE_ART, GEAR_ART, KEY_ART, WATER_COLOR } from './constants';
 
 const TILE_SIZE_PX = 32;
 const CANVAS_SIZE_PX = FOG_SIZE * TILE_SIZE_PX;

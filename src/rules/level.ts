@@ -1,11 +1,9 @@
-import { charToTile, DIRT_BLOCK_CHAR, GUY_START_CHAR, HINT_CHAR_PATTERN, type Tile } from './tiles';
-import type { Position } from './position';
+import type { Position } from 'src/types/position';
+import type { Tile } from 'src/types/tiles';
 
-/** A Hint Tile's position and the message it shows while the Guy stands on it. */
-export interface Hint {
-  readonly message: string;
-  readonly position: Position;
-}
+import { DIRT_BLOCK_CHAR, GUY_START_CHAR, HINT_CHAR_PATTERN } from './constants';
+import { charToTile } from './tiles';
+import type { Hint } from './types';
 
 export interface Level {
   /** The four-letter Level Code, as written in the file. */

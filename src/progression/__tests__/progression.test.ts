@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { GAME_STATUS, LEVEL_AFTER, TIMER_MODE } from 'src/constants';
 import {
   chooseTimerMode,
   clearBestTimes,
@@ -9,7 +10,6 @@ import {
   getLevelAfter,
   getStartingLevel,
   isTimerModeLocked,
-  LEVEL_AFTER,
   loadBestTime,
   loadLastLevelReached,
   loadTimerMode,
@@ -17,8 +17,6 @@ import {
   recordLevelCompleted,
 } from 'src/progression/progression';
 import { createMemoryStorage } from 'src/progression/storage';
-import { GAME_STATUS } from 'src/rules/game';
-import { TIMER_MODE } from 'src/rules/timerMode';
 
 function levelText(code: string): string {
   return [`code: ${code}`, '', '###', '#@E', '###'].join('\n');

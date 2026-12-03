@@ -20,7 +20,10 @@ src/
                  storage port + in-memory adapter (the local-storage adapter is in shell/)
   shell/         real-time loop, input, canvas renderer, DOM screens (thin, untested)
   strings/       text players read (except Hint messages, which live in Level files)
-  types/         types shared by more than one module
+  types/         types used across folders, one file per module they came from
+  constants.ts   constants used across folders
+                 (each folder's own shared constants and types: <folder>/constants.ts,
+                 <folder>/types.ts; see docs/conventions/general.md)
 levels/          plain-text Level files (format and legend in levels/README.md) and their stored
                  completion input scripts (`*.moves.txt`)
 scripts/         developer tools run with Node, e.g. look.ts (screenshots the game)

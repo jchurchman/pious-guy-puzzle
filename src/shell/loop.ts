@@ -1,4 +1,4 @@
-import { TICKS_PER_SECOND } from 'src/rules/game';
+import { TICKS_PER_SECOND } from 'src/constants';
 
 const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 

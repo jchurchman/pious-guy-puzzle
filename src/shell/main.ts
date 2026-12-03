@@ -1,3 +1,4 @@
+import { GAME_STATUS, LEVEL_AFTER } from 'src/constants';
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
 import {
   chooseTimerMode,
@@ -7,20 +8,17 @@ import {
   getLevelAfter,
   getStartingLevel,
   isTimerModeLocked,
-  LEVEL_AFTER,
-  type LevelAfter,
   loadTimerMode,
-  type Progression,
   recordBestTime,
   recordLevelCompleted,
-  type SequenceLevel,
 } from 'src/progression/progression';
-import { advanceGame, createGame, GAME_STATUS, getSnapshot, type Snapshot } from 'src/rules/game';
+import { advanceGame, createGame, getSnapshot } from 'src/rules/game';
 import { DEATH_MESSAGE, MESSAGES } from 'src/strings/messages';
+import type { Snapshot } from 'src/types/game';
+import type { LevelAfter, Progression, SequenceLevel } from 'src/types/progression';
 
 import { makeKeyboardInput } from './input';
 import {
-  type CompletedRun,
   drawLevelCompleteScreen,
   listenForClearBestTimes as listenForCompleteClearBestTimes,
   listenForContinue,
@@ -44,6 +42,7 @@ import {
   listenForTimerMode,
   writeSettingsText,
 } from './settings';
+import type { CompletedRun } from './types';
 
 function levelParamToLevel(progression: Progression, search: string): SequenceLevel | undefined {
   if (!import.meta.env.DEV) {

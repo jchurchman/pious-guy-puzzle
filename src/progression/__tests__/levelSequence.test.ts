@@ -16,18 +16,12 @@ import solidGroundMoves from 'levels/07-solid-ground.moves.txt?raw';
 import solidGroundText from 'levels/07-solid-ground.txt?raw';
 import breakingThroughMoves from 'levels/08-breaking-through.moves.txt?raw';
 import breakingThroughText from 'levels/08-breaking-through.txt?raw';
+import { DIRECTION, GAME_STATUS, TICKS_PER_MOVE, TIMER_MODE } from 'src/constants';
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
-import { DIRECTION, type Direction } from 'src/rules/direction';
-import {
-  advanceGame,
-  createGame,
-  type Game,
-  GAME_STATUS,
-  getSnapshot,
-  TICKS_PER_MOVE,
-} from 'src/rules/game';
+import { advanceGame, createGame, type Game, getSnapshot } from 'src/rules/game';
 import { levelTextToLevel } from 'src/rules/level';
-import { TIMER_MODE, type TimerMode } from 'src/rules/timerMode';
+import type { Direction } from 'src/types/direction';
+import type { TimerMode } from 'src/types/timerMode';
 
 /** Every shipped Level, in Level Sequence order, with its stored completion input script. */
 const SHIPPED_LEVELS = [
