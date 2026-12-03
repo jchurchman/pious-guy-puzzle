@@ -823,6 +823,19 @@ describe('Dirt Blocks', () => {
       expect(snapshot.tiles[0]?.[2]).toBe(TILE.HINT);
       expect(snapshot.hint).toBe('Under.');
     });
+
+    it('shows no Hint while a block covers the Hint Tile, and the Hint once it is uncovered', () => {
+      const text = levelText('code: TEST', 'hint 1: Under.', '', '@%1..');
+      const covered = getSnapshot(advanceGame(createGame(text), RIGHT));
+      const uncovered = getSnapshot(advanceTicks(createGame(text), twoPushes));
+
+      expect(covered.dirtBlocks).toEqual([{ x: 2, y: 0 }]);
+      expect(covered.tiles[0]?.[2]).toBe(STONE_FLOOR);
+      expect(covered.hint).toBeUndefined();
+      expect(uncovered.dirtBlocks).toEqual([{ x: 3, y: 0 }]);
+      expect(uncovered.guy).toEqual({ x: 2, y: 0 });
+      expect(uncovered.hint).toBe('Under.');
+    });
   });
 });
 
