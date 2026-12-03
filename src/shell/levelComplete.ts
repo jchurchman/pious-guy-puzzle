@@ -26,7 +26,7 @@ export interface LevelCompleteElements {
 export function listenForContinue(
   target: Window,
   elements: LevelCompleteElements,
-  onContinue: () => void,
+  onContinue: () => void
 ): void {
   elements.continueButton.addEventListener('click', onContinue);
   target.addEventListener('keydown', (event) => {
@@ -54,7 +54,7 @@ export interface CompletedRun {
  */
 export function listenForClearBestTimes(
   elements: LevelCompleteElements,
-  onClearBestTimes: () => void,
+  onClearBestTimes: () => void
 ): void {
   elements.clearBestTimesButton.addEventListener('click', () => {
     onClearBestTimes();
@@ -79,7 +79,7 @@ function drawCompletedRun(elements: LevelCompleteElements, completedRun: Complet
 export function drawLevelCompleteScreen(
   elements: LevelCompleteElements,
   levelAfter: LevelAfter | undefined,
-  completedRun: CompletedRun | undefined,
+  completedRun: CompletedRun | undefined
 ): void {
   elements.screen.hidden = levelAfter === undefined || completedRun === undefined;
   if (levelAfter === undefined || completedRun === undefined) {

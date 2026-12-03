@@ -98,7 +98,7 @@ describe('moving the Guy', () => {
     '#.....#',
     '#..@..#',
     '#.....#',
-    '#######',
+    '#######'
   );
 
   it('Starts the Level on the first Tick with a direction held', () => {
@@ -128,7 +128,7 @@ describe('blocking a move', () => {
       const text = levelText('code: TEST', '', '@');
 
       expect(getSnapshot(advanceGame(createGame(text), direction)).guy).toEqual({ x: 0, y: 0 });
-    },
+    }
   );
 
   it('Starts the Level even though the Guy did not move', () => {
@@ -194,55 +194,55 @@ describe('rejecting a malformed Level file', () => {
 
   it('names an unknown Tile character and its line', () => {
     expect(startFrom('code: TEST', '', '#####', '#@?E#', '#####')).toThrow(
-      'Line 4: unknown Tile character "?"',
+      'Line 4: unknown Tile character "?"'
     );
   });
 
   it('rejects a grid with no Guy start, naming its lines', () => {
     expect(startFrom('code: TEST', '', '#####', '#..E#', '#####')).toThrow(
-      'Lines 3-5: the grid has no Guy start "@"',
+      'Lines 3-5: the grid has no Guy start "@"'
     );
   });
 
   it('rejects a second Guy start, naming its line', () => {
     expect(startFrom('code: TEST', '', '#####', '#@.E#', '#.@.#', '#####')).toThrow(
-      'Line 5: a second Guy start "@" (the first is on line 4)',
+      'Line 5: a second Guy start "@" (the first is on line 4)'
     );
   });
 
   it('rejects a grid row of a different length, naming its line', () => {
     expect(startFrom('code: TEST', '', '#####', '#@.E#', '####')).toThrow(
-      'Line 5: the grid row is 4 Tiles wide, but line 3 is 5',
+      'Line 5: the grid row is 4 Tiles wide, but line 3 is 5'
     );
   });
 
   it('rejects a header with no Level Code, naming its lines', () => {
     expect(startFrom('name: No Code', 'name: Still None', '', '###', '#@#', '###')).toThrow(
-      'Lines 1-2: the header has no Level Code "code:"',
+      'Lines 1-2: the header has no Level Code "code:"'
     );
   });
 
   it.each(['ABC', 'ABCDE', 'AB1D', ''])('rejects the Level Code "%s", naming its line', (code) => {
     expect(startFrom('name: Bad Code', `code: ${code}`, '', '###', '#@#', '###')).toThrow(
-      `Line 2: the Level Code "${code}" is not four letters`,
+      `Line 2: the Level Code "${code}" is not four letters`
     );
   });
 
   it('rejects an unknown header key, naming its line', () => {
     expect(startFrom('code: TEST', 'title: Oops', '', '###', '#@#', '###')).toThrow(
-      'Line 2: unknown header key "title"',
+      'Line 2: unknown header key "title"'
     );
   });
 
   it('rejects a Hint Tile whose message the header does not define, naming its line', () => {
     expect(startFrom('code: TEST', 'hint 1: Hello.', '', '#####', '#@12#', '#####')).toThrow(
-      'Line 5: the Hint Tile "2" has no message "hint 2:"',
+      'Line 5: the Hint Tile "2" has no message "hint 2:"'
     );
   });
 
   it('rejects a Hint Tile whose message is blank, naming its line', () => {
     expect(startFrom('code: TEST', 'hint 1:  ', '', '####', '#@1#', '####')).toThrow(
-      'Line 5: the Hint Tile "1" has no message "hint 1:"',
+      'Line 5: the Hint Tile "1" has no message "hint 1:"'
     );
   });
 
@@ -250,14 +250,14 @@ describe('rejecting a malformed Level file', () => {
     'rejects the Time Limit "%s", naming its line',
     (limit) => {
       expect(startFrom('code: TEST', `time limit: ${limit}`, '', '###', '#@#', '###')).toThrow(
-        `Line 2: the Time Limit "${limit}" is not a whole number of seconds above zero`,
+        `Line 2: the Time Limit "${limit}" is not a whole number of seconds above zero`
       );
-    },
+    }
   );
 
   it('rejects a file with no blank line between the header and the grid', () => {
     expect(startFrom('code: TEST', '###', '#@#', '###')).toThrow(
-      'Lines 1-4: no blank line separates the header from the grid',
+      'Lines 1-4: no blank line separates the header from the grid'
     );
   });
 });
@@ -266,7 +266,7 @@ describe('what the Player can see', () => {
   /** A square Level of Stone Floor, `size` Tiles a side, with the Guy starting at `guy`. */
   function openLevelText(size: number, guy: { x: number; y: number }): string {
     const rows = Array.from({ length: size }, (_, y) =>
-      Array.from({ length: size }, (_, x) => (x === guy.x && y === guy.y ? '@' : '.')).join(''),
+      Array.from({ length: size }, (_, x) => (x === guy.x && y === guy.y ? '@' : '.')).join('')
     );
     return levelText('code: TEST', '', ...rows);
   }
@@ -276,7 +276,7 @@ describe('what the Player can see', () => {
   /** One string per row: v Viewport, f Fog, o outside the Level. */
   function visibilityPicture(...rows: string[]): Visibility[][] {
     return rows.map((row) =>
-      [...row].map((char) => VISIBILITY_BY_CHAR[char as keyof typeof VISIBILITY_BY_CHAR]),
+      [...row].map((char) => VISIBILITY_BY_CHAR[char as keyof typeof VISIBILITY_BY_CHAR])
     );
   }
 
@@ -297,8 +297,8 @@ describe('what the Player can see', () => {
         'ffvvvvvvvff',
         'ffvvvvvvvff',
         'fffffffffff',
-        'fffffffffff',
-      ),
+        'fffffffffff'
+      )
     );
   });
   const CORNER_PICTURE = visibilityPicture(
@@ -312,7 +312,7 @@ describe('what the Player can see', () => {
     'ooooovvvvff',
     'ooooovvvvff',
     'oooooffffff',
-    'oooooffffff',
+    'oooooffffff'
   );
 
   it('reports positions beyond a corner of the Level as outside', () => {
@@ -332,8 +332,8 @@ describe('what the Player can see', () => {
         'ffvvvvooooo',
         'ffvvvvooooo',
         'ffffffooooo',
-        'ffffffooooo',
-      ),
+        'ffffffooooo'
+      )
     );
   });
 
@@ -353,8 +353,8 @@ describe('what the Player can see', () => {
         outside,
         outside,
         outside,
-        outside,
-      ),
+        outside
+      )
     );
   });
 
@@ -472,7 +472,7 @@ describe('opening Doors', () => {
   it('opens a Door with a Key of its color, spending the Key and leaving Stone Floor', () => {
     const text = levelText('code: TEST', '', '######', '#@yYE#', '######');
     const snapshot = getSnapshot(
-      advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1)),
+      advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1))
     );
 
     expect(snapshot.guy).toEqual({ x: 3, y: 1 });
@@ -574,7 +574,7 @@ describe('reading Hint Tiles', () => {
     '',
     '#######',
     '#@1.2E#',
-    '#######',
+    '#######'
   );
 
   it('reports no Hint while the Guy is not on a Hint Tile', () => {
@@ -665,7 +665,7 @@ describe('Countdown time', () => {
     const file = levelText('code: TEST', '', '####', '#@E#', '####');
 
     expect(getSnapshot(createGame(file, TIMER_MODE.COUNTDOWN)).remainingTicks).toBe(
-      999 * TICKS_PER_SECOND,
+      999 * TICKS_PER_SECOND
     );
   });
 
@@ -842,7 +842,7 @@ describe('Gravel', () => {
   it('lets the Guy walk on it and never changes', () => {
     const text = levelText('code: TEST', '', '@,.');
     const snapshot = getSnapshot(
-      advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1)),
+      advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1))
     );
 
     expect(snapshot.guy).toEqual({ x: 2, y: 0 });
@@ -871,7 +871,7 @@ describe('filling Water with a Dirt Block', () => {
   it('lets the Guy walk on over the filled Water without Water Gear', () => {
     const text = levelText('code: TEST', '', '@%~.');
     const snapshot = getSnapshot(
-      advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1)),
+      advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1))
     );
 
     expect(snapshot.guy).toEqual({ x: 2, y: 0 });
@@ -941,7 +941,7 @@ describe('using Dynamite with the Use key', () => {
     const { tiles } = getSnapshot(advanceGame(pickedUp, null, true));
 
     expect([tiles[0]?.[0], tiles[0]?.[2], tiles[2]?.[0], tiles[2]?.[2]]).toEqual(
-      Array.from({ length: 4 }, () => TILE.FRACTURED_WALL),
+      Array.from({ length: 4 }, () => TILE.FRACTURED_WALL)
     );
     expect(tiles[2]?.[1]).toBe(WALL);
   });

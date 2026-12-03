@@ -21,7 +21,7 @@ export function startLoop({ isPaused, onTick, onFrame }: LoopCallbacks): void {
   function runFrame(time: number): void {
     carriedMs = Math.min(
       carriedMs + time - (previousTime ?? time),
-      MAX_TICKS_PER_FRAME * MS_PER_TICK,
+      MAX_TICKS_PER_FRAME * MS_PER_TICK
     );
     previousTime = time;
     if (isPaused()) {

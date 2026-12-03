@@ -33,7 +33,7 @@ function isInViewport(offset: Position): boolean {
  */
 export function getVision(
   tiles: readonly (readonly Tile[])[],
-  guy: Position,
+  guy: Position
 ): readonly (readonly Visibility[])[] {
   const fogRadius = (FOG_SIZE - 1) / 2;
   return Array.from({ length: FOG_SIZE }, (_, row) =>
@@ -43,6 +43,6 @@ export function getVision(
         return VISIBILITY.OUTSIDE;
       }
       return isInViewport(offset) ? VISIBILITY.VIEWPORT : VISIBILITY.FOG;
-    }),
+    })
   );
 }

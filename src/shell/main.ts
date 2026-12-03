@@ -72,7 +72,7 @@ const runTime = document.querySelector<HTMLElement>('#run-time');
 const bestTime = document.querySelector<HTMLElement>('#best-time');
 const newBestTime = document.querySelector<HTMLElement>('#new-best-time');
 const completeClearBestTimes = document.querySelector<HTMLButtonElement>(
-  '#complete-clear-best-times',
+  '#complete-clear-best-times'
 );
 const nextLevelCode = document.querySelector<HTMLElement>('#next-level-code');
 const continueButton = document.querySelector<HTMLButtonElement>('#continue');
@@ -85,10 +85,10 @@ const levelCodeInput = document.querySelector<HTMLInputElement>('#level-code-inp
 const levelCodeButton = document.querySelector<HTMLButtonElement>('#level-code-button');
 const levelCodeMessage = document.querySelector<HTMLElement>('#level-code-message');
 const settingsClearBestTimes = document.querySelector<HTMLButtonElement>(
-  '#settings-clear-best-times',
+  '#settings-clear-best-times'
 );
 const settingsBestTimesMessage = document.querySelector<HTMLElement>(
-  '#settings-best-times-message',
+  '#settings-best-times-message'
 );
 
 if (
@@ -263,7 +263,7 @@ if (
           hintLabel,
         },
         snapshot,
-        level.levelNumber,
+        level.levelNumber
       );
       message.textContent = deathMessage;
       drawLevelCompleteScreen(levelCompleteElements, levelAfter, completedRun);
@@ -271,7 +271,7 @@ if (
         settingsElements,
         pause.isPaused(),
         timerMode,
-        isTimerModeLocked(snapshot.status),
+        isTimerModeLocked(snapshot.status)
       );
     },
   });

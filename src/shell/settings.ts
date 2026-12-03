@@ -50,7 +50,7 @@ export function writeSettingsText(elements: SettingsElements): void {
  */
 export function listenForClearBestTimes(
   elements: SettingsElements,
-  onClearBestTimes: () => void,
+  onClearBestTimes: () => void
 ): void {
   elements.clearBestTimesButton.addEventListener('click', () => {
     onClearBestTimes();
@@ -66,7 +66,7 @@ export function listenForClearBestTimes(
  */
 export function listenForLevelCode(
   elements: SettingsElements,
-  onLevelCode: (enteredCode: string) => SequenceLevel | undefined,
+  onLevelCode: (enteredCode: string) => SequenceLevel | undefined
 ): void {
   elements.levelCodeInput.addEventListener('keydown', (event) => {
     event.stopPropagation();
@@ -93,7 +93,7 @@ export function listenForLevelCode(
  */
 export function listenForTimerMode(
   elements: SettingsElements,
-  onTimerMode: (timerMode: TimerMode) => void,
+  onTimerMode: (timerMode: TimerMode) => void
 ): void {
   elements.timerModeFieldset.addEventListener('change', (event) => {
     const radio = event.target;
@@ -109,7 +109,7 @@ export function drawSettingsPanel(
   elements: SettingsElements,
   paused: boolean,
   timerMode: TimerMode,
-  timerModeLocked: boolean,
+  timerModeLocked: boolean
 ): void {
   elements.panel.hidden = !paused;
   elements.timerModeFieldset.disabled = timerModeLocked;

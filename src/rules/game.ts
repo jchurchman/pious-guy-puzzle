@@ -168,7 +168,7 @@ function inventoryToInventoryAfterEntering(inventory: Inventory, tile: Tile): In
 
 function replaceTileAt(tiles: Game['tiles'], position: Position, tile: Tile): Game['tiles'] {
   return tiles.map((row, y) =>
-    y === position.y ? row.map((current, x) => (x === position.x ? tile : current)) : row,
+    y === position.y ? row.map((current, x) => (x === position.x ? tile : current)) : row
   );
 }
 
@@ -225,7 +225,7 @@ function canDirtBlockEnter(game: Game, position: Position): boolean {
 function gameToGameAfterPush(
   game: Game,
   position: Position,
-  direction: Direction,
+  direction: Direction
 ): Game | undefined {
   if (!hasDirtBlockAt(game, position)) {
     return game;
@@ -242,7 +242,7 @@ function gameToGameAfterPush(
     return undefined;
   }
   const dirtBlocks = game.dirtBlocks.map((block) =>
-    isSamePosition(block, position) ? beyond : block,
+    isSamePosition(block, position) ? beyond : block
   );
   return { ...game, dirtBlocks };
 }
@@ -266,7 +266,7 @@ function gameToGameAfterEntering(game: Game, tile: Tile): Game {
 export function advanceGame(
   game: Game,
   direction: Direction | null,
-  isUsePressed: boolean = false,
+  isUsePressed: boolean = false
 ): Game {
   if (game.status === GAME_STATUS.COMPLETE || game.status === GAME_STATUS.DEAD) {
     return game;
@@ -294,7 +294,7 @@ function getCardinalNeighbours(position: Position): Position[] {
  */
 function gameToGameAfterUsingDynamite(game: Game): Game {
   const fracturedWalls = getCardinalNeighbours(game.guy).filter(
-    (position) => getTileAt(game, position) === TILE.FRACTURED_WALL,
+    (position) => getTileAt(game, position) === TILE.FRACTURED_WALL
   );
   if (game.inventory.dynamite === 0 || fracturedWalls.length === 0) {
     return game;
@@ -303,7 +303,7 @@ function gameToGameAfterUsingDynamite(game: Game): Game {
     ...game,
     tiles: fracturedWalls.reduce(
       (tiles, position) => replaceTileAt(tiles, position, TILE.GRAVEL),
-      game.tiles,
+      game.tiles
     ),
     inventory: inventoryToInventoryWithDynamiteChange(game.inventory, -1),
   };
@@ -331,7 +331,7 @@ function getHintAt(game: Game, position: Position): string | undefined {
 function getTilesSeen(game: Game): Game['tiles'] {
   return game.dirtBlocks.reduce(
     (tiles, block) => replaceTileAt(tiles, block, TILE.STONE_FLOOR),
-    game.tiles,
+    game.tiles
   );
 }
 

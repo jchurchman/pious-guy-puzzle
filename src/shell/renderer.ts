@@ -106,7 +106,7 @@ function drawGlyph(
   left: number,
   top: number,
   glyphColor: string,
-  glyph: string,
+  glyph: string
 ): void {
   context.fillStyle = glyphColor;
   context.font = KEY_SYMBOL_FONT;
@@ -120,7 +120,7 @@ function drawKeyColorSymbol(
   left: number,
   top: number,
   symbolColor: string,
-  color: KeyColor,
+  color: KeyColor
 ): void {
   drawGlyph(context, left, top, symbolColor, KEY_ART[color].symbol);
 }
@@ -149,7 +149,7 @@ function drawGravelSymbol(context: CanvasRenderingContext2D, left: number, top: 
 function drawFracturedWallSymbol(
   context: CanvasRenderingContext2D,
   left: number,
-  top: number,
+  top: number
 ): void {
   drawGlyph(context, left, top, FRACTURED_WALL_SYMBOL_COLOR, FRACTURED_WALL_SYMBOL);
 }
@@ -164,7 +164,7 @@ function drawKeyOrDoorSymbol(
   context: CanvasRenderingContext2D,
   tile: Tile,
   left: number,
-  top: number,
+  top: number
 ): void {
   const keyColor = keyTileToKeyColor(tile);
   if (keyColor !== undefined) {
@@ -195,7 +195,7 @@ function drawSymbol(
   context: CanvasRenderingContext2D,
   tile: Tile,
   left: number,
-  top: number,
+  top: number
 ): void {
   SYMBOL_DRAWER[tile]?.(context, left, top);
   drawKeyOrDoorSymbol(context, tile, left, top);
@@ -208,7 +208,7 @@ function drawSymbol(
 function drawVision(
   context: CanvasRenderingContext2D,
   snapshot: Snapshot,
-  guyDrawPosition: Position,
+  guyDrawPosition: Position
 ): void {
   context.fillStyle = OUTSIDE_COLOR;
   context.fillRect(0, 0, CANVAS_SIZE_PX, CANVAS_SIZE_PX);
@@ -239,7 +239,7 @@ function drawGuy(context: CanvasRenderingContext2D): void {
     FOG_RADIUS * TILE_SIZE_PX + GUY_INSET_PX,
     FOG_RADIUS * TILE_SIZE_PX + GUY_INSET_PX,
     TILE_SIZE_PX - 2 * GUY_INSET_PX,
-    TILE_SIZE_PX - 2 * GUY_INSET_PX,
+    TILE_SIZE_PX - 2 * GUY_INSET_PX
   );
 }
 
@@ -253,7 +253,7 @@ function isInViewport(snapshot: Snapshot, position: Position): boolean {
 function drawDirtBlocks(
   context: CanvasRenderingContext2D,
   snapshot: Snapshot,
-  drawPositions: DrawPositions,
+  drawPositions: DrawPositions
 ): void {
   snapshot.dirtBlocks.forEach((block, index) => {
     const drawPosition = drawPositions.dirtBlocks[index];
@@ -270,7 +270,7 @@ function drawDirtBlocks(
       left + DIRT_BLOCK_INSET_PX + DIRT_BLOCK_EDGE_PX,
       top + DIRT_BLOCK_INSET_PX + DIRT_BLOCK_EDGE_PX,
       size - 2 * DIRT_BLOCK_EDGE_PX,
-      size - 2 * DIRT_BLOCK_EDGE_PX,
+      size - 2 * DIRT_BLOCK_EDGE_PX
     );
   });
 }
@@ -288,7 +288,7 @@ function getSizedContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D | 
 export function drawSnapshot(
   canvas: HTMLCanvasElement,
   snapshot: Snapshot,
-  drawPositions: DrawPositions,
+  drawPositions: DrawPositions
 ): void {
   const context = getSizedContext(canvas);
   if (context === null) {

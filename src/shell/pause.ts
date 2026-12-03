@@ -11,7 +11,7 @@ export interface PauseControl {
 export function makePauseControl(
   target: Window,
   page: Document,
-  onResume: () => void,
+  onResume: () => void
 ): PauseControl {
   let paused = false;
 

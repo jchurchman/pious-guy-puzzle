@@ -48,7 +48,7 @@ export function getKeyCount(inventory: Inventory, color: KeyColor): number {
 export function inventoryToInventoryWithKeyChange(
   inventory: Inventory,
   color: KeyColor,
-  change: number,
+  change: number
 ): Inventory {
   return { ...inventory, keys: { ...inventory.keys, [color]: inventory.keys[color] + change } };
 }
@@ -64,7 +64,7 @@ export function inventoryToInventoryWithGear(inventory: Inventory, gear: Gear): 
 /** Adds change (+1 to pick a stick up, -1 to use one) to the Dynamite count. */
 export function inventoryToInventoryWithDynamiteChange(
   inventory: Inventory,
-  change: number,
+  change: number
 ): Inventory {
   return { ...inventory, dynamite: inventory.dynamite + change };
 }

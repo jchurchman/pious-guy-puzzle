@@ -70,7 +70,7 @@ function replayMoves(levelText: string, movesText: string, timerMode: TimerMode)
     .flatMap(moveCharToTicks)
     .reduce(
       (game, { direction, isUsePressed }) => advanceGame(game, direction, isUsePressed),
-      createGame(levelText, timerMode),
+      createGame(levelText, timerMode)
     );
 }
 
@@ -99,6 +99,6 @@ describe('the shipped Level Sequence', () => {
 
         expect(getSnapshot(game).status).toBe(GAME_STATUS.COMPLETE);
       });
-    },
+    }
   );
 });

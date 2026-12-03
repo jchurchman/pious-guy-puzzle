@@ -25,7 +25,7 @@ export interface PanelElements {
 
 /** Fills the Inventory list with one row per Key color: its symbol, then a count label. */
 export function createKeyCountLabels(
-  inventoryList: HTMLElement,
+  inventoryList: HTMLElement
 ): Readonly<Record<KeyColor, HTMLElement>> {
   const entries = KEY_COLORS.map((color) => {
     const row = document.createElement('li');

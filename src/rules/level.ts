@@ -99,7 +99,7 @@ function getLevelCode(headerLines: readonly FileLine[], entries: readonly Header
   if (!LEVEL_CODE_PATTERN.test(codeEntry.value)) {
     throw createLineError(
       codeEntry.line,
-      `the Level Code "${codeEntry.value}" is not four letters`,
+      `the Level Code "${codeEntry.value}" is not four letters`
     );
   }
   return codeEntry.value;
@@ -121,7 +121,7 @@ function getTimeLimitSeconds(entries: readonly HeaderEntry[]): number {
   if (!TIME_LIMIT_PATTERN.test(entry.value) || seconds === 0) {
     throw createLineError(
       entry.line,
-      `the Time Limit "${entry.value}" is not a whole number of seconds above zero`,
+      `the Time Limit "${entry.value}" is not a whole number of seconds above zero`
     );
   }
   return seconds;
@@ -133,7 +133,7 @@ function getHintMessages(entries: readonly HeaderEntry[]): ReadonlyMap<string, s
     entries.flatMap((entry) => {
       const hintChar = HINT_KEY_PATTERN.exec(entry.key)?.[1];
       return hintChar === undefined || entry.value === '' ? [] : [[hintChar, entry.value] as const];
-    }),
+    })
   );
 }
 
@@ -158,7 +158,7 @@ function headerLinesToLevelHeader(headerLines: readonly FileLine[]): LevelHeader
 /** Every Hint Tile in the grid with its message; throws for one whose message is missing. */
 function gridRowsToHints(
   rows: readonly FileLine[],
-  hintMessages: ReadonlyMap<string, string>,
+  hintMessages: ReadonlyMap<string, string>
 ): Hint[] {
   return rows.flatMap((line, y) =>
     [...line.text].flatMap((char, x) => {
@@ -170,7 +170,7 @@ function gridRowsToHints(
         throw createLineError(line, `the Hint Tile "${char}" has no message "hint ${char}:"`);
       }
       return [{ position: { x, y }, message }];
-    }),
+    })
   );
 }
 
@@ -183,8 +183,8 @@ interface GuyStartFound {
 function getGuyStartsFound(rows: readonly FileLine[]): GuyStartFound[] {
   return rows.flatMap((line, y) =>
     [...line.text].flatMap((char, x) =>
-      char === GUY_START_CHAR ? [{ position: { x, y }, line }] : [],
-    ),
+      char === GUY_START_CHAR ? [{ position: { x, y }, line }] : []
+    )
   );
 }
 
@@ -196,7 +196,7 @@ function gridRowsToGuyStart(rows: readonly FileLine[]): Position {
   if (second !== undefined) {
     throw createLineError(
       second.line,
-      `a second Guy start "${GUY_START_CHAR}" (the first is on line ${first.line.lineNumber})`,
+      `a second Guy start "${GUY_START_CHAR}" (the first is on line ${first.line.lineNumber})`
     );
   }
   return first.position;
@@ -204,7 +204,7 @@ function gridRowsToGuyStart(rows: readonly FileLine[]): Position {
 
 function gridRowsToDirtBlocks(rows: readonly FileLine[]): Position[] {
   return rows.flatMap((line, y) =>
-    [...line.text].flatMap((char, x) => (char === DIRT_BLOCK_CHAR ? [{ x, y }] : [])),
+    [...line.text].flatMap((char, x) => (char === DIRT_BLOCK_CHAR ? [{ x, y }] : []))
   );
 }
 
@@ -224,7 +224,7 @@ function checkGridIsRectangular(rows: readonly FileLine[]): void {
   if (firstRow !== undefined && unevenRow !== undefined) {
     throw createLineError(
       unevenRow,
-      `the grid row is ${unevenRow.text.length} Tiles wide, but line ${firstRow.lineNumber} is ${firstRow.text.length}`,
+      `the grid row is ${unevenRow.text.length} Tiles wide, but line ${firstRow.lineNumber} is ${firstRow.text.length}`
     );
   }
 }

@@ -62,7 +62,7 @@ describe('the last Level reached', () => {
     const storage = createMemoryStorage();
     recordLevelCompleted(createProgression(LEVEL_TEXTS, storage), 1);
     expect(loadLastLevelReached(createProgression(LEVEL_TEXTS, storage))).toEqual(
-      getLevel(createProgression(LEVEL_TEXTS, storage), 2),
+      getLevel(createProgression(LEVEL_TEXTS, storage), 2)
     );
   });
 
@@ -143,7 +143,7 @@ describe('the Timer Mode setting', () => {
     chooseTimerMode(
       createProgression(LEVEL_TEXTS, storage),
       TIMER_MODE.COUNTDOWN,
-      GAME_STATUS.NOT_STARTED,
+      GAME_STATUS.NOT_STARTED
     );
 
     expect(loadTimerMode(createProgression(LEVEL_TEXTS, storage))).toBe(TIMER_MODE.COUNTDOWN);
@@ -154,7 +154,7 @@ describe('the Timer Mode setting', () => {
 
     expect(isTimerModeLocked(GAME_STATUS.PLAYING)).toBe(true);
     expect(chooseTimerMode(progression, TIMER_MODE.COUNTDOWN, GAME_STATUS.PLAYING)).toBe(
-      TIMER_MODE.CASUAL,
+      TIMER_MODE.CASUAL
     );
     expect(loadTimerMode(progression)).toBe(TIMER_MODE.CASUAL);
   });
@@ -166,7 +166,7 @@ describe('the Timer Mode setting', () => {
 
       expect(isTimerModeLocked(status)).toBe(false);
       expect(chooseTimerMode(progression, TIMER_MODE.COUNTDOWN, status)).toBe(TIMER_MODE.COUNTDOWN);
-    },
+    }
   );
 
   it('reads anything unrecognised in storage as Casual', () => {
@@ -247,7 +247,7 @@ describe('Best Times', () => {
     recordBestTime(createProgression(LEVEL_TEXTS, storage), 'TRES', TIMER_MODE.CASUAL, 87);
 
     expect(loadBestTime(createProgression(LEVEL_TEXTS, storage), 'TRES', TIMER_MODE.CASUAL)).toBe(
-      87,
+      87
     );
   });
 
@@ -273,8 +273,8 @@ describe('Best Times', () => {
       storage.save('bestTimes', saved);
 
       expect(
-        loadBestTime(createProgression(LEVEL_TEXTS, storage), 'ONEE', TIMER_MODE.CASUAL),
+        loadBestTime(createProgression(LEVEL_TEXTS, storage), 'ONEE', TIMER_MODE.CASUAL)
       ).toBeUndefined();
-    },
+    }
   );
 });

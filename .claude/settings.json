@@ -38,9 +38,6 @@
       "Bash(npm run build*)",
       "Bash(npx vite build*)"
     ],
-    "deny": [
-      "Edit(**/node_modules/**)",
-      "Edit(/dist/**)"
-    ]
+    "deny": ["Edit(**/node_modules/**)", "Edit(/dist/**)"]
   }
 }
