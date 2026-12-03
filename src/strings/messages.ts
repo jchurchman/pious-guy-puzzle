@@ -5,16 +5,16 @@ import { TIMER_MODE, type TimerMode } from 'src/rules/timerMode';
 
 /** Text the Player reads on screen. */
 export const MESSAGES = {
-  LEVEL_COMPLETE: 'Level complete',
-  SEQUENCE_COMPLETE: 'Level Sequence complete',
-  CONTINUE: 'Continue (Enter)',
-  PAUSED: 'Paused',
-  LEVEL_CODE: 'Level Code',
-  GO: 'Go',
-  TIMER_MODE: 'Timer Mode',
-  NEW_BEST_TIME: 'New Best Time!',
-  CLEAR_BEST_TIMES: 'Clear Best Times',
   BEST_TIMES_CLEARED: 'Best Times cleared',
+  CLEAR_BEST_TIMES: 'Clear Best Times',
+  CONTINUE: 'Continue (Enter)',
+  GO: 'Go',
+  LEVEL_CODE: 'Level Code',
+  LEVEL_COMPLETE: 'Level complete',
+  NEW_BEST_TIME: 'New Best Time!',
+  PAUSED: 'Paused',
+  SEQUENCE_COMPLETE: 'Level Sequence complete',
+  TIMER_MODE: 'Timer Mode',
 } as const;
 
 /** The settings panel's name for each Timer Mode. */
@@ -46,10 +46,10 @@ export function collectiblesNeededToLabel(collectiblesNeeded: number): string {
 }
 
 const KEY_COLOR_NAME: Readonly<Record<KeyColor, string>> = {
-  [KEY_COLOR.RED]: 'Red',
   [KEY_COLOR.BLUE]: 'Blue',
-  [KEY_COLOR.YELLOW]: 'Yellow',
   [KEY_COLOR.GREEN]: 'Green',
+  [KEY_COLOR.RED]: 'Red',
+  [KEY_COLOR.YELLOW]: 'Yellow',
 };
 
 /** One line of the side panel's Inventory: how many Keys of a color the Guy carries. */

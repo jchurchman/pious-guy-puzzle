@@ -13,10 +13,10 @@ import {
   inventoryToInventoryWithKeyChange,
 } from './keys';
 import { type Hint, levelTextToLevel } from './level';
-import type { Position } from './position';
 import { doorTileToKeyColor, keyTileToKeyColor, TILE, type Tile } from './tiles';
 import { TIMER_MODE, type TimerMode } from './timerMode';
 import { getVision, type Visibility } from './vision';
+import type { Position } from './position';
 
 export const TICKS_PER_SECOND = 20;
 
@@ -24,76 +24,76 @@ export const TICKS_PER_SECOND = 20;
 export const TICKS_PER_MOVE = 4;
 
 export const GAME_STATUS = {
-  NOT_STARTED: 'not-started',
-  PLAYING: 'playing',
   COMPLETE: 'complete',
   DEAD: 'dead',
+  NOT_STARTED: 'not-started',
+  PLAYING: 'playing',
 } as const;
 
 export type GameStatus = ValueOf<typeof GAME_STATUS>;
 
 export interface Game {
-  readonly tiles: readonly (readonly Tile[])[];
-  readonly guy: Position;
-  readonly status: GameStatus;
   readonly deathReason: DeathReason | undefined;
-  readonly levelName: string | undefined;
-  readonly inventory: Inventory;
-  readonly hints: readonly Hint[];
   /** Each Dirt Block's position, in grid order at the start; a block sunk in Water drops out. */
   readonly dirtBlocks: readonly Position[];
-  /** Ticks left before the Guy may move again; 0 means he may move this Tick. */
-  readonly moveCooldown: number;
   /** Ticks that have passed since the Level was Started, counting the Tick that Started it. */
   readonly elapsedTicks: number;
-  readonly timerMode: TimerMode;
+  readonly guy: Position;
+  readonly hints: readonly Hint[];
+  readonly inventory: Inventory;
+  readonly levelName: string | undefined;
+  /** Ticks left before the Guy may move again; 0 means he may move this Tick. */
+  readonly moveCooldown: number;
+  readonly status: GameStatus;
+  readonly tiles: readonly (readonly Tile[])[];
   /** The Level's Time Limit in Ticks, which Countdown mode counts down from. */
   readonly timeLimitTicks: number;
+  readonly timerMode: TimerMode;
 }
 
 /** A read-only view of a game, for the shell to draw and tests to assert on. */
 export interface Snapshot {
-  readonly tiles: readonly (readonly Tile[])[];
-  readonly guy: Position;
-  readonly status: GameStatus;
-  /** Why the Guy died, while status is DEAD; undefined otherwise. */
-  readonly deathReason: DeathReason | undefined;
-  /** The Level's optional name from its file; undefined when it has none. */
-  readonly levelName: string | undefined;
   /** How many Collectibles are left in the Level for the Guy to collect. */
   readonly collectiblesNeeded: number;
-  /** The Keys the Guy carries, counted by color. */
-  readonly inventory: Inventory;
-  /** The message of the Hint Tile the Guy stands on; undefined when he is on none. */
-  readonly hint: string | undefined;
+  /** Why the Guy died, while status is DEAD; undefined otherwise. */
+  readonly deathReason: DeathReason | undefined;
   /**
    * Each Dirt Block's position; a block sunk in Water drops out. The Tiles under a
    * block read as Stone Floor: any object there is hidden until the block is pushed off.
    */
   readonly dirtBlocks: readonly Position[];
-  /** Which of the FOG_SIZE × FOG_SIZE positions centered on the Guy are Viewport, Fog or outside. */
-  readonly vision: readonly (readonly Visibility[])[];
   /** Ticks that have passed since the Level was Started; 0 before then. */
   readonly elapsedTicks: number;
+  readonly guy: Position;
+  /** The message of the Hint Tile the Guy stands on; undefined when he is on none. */
+  readonly hint: string | undefined;
+  /** The Keys the Guy carries, counted by color. */
+  readonly inventory: Inventory;
+  /** The Level's optional name from its file; undefined when it has none. */
+  readonly levelName: string | undefined;
   /** Countdown mode only: Ticks left of the Time Limit; undefined in Casual mode. */
   readonly remainingTicks: number | undefined;
+  readonly status: GameStatus;
+  readonly tiles: readonly (readonly Tile[])[];
+  /** Which of the FOG_SIZE × FOG_SIZE positions centered on the Guy are Viewport, Fog or outside. */
+  readonly vision: readonly (readonly Visibility[])[];
 }
 
 export function createGame(levelText: string, timerMode: TimerMode = TIMER_MODE.CASUAL): Game {
   const level = levelTextToLevel(levelText);
   return {
-    tiles: level.tiles,
-    guy: level.guyStart,
-    status: GAME_STATUS.NOT_STARTED,
     deathReason: undefined,
-    levelName: level.name,
-    inventory: createInventory(),
-    hints: level.hints,
     dirtBlocks: level.dirtBlocks,
-    moveCooldown: 0,
     elapsedTicks: 0,
-    timerMode,
+    guy: level.guyStart,
+    hints: level.hints,
+    inventory: createInventory(),
+    levelName: level.name,
+    moveCooldown: 0,
+    status: GAME_STATUS.NOT_STARTED,
+    tiles: level.tiles,
     timeLimitTicks: level.timeLimitSeconds * TICKS_PER_SECOND,
+    timerMode,
   };
 }
 
@@ -193,7 +193,7 @@ function moveGuy(game: Game, direction: Direction): Game {
   }
   const tiles = replaceTileAt(pushed.tiles, target, tileToTileAfterEntering(targetTile));
   const inventory = inventoryToInventoryAfterEntering(game.inventory, targetTile);
-  return gameToGameAfterEntering({ ...pushed, guy: target, tiles, inventory }, targetTile);
+  return gameToGameAfterEntering({ ...pushed, guy: target, inventory, tiles }, targetTile);
 }
 
 function isSamePosition(a: Position, b: Position): boolean {
@@ -234,8 +234,8 @@ function gameToGameAfterPush(
   if (getTileAt(game, beyond) === TILE.WATER) {
     return {
       ...game,
-      tiles: replaceTileAt(game.tiles, beyond, TILE.DIRT_FLOOR),
       dirtBlocks: game.dirtBlocks.filter((block) => !isSamePosition(block, position)),
+      tiles: replaceTileAt(game.tiles, beyond, TILE.DIRT_FLOOR),
     };
   }
   if (!canDirtBlockEnter(game, beyond)) {
@@ -253,7 +253,7 @@ function gameToGameAfterEntering(game: Game, tile: Tile): Game {
     return { ...game, status: GAME_STATUS.COMPLETE };
   }
   if (tile === TILE.WATER && !hasGear(game.inventory, GEAR.WATER)) {
-    return { ...game, status: GAME_STATUS.DEAD, deathReason: DEATH_REASON.DROWNED };
+    return { ...game, deathReason: DEATH_REASON.DROWNED, status: GAME_STATUS.DEAD };
   }
   return game;
 }
@@ -274,7 +274,7 @@ export function advanceGame(
   if (game.status === GAME_STATUS.NOT_STARTED && direction === null) {
     return game;
   }
-  const playing = { ...game, status: GAME_STATUS.PLAYING, elapsedTicks: game.elapsedTicks + 1 };
+  const playing = { ...game, elapsedTicks: game.elapsedTicks + 1, status: GAME_STATUS.PLAYING };
   const used = isUsePressed ? gameToGameAfterUsingDynamite(playing) : playing;
   const moved =
     direction === null || used.moveCooldown > 0
@@ -301,11 +301,11 @@ function gameToGameAfterUsingDynamite(game: Game): Game {
   }
   return {
     ...game,
+    inventory: inventoryToInventoryWithDynamiteChange(game.inventory, -1),
     tiles: fracturedWalls.reduce(
       (tiles, position) => replaceTileAt(tiles, position, TILE.GRAVEL),
       game.tiles
     ),
-    inventory: inventoryToInventoryWithDynamiteChange(game.inventory, -1),
   };
 }
 
@@ -319,7 +319,7 @@ function gameToGameAfterTimeCheck(game: Game): Game {
   if (!isOutOfTime || game.status !== GAME_STATUS.PLAYING) {
     return game;
   }
-  return { ...game, status: GAME_STATUS.DEAD, deathReason: DEATH_REASON.OUT_OF_TIME };
+  return { ...game, deathReason: DEATH_REASON.OUT_OF_TIME, status: GAME_STATUS.DEAD };
 }
 
 /** Hint Tiles never change, so the Hint under the Guy is found by his position alone. */
@@ -337,18 +337,18 @@ function getTilesSeen(game: Game): Game['tiles'] {
 
 export function getSnapshot(game: Game): Snapshot {
   return {
-    tiles: getTilesSeen(game),
-    guy: game.guy,
-    status: game.status,
-    deathReason: game.deathReason,
-    levelName: game.levelName,
     collectiblesNeeded: countCollectibles(game.tiles),
-    inventory: game.inventory,
-    hint: getHintAt(game, game.guy),
+    deathReason: game.deathReason,
     dirtBlocks: game.dirtBlocks,
-    vision: getVision(game.tiles, game.guy),
     elapsedTicks: game.elapsedTicks,
+    guy: game.guy,
+    hint: getHintAt(game, game.guy),
+    inventory: game.inventory,
+    levelName: game.levelName,
     remainingTicks:
       game.timerMode === TIMER_MODE.COUNTDOWN ? game.timeLimitTicks - game.elapsedTicks : undefined,
+    status: game.status,
+    tiles: getTilesSeen(game),
+    vision: getVision(game.tiles, game.guy),
   };
 }

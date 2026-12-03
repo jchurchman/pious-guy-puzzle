@@ -1,8 +1,8 @@
+import { doorTileToKeyColor, keyTileToKeyColor, TILE, type Tile } from 'src/rules/tiles';
+import { FOG_SIZE, VISIBILITY, type Visibility } from 'src/rules/vision';
 import type { Snapshot } from 'src/rules/game';
 import type { KeyColor } from 'src/rules/keys';
 import type { Position } from 'src/rules/position';
-import { doorTileToKeyColor, keyTileToKeyColor, TILE, type Tile } from 'src/rules/tiles';
-import { FOG_SIZE, VISIBILITY, type Visibility } from 'src/rules/vision';
 
 import { GEAR_ART, WATER_COLOR } from './gearArt';
 import { KEY_ART } from './keyArt';
@@ -14,26 +14,26 @@ const FOG_RADIUS = (FOG_SIZE - 1) / 2;
 
 /** Placeholder art: flat colors only (ADR-0001). */
 const TILE_COLOR: Readonly<Record<Tile, string>> = {
-  [TILE.WALL]: '#555b66',
-  [TILE.FRACTURED_WALL]: '#555b66',
-  [TILE.STONE_FLOOR]: '#d9d4c7',
-  [TILE.DIRT_FLOOR]: '#b8916a',
-  [TILE.GRAVEL]: '#a8a398',
-  [TILE.EXIT]: '#3a9d5d',
   [TILE.COLLECTIBLE]: '#d9d4c7',
+  [TILE.DIRT_FLOOR]: '#b8916a',
+  [TILE.DOOR_BLUE]: KEY_ART.blue.color,
+  [TILE.DOOR_GREEN]: KEY_ART.green.color,
+  [TILE.DOOR_RED]: KEY_ART.red.color,
+  [TILE.DOOR_YELLOW]: KEY_ART.yellow.color,
+  [TILE.DYNAMITE]: '#d9d4c7',
+  [TILE.EXIT]: '#3a9d5d',
+  [TILE.FRACTURED_WALL]: '#555b66',
   [TILE.GATE]: '#7a5aa6',
+  [TILE.GRAVEL]: '#a8a398',
+  [TILE.HINT]: '#d9d4c7',
+  [TILE.KEY_BLUE]: '#d9d4c7',
+  [TILE.KEY_GREEN]: '#d9d4c7',
+  [TILE.KEY_RED]: '#d9d4c7',
+  [TILE.KEY_YELLOW]: '#d9d4c7',
+  [TILE.STONE_FLOOR]: '#d9d4c7',
+  [TILE.WALL]: '#555b66',
   [TILE.WATER]: WATER_COLOR,
   [TILE.WATER_GEAR]: '#d9d4c7',
-  [TILE.DYNAMITE]: '#d9d4c7',
-  [TILE.HINT]: '#d9d4c7',
-  [TILE.KEY_RED]: '#d9d4c7',
-  [TILE.KEY_BLUE]: '#d9d4c7',
-  [TILE.KEY_YELLOW]: '#d9d4c7',
-  [TILE.KEY_GREEN]: '#d9d4c7',
-  [TILE.DOOR_RED]: KEY_ART.red.color,
-  [TILE.DOOR_BLUE]: KEY_ART.blue.color,
-  [TILE.DOOR_YELLOW]: KEY_ART.yellow.color,
-  [TILE.DOOR_GREEN]: KEY_ART.green.color,
 };
 const COLLECTIBLE_COLOR = '#d4a017';
 const GATE_BAR_COLOR = '#e6dff0';
@@ -63,9 +63,9 @@ const DIRT_BLOCK_EDGE_PX = 3;
 
 /** Where to draw things that slide between Tiles, in Tiles; fractional mid-slide. */
 export interface DrawPositions {
-  readonly guy: Position;
   /** In the Snapshot's Dirt Block order. */
   readonly dirtBlocks: readonly Position[];
+  readonly guy: Position;
 }
 
 function visibilityToColor(visibility: Visibility, tile: Tile | undefined): string | null {
@@ -182,13 +182,13 @@ type SymbolDrawer = (context: CanvasRenderingContext2D, left: number, top: numbe
 /** Placeholder art: simple symbols on the Tiles that hold an object (ADR-0001). */
 const SYMBOL_DRAWER: Partial<Record<Tile, SymbolDrawer>> = {
   [TILE.COLLECTIBLE]: drawCollectibleSymbol,
+  [TILE.DYNAMITE]: drawDynamiteSymbol,
+  [TILE.FRACTURED_WALL]: drawFracturedWallSymbol,
   [TILE.GATE]: drawGateSymbol,
+  [TILE.GRAVEL]: drawGravelSymbol,
+  [TILE.HINT]: drawHintSymbol,
   [TILE.WATER]: drawWaterSymbol,
   [TILE.WATER_GEAR]: drawWaterGearSymbol,
-  [TILE.HINT]: drawHintSymbol,
-  [TILE.GRAVEL]: drawGravelSymbol,
-  [TILE.FRACTURED_WALL]: drawFracturedWallSymbol,
-  [TILE.DYNAMITE]: drawDynamiteSymbol,
 };
 
 function drawSymbol(

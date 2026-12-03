@@ -39,8 +39,8 @@ import { drawPausedOverlay, drawSnapshot } from './renderer';
 import {
   clearSettingsMessages,
   drawSettingsPanel,
-  listenForClearBestTimes as listenForSettingsClearBestTimes,
   listenForLevelCode,
+  listenForClearBestTimes as listenForSettingsClearBestTimes,
   listenForTimerMode,
   writeSettingsText,
 } from './settings';
@@ -119,27 +119,27 @@ if (
   settingsBestTimesMessage !== null
 ) {
   const settingsElements = {
+    bestTimesMessage: settingsBestTimesMessage,
+    clearBestTimesButton: settingsClearBestTimes,
+    levelCodeButton,
+    levelCodeForm,
+    levelCodeInput,
+    levelCodeLabel,
+    levelCodeMessage,
     panel: settingsPanel,
     timerModeFieldset,
     timerModeLegend,
-    levelCodeForm,
-    levelCodeLabel,
-    levelCodeInput,
-    levelCodeButton,
-    levelCodeMessage,
-    clearBestTimesButton: settingsClearBestTimes,
-    bestTimesMessage: settingsBestTimesMessage,
   };
   writeSettingsText(settingsElements);
   const levelCompleteElements = {
-    screen: levelCompleteScreen,
-    heading: levelCompleteHeading,
-    runTime,
     bestTime,
-    newBestTime,
     clearBestTimesButton: completeClearBestTimes,
-    nextLevelCode,
     continueButton,
+    heading: levelCompleteHeading,
+    newBestTime,
+    nextLevelCode,
+    runTime,
+    screen: levelCompleteScreen,
   };
   continueButton.textContent = MESSAGES.CONTINUE;
   newBestTime.textContent = MESSAGES.NEW_BEST_TIME;
@@ -177,15 +177,15 @@ if (
     recordLevelCompleted(progression, level.levelNumber);
     levelAfter = getLevelAfter(progression, level.levelNumber);
     const runTicks = getRunTicks(snapshot);
-    const { bestTicks, beaten } = recordBestTime(progression, level.levelCode, timerMode, runTicks);
-    completedRun = { runTicks, bestTicks, beaten };
+    const { beaten, bestTicks } = recordBestTime(progression, level.levelCode, timerMode, runTicks);
+    completedRun = { beaten, bestTicks, runTicks };
   }
 
   // Clearing forgets every Best Time; a Level-complete screen on show says so instead of its Best.
   function forgetBestTimes(): void {
     clearBestTimes(progression);
     if (completedRun !== undefined) {
-      completedRun = { runTicks: completedRun.runTicks, bestTicks: undefined, beaten: false };
+      completedRun = { beaten: false, bestTicks: undefined, runTicks: completedRun.runTicks };
     }
   }
   listenForCompleteClearBestTimes(levelCompleteElements, forgetBestTimes);
@@ -221,46 +221,25 @@ if (
 
   startLoop({
     isPaused: pause.isPaused,
-    onTick: () => {
-      if (input.takeRestart()) {
-        restartLevel();
-      }
-      const statusBefore = getSnapshot(game).status;
-      game = advanceGame(game, input.takeDirection(), input.takeUse());
-      const snapshot = getSnapshot(game);
-      const { status, deathReason } = snapshot;
-      if (status === GAME_STATUS.DEAD && deathReason !== undefined) {
-        deathMessage = DEATH_MESSAGE[deathReason];
-        restartLevel();
-        return;
-      }
-      if (status === GAME_STATUS.COMPLETE && statusBefore !== GAME_STATUS.COMPLETE) {
-        completeLevel(snapshot);
-      }
-      if (status !== GAME_STATUS.NOT_STARTED) {
-        deathMessage = '';
-      }
-      motion = advanceMotion(motion, snapshot);
-    },
     onFrame: (tickFraction) => {
       const snapshot = getSnapshot(game);
       if (pause.isPaused()) {
         drawPausedOverlay(canvas, MESSAGES.PAUSED);
       } else {
         drawSnapshot(canvas, snapshot, {
-          guy: getGuyDrawPosition(motion, tickFraction),
           dirtBlocks: getDirtBlockDrawPositions(motion, tickFraction),
+          guy: getGuyDrawPosition(motion, tickFraction),
         });
       }
       drawPanel(
         {
-          levelLabel,
           collectiblesLabel,
-          timeLabel,
-          keyCountLabels,
-          gearRows,
           dynamiteCountLabel,
+          gearRows,
           hintLabel,
+          keyCountLabels,
+          levelLabel,
+          timeLabel,
         },
         snapshot,
         level.levelNumber
@@ -273,6 +252,27 @@ if (
         timerMode,
         isTimerModeLocked(snapshot.status)
       );
+    },
+    onTick: () => {
+      if (input.takeRestart()) {
+        restartLevel();
+      }
+      const statusBefore = getSnapshot(game).status;
+      game = advanceGame(game, input.takeDirection(), input.takeUse());
+      const snapshot = getSnapshot(game);
+      const { deathReason, status } = snapshot;
+      if (status === GAME_STATUS.DEAD && deathReason !== undefined) {
+        deathMessage = DEATH_MESSAGE[deathReason];
+        restartLevel();
+        return;
+      }
+      if (status === GAME_STATUS.COMPLETE && statusBefore !== GAME_STATUS.COMPLETE) {
+        completeLevel(snapshot);
+      }
+      if (status !== GAME_STATUS.NOT_STARTED) {
+        deathMessage = '';
+      }
+      motion = advanceMotion(motion, snapshot);
     },
   });
 }

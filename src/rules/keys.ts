@@ -1,11 +1,13 @@
 import type { ValueOf } from 'src/types/utility';
 
+/* eslint-disable perfectionist/sort-objects */
 export const KEY_COLOR = {
   RED: 'red',
   BLUE: 'blue',
   YELLOW: 'yellow',
   GREEN: 'green',
 } as const;
+/* eslint-enable perfectionist/sort-objects */
 
 export type KeyColor = ValueOf<typeof KEY_COLOR>;
 
@@ -20,23 +22,23 @@ export type Gear = ValueOf<typeof GEAR>;
 
 /** What the Guy carries in the current Level. */
 export interface Inventory {
-  readonly keys: KeyCounts;
-  /** Whether he carries each Gear. */
-  readonly gear: Readonly<Record<Gear, boolean>>;
   /** How many sticks of Dynamite he carries. */
   readonly dynamite: number;
+  /** Whether he carries each Gear. */
+  readonly gear: Readonly<Record<Gear, boolean>>;
+  readonly keys: KeyCounts;
 }
 
 export function createInventory(): Inventory {
   return {
-    keys: {
-      [KEY_COLOR.RED]: 0,
-      [KEY_COLOR.BLUE]: 0,
-      [KEY_COLOR.YELLOW]: 0,
-      [KEY_COLOR.GREEN]: 0,
-    },
-    gear: { [GEAR.WATER]: false },
     dynamite: 0,
+    gear: { [GEAR.WATER]: false },
+    keys: {
+      [KEY_COLOR.BLUE]: 0,
+      [KEY_COLOR.GREEN]: 0,
+      [KEY_COLOR.RED]: 0,
+      [KEY_COLOR.YELLOW]: 0,
+    },
   };
 }
 

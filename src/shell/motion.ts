@@ -1,5 +1,5 @@
-import type { Snapshot } from 'src/rules/game';
 import { TICKS_PER_MOVE } from 'src/rules/game';
+import type { Snapshot } from 'src/rules/game';
 import type { Position } from 'src/rules/position';
 
 /**
@@ -7,34 +7,34 @@ import type { Position } from 'src/rules/position';
  * slide him and any block he pushed between Tiles. A block only moves when the Guy pushes it.
  */
 export interface Motion {
-  readonly from: Position;
-  readonly to: Position;
   readonly dirtBlocksFrom: readonly Position[];
   readonly dirtBlocksTo: readonly Position[];
+  readonly from: Position;
   /** Whole Ticks run since the move happened. */
   readonly ticksSinceMove: number;
+  readonly to: Position;
 }
 
 export function createMotion(snapshot: Snapshot): Motion {
   return {
-    from: snapshot.guy,
-    to: snapshot.guy,
     dirtBlocksFrom: snapshot.dirtBlocks,
     dirtBlocksTo: snapshot.dirtBlocks,
+    from: snapshot.guy,
     ticksSinceMove: TICKS_PER_MOVE,
+    to: snapshot.guy,
   };
 }
 
 /** Call once per Tick with the Snapshot after it. */
 export function advanceMotion(motion: Motion, snapshot: Snapshot): Motion {
-  const { guy, dirtBlocks } = snapshot;
+  const { dirtBlocks, guy } = snapshot;
   if (guy.x !== motion.to.x || guy.y !== motion.to.y) {
     return {
-      from: motion.to,
-      to: guy,
       dirtBlocksFrom: motion.dirtBlocksTo,
       dirtBlocksTo: dirtBlocks,
+      from: motion.to,
       ticksSinceMove: 0,
+      to: guy,
     };
   }
   return { ...motion, ticksSinceMove: motion.ticksSinceMove + 1 };

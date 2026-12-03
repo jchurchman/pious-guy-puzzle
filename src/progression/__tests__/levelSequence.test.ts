@@ -43,10 +43,10 @@ const SHIPPED_LEVELS = [
 
 /** An input script is one letter per move or Use (see levels/README.md); whitespace is ignored. */
 const DIRECTION_BY_MOVE_CHAR: Readonly<Record<string, Direction>> = {
-  U: DIRECTION.UP,
   D: DIRECTION.DOWN,
   L: DIRECTION.LEFT,
   R: DIRECTION.RIGHT,
+  U: DIRECTION.UP,
 };
 
 /** Presses the Use key on one Tick with no direction held. */

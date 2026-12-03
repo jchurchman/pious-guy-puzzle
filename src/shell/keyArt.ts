@@ -8,10 +8,10 @@ export interface KeyArt {
 }
 
 export const KEY_ART: Readonly<Record<KeyColor, KeyArt>> = {
-  [KEY_COLOR.RED]: { color: '#c62828', symbol: '▲' },
   [KEY_COLOR.BLUE]: { color: '#1e63c6', symbol: '●' },
-  [KEY_COLOR.YELLOW]: { color: '#d6a400', symbol: '★' },
   [KEY_COLOR.GREEN]: { color: '#2e8b3a', symbol: '■' },
+  [KEY_COLOR.RED]: { color: '#c62828', symbol: '▲' },
+  [KEY_COLOR.YELLOW]: { color: '#d6a400', symbol: '★' },
 };
 
 /** Key colors in the order the panel lists them. */

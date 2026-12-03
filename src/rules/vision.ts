@@ -10,9 +10,9 @@ export const VIEWPORT_SIZE = 7;
 export const FOG_SIZE = 11;
 
 export const VISIBILITY = {
-  VIEWPORT: 'viewport',
   FOG: 'fog',
   OUTSIDE: 'outside',
+  VIEWPORT: 'viewport',
 } as const;
 
 export type Visibility = ValueOf<typeof VISIBILITY>;

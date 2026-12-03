@@ -6,9 +6,9 @@ import type { StoragePort } from './storage';
 
 /** A Level in the Level Sequence. */
 export interface SequenceLevel {
+  readonly levelCode: string;
   /** Its position in the Level Sequence, from 1. */
   readonly levelNumber: number;
-  readonly levelCode: string;
   readonly levelText: string;
 }
 
@@ -23,8 +23,8 @@ export function createProgression(
   storage: StoragePort
 ): Progression {
   const levels = levelTexts.map((levelText, index) => ({
-    levelNumber: index + 1,
     levelCode: levelTextToLevel(levelText).code,
+    levelNumber: index + 1,
     levelText,
   }));
   return { levels, storage };
@@ -176,10 +176,10 @@ function isBetterTime(timerMode: TimerMode, ticks: number, bestTicks: number): b
 }
 
 export interface BestTimeResult {
-  /** The Best Time after this run, in Ticks. */
-  readonly bestTicks: number;
   /** Whether this run beat the Best Time. A first completion beats it; a tie doesn't. */
   readonly beaten: boolean;
+  /** The Best Time after this run, in Ticks. */
+  readonly bestTicks: number;
 }
 
 /**
@@ -194,11 +194,11 @@ export function recordBestTime(
 ): BestTimeResult {
   const previousTicks = loadBestTime(progression, levelCode, timerMode);
   if (previousTicks !== undefined && !isBetterTime(timerMode, ticks, previousTicks)) {
-    return { bestTicks: previousTicks, beaten: false };
+    return { beaten: false, bestTicks: previousTicks };
   }
   const bestTimes = { ...loadBestTimes(progression), [toBestTimeKey(levelCode, timerMode)]: ticks };
   progression.storage.save(BEST_TIMES_KEY, JSON.stringify(bestTimes));
-  return { bestTicks: ticks, beaten: true };
+  return { beaten: true, bestTicks: ticks };
 }
 
 /** Forgets every Best Time, for every Level in both Timer Modes. */

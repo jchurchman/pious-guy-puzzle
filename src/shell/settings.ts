@@ -1,4 +1,3 @@
-import type { SequenceLevel } from 'src/progression/progression';
 import { TIMER_MODE, type TimerMode } from 'src/rules/timerMode';
 import {
   levelLoadedToLabel,
@@ -6,19 +5,20 @@ import {
   TIMER_MODE_LABEL,
   unknownLevelCodeToLabel,
 } from 'src/strings/messages';
+import type { SequenceLevel } from 'src/progression/progression';
 
 /** The settings panel, which is also the pause screen. */
 export interface SettingsElements {
+  readonly bestTimesMessage: HTMLElement;
+  readonly clearBestTimesButton: HTMLButtonElement;
+  readonly levelCodeButton: HTMLButtonElement;
+  readonly levelCodeForm: HTMLFormElement;
+  readonly levelCodeInput: HTMLInputElement;
+  readonly levelCodeLabel: HTMLElement;
+  readonly levelCodeMessage: HTMLElement;
   readonly panel: HTMLElement;
   readonly timerModeFieldset: HTMLFieldSetElement;
   readonly timerModeLegend: HTMLElement;
-  readonly levelCodeForm: HTMLFormElement;
-  readonly levelCodeLabel: HTMLElement;
-  readonly levelCodeInput: HTMLInputElement;
-  readonly levelCodeButton: HTMLButtonElement;
-  readonly levelCodeMessage: HTMLElement;
-  readonly clearBestTimesButton: HTMLButtonElement;
-  readonly bestTimesMessage: HTMLElement;
 }
 
 const TIMER_MODES: readonly string[] = Object.values(TIMER_MODE);

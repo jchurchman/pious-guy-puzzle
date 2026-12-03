@@ -8,13 +8,13 @@ const MAX_TICKS_PER_FRAME = 5;
 export interface LoopCallbacks {
   /** While true, no Ticks run and real time is not carried over to run them later. */
   readonly isPaused: () => boolean;
-  readonly onTick: () => void;
   /** tickFraction: how far real time has moved into the next Tick, from 0 up to 1. */
   readonly onFrame: (tickFraction: number) => void;
+  readonly onTick: () => void;
 }
 
 /** Turns real time into a fixed TICKS_PER_SECOND, then draws once per animation frame. */
-export function startLoop({ isPaused, onTick, onFrame }: LoopCallbacks): void {
+export function startLoop({ isPaused, onFrame, onTick }: LoopCallbacks): void {
   let previousTime: number | null = null;
   let carriedMs = 0;
 

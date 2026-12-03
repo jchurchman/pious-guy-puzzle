@@ -9,14 +9,14 @@ import {
 const CONTINUE_KEY = 'Enter';
 
 export interface LevelCompleteElements {
-  readonly screen: HTMLElement;
-  readonly heading: HTMLElement;
-  readonly runTime: HTMLElement;
   readonly bestTime: HTMLElement;
-  readonly newBestTime: HTMLElement;
   readonly clearBestTimesButton: HTMLButtonElement;
-  readonly nextLevelCode: HTMLElement;
   readonly continueButton: HTMLButtonElement;
+  readonly heading: HTMLElement;
+  readonly newBestTime: HTMLElement;
+  readonly nextLevelCode: HTMLElement;
+  readonly runTime: HTMLElement;
+  readonly screen: HTMLElement;
 }
 
 /**
@@ -40,12 +40,12 @@ export function listenForContinue(
 
 /** How the Player did on the completed Level, in the current Timer Mode. */
 export interface CompletedRun {
-  /** This run's time in Ticks: elapsed in Casual, remaining in Countdown. */
-  readonly runTicks: number;
-  /** The Best Time in Ticks, or undefined once the Best Times are cleared. */
-  readonly bestTicks: number | undefined;
   /** Whether this run just beat the Best Time. */
   readonly beaten: boolean;
+  /** The Best Time in Ticks, or undefined once the Best Times are cleared. */
+  readonly bestTicks: number | undefined;
+  /** This run's time in Ticks: elapsed in Casual, remaining in Countdown. */
+  readonly runTicks: number;
 }
 
 /**

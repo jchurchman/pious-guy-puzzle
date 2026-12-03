@@ -14,13 +14,13 @@ import { KEY_ART, KEY_COLORS } from './keyArt';
 import { DYNAMITE_ART } from './toolArt';
 
 export interface PanelElements {
-  readonly levelLabel: HTMLElement;
   readonly collectiblesLabel: HTMLElement;
-  readonly timeLabel: HTMLElement;
-  readonly keyCountLabels: Readonly<Record<KeyColor, HTMLElement>>;
-  readonly gearRows: Readonly<Record<Gear, HTMLElement>>;
   readonly dynamiteCountLabel: HTMLElement;
+  readonly gearRows: Readonly<Record<Gear, HTMLElement>>;
   readonly hintLabel: HTMLElement;
+  readonly keyCountLabels: Readonly<Record<KeyColor, HTMLElement>>;
+  readonly levelLabel: HTMLElement;
+  readonly timeLabel: HTMLElement;
 }
 
 /** Fills the Inventory list with one row per Key color: its symbol, then a count label. */

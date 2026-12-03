@@ -1,14 +1,14 @@
 import { DIRECTION, type Direction } from 'src/rules/direction';
 
 const DIRECTION_BY_KEY: Readonly<Record<string, Direction>> = {
-  ArrowUp: DIRECTION.UP,
   ArrowDown: DIRECTION.DOWN,
   ArrowLeft: DIRECTION.LEFT,
   ArrowRight: DIRECTION.RIGHT,
-  KeyW: DIRECTION.UP,
-  KeyS: DIRECTION.DOWN,
+  ArrowUp: DIRECTION.UP,
   KeyA: DIRECTION.LEFT,
   KeyD: DIRECTION.RIGHT,
+  KeyS: DIRECTION.DOWN,
+  KeyW: DIRECTION.UP,
 };
 
 const RESTART_KEY = 'KeyR';
@@ -17,14 +17,14 @@ const RESTART_KEY = 'KeyR';
 const USE_KEY = 'KeyE';
 
 export interface KeyboardInput {
+  /** Forgets taps, R and Use key presses not yet taken, e.g. ones made while paused. Held keys stay held. */
+  readonly discardPresses: () => void;
   /** The direction to feed the next Tick, or null. Clears any tap made since the last call. */
   readonly takeDirection: () => Direction | null;
   /** Whether R was pressed since the last call. */
   readonly takeRestart: () => boolean;
   /** Whether the Use key was pressed since the last call; holding it down counts once. */
   readonly takeUse: () => boolean;
-  /** Forgets taps, R and Use key presses not yet taken, e.g. ones made while paused. Held keys stay held. */
-  readonly discardPresses: () => void;
 }
 
 /**
@@ -67,6 +67,11 @@ export function makeKeyboardInput(target: Window): KeyboardInput {
   });
 
   return {
+    discardPresses: () => {
+      tapped = null;
+      restartPressed = false;
+      usePressed = false;
+    },
     takeDirection: () => {
       const lastHeld = heldKeys.at(-1);
       const direction = lastHeld === undefined ? tapped : (DIRECTION_BY_KEY[lastHeld] ?? null);
@@ -82,11 +87,6 @@ export function makeKeyboardInput(target: Window): KeyboardInput {
       const pressed = usePressed;
       usePressed = false;
       return pressed;
-    },
-    discardPresses: () => {
-      tapped = null;
-      restartPressed = false;
-      usePressed = false;
     },
   };
 }

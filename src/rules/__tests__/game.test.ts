@@ -17,7 +17,7 @@ import { TILE } from 'src/rules/tiles';
 import { TIMER_MODE } from 'src/rules/timerMode';
 import { VISIBILITY, type Visibility } from 'src/rules/vision';
 
-const { WALL, STONE_FLOOR, EXIT } = TILE;
+const { EXIT, STONE_FLOOR, WALL } = TILE;
 
 function levelText(...lines: string[]): string {
   return lines.join('\n');
@@ -74,7 +74,7 @@ function holdFor(direction: Direction | null, ticks: number): (Direction | null)
   return Array.from({ length: ticks }, () => direction);
 }
 
-const { UP, DOWN, LEFT, RIGHT } = DIRECTION;
+const { DOWN, LEFT, RIGHT, UP } = DIRECTION;
 
 describe('before the Level is Started', () => {
   const text = levelText('code: TEST', '', '#####', '#.@E#', '#####');
@@ -271,7 +271,7 @@ describe('what the Player can see', () => {
     return levelText('code: TEST', '', ...rows);
   }
 
-  const VISIBILITY_BY_CHAR = { v: VISIBILITY.VIEWPORT, f: VISIBILITY.FOG, o: VISIBILITY.OUTSIDE };
+  const VISIBILITY_BY_CHAR = { f: VISIBILITY.FOG, o: VISIBILITY.OUTSIDE, v: VISIBILITY.VIEWPORT };
 
   /** One string per row: v Viewport, f Fog, o outside the Level. */
   function visibilityPicture(...rows: string[]): Visibility[][] {
@@ -424,10 +424,10 @@ describe('picking up Keys', () => {
 
   it('starts the Guy with no Keys of any color', () => {
     expect(getSnapshot(createGame(text)).inventory.keys).toEqual({
-      [KEY_COLOR.RED]: 0,
       [KEY_COLOR.BLUE]: 0,
-      [KEY_COLOR.YELLOW]: 0,
       [KEY_COLOR.GREEN]: 0,
+      [KEY_COLOR.RED]: 0,
+      [KEY_COLOR.YELLOW]: 0,
     });
   });
 
