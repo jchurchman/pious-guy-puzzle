@@ -39,6 +39,8 @@ Move exported code to the nearest folder its users share. Never merge files to d
 - `/** … */` doc comments that add a contract (units, invariants, domain meaning) are fine; ones
   that restate the name are not.
 - Tool directives (`eslint-disable…`, `@ts-expect-error`) are not comments.
+- ESLint's `local/doc-comments-only` rule (`eslint.config.js`) fails any other comment in `src/`
+  and `scripts/`. Old ones it allows are listed in `eslint-suppressions.json`; never add to it.
 
 ## Naming
 

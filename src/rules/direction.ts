@@ -20,7 +20,6 @@ const STEP_BY_DIRECTION: Readonly<Record<Direction, Position>> = {
   [DIRECTION.UP]: { x: 0, y: -1 },
 };
 
-/** The Position one Tile away in the given direction. */
 export function positionToNeighbour(position: Position, direction: Direction): Position {
   const step = STEP_BY_DIRECTION[direction];
   return { x: position.x + step.x, y: position.y + step.y };

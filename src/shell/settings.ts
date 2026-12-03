@@ -45,9 +45,14 @@ export function writeSettingsText(elements: SettingsElements): void {
 }
 
 /**
- * Clear Best Times calls onClearBestTimes and says they are cleared. The button hands the keyboard
- * back to the game, so Enter after resuming doesn't press it again.
+ * Unfocuses a control the Player just used, so game keys (P, Enter, arrows) go back to the game
+ * instead of pressing or changing it again.
  */
+function handKeyboardBackToGame(control: HTMLElement): void {
+  control.blur();
+}
+
+/** Clear Best Times calls onClearBestTimes and says they are cleared. */
 export function listenForClearBestTimes(
   elements: SettingsElements,
   onClearBestTimes: () => void
@@ -55,7 +60,7 @@ export function listenForClearBestTimes(
   elements.clearBestTimesButton.addEventListener('click', () => {
     onClearBestTimes();
     elements.bestTimesMessage.textContent = MESSAGES.BEST_TIMES_CLEARED;
-    elements.clearBestTimesButton.blur();
+    handKeyboardBackToGame(elements.clearBestTimesButton);
   });
 }
 
@@ -82,15 +87,11 @@ export function listenForLevelCode(
     }
     elements.levelCodeMessage.textContent = levelLoadedToLabel(level.levelNumber, level.levelCode);
     elements.levelCodeInput.value = '';
-    // Hands the keyboard back to the game, so P resumes into the loaded Level.
-    elements.levelCodeInput.blur();
+    handKeyboardBackToGame(elements.levelCodeInput);
   });
 }
 
-/**
- * Choosing a Timer Mode calls onTimerMode with it. The choice hands the keyboard back to the game,
- * so arrow keys after resuming move the Guy instead of changing the choice.
- */
+/** Choosing a Timer Mode calls onTimerMode with it. */
 export function listenForTimerMode(
   elements: SettingsElements,
   onTimerMode: (timerMode: TimerMode) => void
@@ -99,7 +100,7 @@ export function listenForTimerMode(
     const radio = event.target;
     if (radio instanceof HTMLInputElement && isTimerMode(radio.value)) {
       onTimerMode(radio.value);
-      radio.blur();
+      handKeyboardBackToGame(radio);
     }
   });
 }

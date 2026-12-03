@@ -4,7 +4,6 @@ import { TIMER_MODE, type TimerMode } from 'src/rules/timerMode';
 
 import type { StoragePort } from './storage';
 
-/** A Level in the Level Sequence. */
 export interface SequenceLevel {
   readonly levelCode: string;
   /** Its position in the Level Sequence, from 1. */
@@ -17,7 +16,6 @@ export interface Progression {
   readonly storage: StoragePort;
 }
 
-/** The Level Sequence is the Level files in play order. */
 export function createProgression(
   levelTexts: readonly string[],
   storage: StoragePort
@@ -44,7 +42,6 @@ export const LEVEL_AFTER = {
   SEQUENCE_COMPLETE: 'sequence-complete',
 } as const;
 
-/** What follows a completed Level: the next Level, or the end of the Level Sequence. */
 export type LevelAfter =
   | { readonly kind: typeof LEVEL_AFTER.NEXT_LEVEL; readonly level: SequenceLevel }
   | { readonly kind: typeof LEVEL_AFTER.SEQUENCE_COMPLETE };
@@ -201,7 +198,6 @@ export function recordBestTime(
   return { beaten: true, bestTicks: ticks };
 }
 
-/** Forgets every Best Time, for every Level in both Timer Modes. */
 export function clearBestTimes(progression: Progression): void {
   progression.storage.save(BEST_TIMES_KEY, JSON.stringify({}));
 }

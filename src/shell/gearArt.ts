@@ -1,6 +1,6 @@
 import { GEAR, type Gear } from 'src/rules/keys';
 
-/** Placeholder art for one Gear: shown on its Tile and in the panel (ADR-0001). */
+/** Shown on the Gear's Tile and in the panel. */
 export interface GearArt {
   readonly color: string;
   readonly symbol: string;

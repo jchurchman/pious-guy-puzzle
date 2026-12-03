@@ -45,7 +45,6 @@ import {
   writeSettingsText,
 } from './settings';
 
-/** Development builds only: the Level N in a `?level=N` URL parameter, if there is one. */
 function levelParamToLevel(progression: Progression, search: string): SequenceLevel | undefined {
   if (!import.meta.env.DEV) {
     return undefined;
@@ -54,7 +53,6 @@ function levelParamToLevel(progression: Progression, search: string): SequenceLe
   return progression.levels[levelNumber - 1];
 }
 
-/** A completed run's time in Ticks: elapsed in Casual mode, remaining in Countdown. */
 function getRunTicks(snapshot: Snapshot): number {
   return snapshot.remainingTicks ?? snapshot.elapsedTicks;
 }
@@ -148,7 +146,6 @@ if (
   const gearRows = createGearRows(inventoryList);
   const dynamiteCountLabel = createDynamiteCountLabel(inventoryList);
   const input = makeKeyboardInput(window);
-  // Presses made while paused are dropped, so resuming never moves the Guy or restarts on its own.
   const pause = makePauseControl(window, document, () => {
     input.discardPresses();
     clearSettingsMessages(settingsElements);
@@ -161,9 +158,7 @@ if (
   let motion = createMotion(getSnapshot(game));
   /** Shown after a Death, over the restarted Level, until the Player Starts it. */
   let deathMessage = '';
-  /** What follows the Level, once it is complete; undefined until then. */
   let levelAfter: LevelAfter | undefined;
-  /** How the Player did, once the Level is complete; undefined until then. */
   let completedRun: CompletedRun | undefined;
 
   function restartLevel(): void {
@@ -181,7 +176,6 @@ if (
     completedRun = { beaten, bestTicks, runTicks };
   }
 
-  // Clearing forgets every Best Time; a Level-complete screen on show says so instead of its Best.
   function forgetBestTimes(): void {
     clearBestTimes(progression);
     if (completedRun !== undefined) {
@@ -198,7 +192,6 @@ if (
     }
   });
 
-  // A known code abandons the current Level at once; it shows, not Started, when play resumes.
   listenForLevelCode(settingsElements, (enteredCode) => {
     const enteredLevel = enterLevelCode(progression, enteredCode);
     if (enteredLevel !== undefined) {
@@ -209,8 +202,6 @@ if (
     return enteredLevel;
   });
 
-  // A Level not yet Started is started again in the new mode, so its time shows the new way. A
-  // complete Level keeps its screen; the next Level starts in the new mode.
   listenForTimerMode(settingsElements, (chosenMode) => {
     const { status } = getSnapshot(game);
     timerMode = chooseTimerMode(progression, chosenMode, status);

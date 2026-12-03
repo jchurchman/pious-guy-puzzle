@@ -1,4 +1,4 @@
-/** Placeholder art for one Tool: shown on its Tile and in the panel (ADR-0001). */
+/** Shown on the Tool's Tile and in the panel. */
 export interface ToolArt {
   readonly color: string;
   readonly symbol: string;

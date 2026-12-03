@@ -13,7 +13,6 @@ const DIRECTION_BY_KEY: Readonly<Record<string, Direction>> = {
 
 const RESTART_KEY = 'KeyR';
 
-/** The Use key, for Tools. */
 const USE_KEY = 'KeyE';
 
 export interface KeyboardInput {

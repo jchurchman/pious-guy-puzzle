@@ -67,9 +67,7 @@ export interface Snapshot {
   readonly guy: Position;
   /** The message of the Hint Tile the Guy stands on; undefined when he is on none. */
   readonly hint: string | undefined;
-  /** The Keys the Guy carries, counted by color. */
   readonly inventory: Inventory;
-  /** The Level's optional name from its file; undefined when it has none. */
   readonly levelName: string | undefined;
   /** Countdown mode only: Ticks left of the Time Limit; undefined in Casual mode. */
   readonly remainingTicks: number | undefined;
@@ -283,7 +281,6 @@ export function advanceGame(
   return gameToGameAfterTimeCheck(moved);
 }
 
-/** The positions up, down, left and right of a position. */
 function getCardinalNeighbours(position: Position): Position[] {
   return Object.values(DIRECTION).map((direction) => positionToNeighbour(position, direction));
 }

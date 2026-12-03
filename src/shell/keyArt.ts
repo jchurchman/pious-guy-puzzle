@@ -1,6 +1,6 @@
 import { KEY_COLOR, type KeyColor } from 'src/rules/keys';
 
-/** Placeholder art for one Key color: shown on its Keys, its Doors and in the panel (ADR-0001). */
+/** Shown on a color's Keys, its Doors and in the panel. */
 export interface KeyArt {
   readonly color: string;
   /** A symbol per color, so Keys and Doors match without relying on color alone. */

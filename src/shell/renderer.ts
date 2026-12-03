@@ -12,7 +12,6 @@ const TILE_SIZE_PX = 32;
 const CANVAS_SIZE_PX = FOG_SIZE * TILE_SIZE_PX;
 const FOG_RADIUS = (FOG_SIZE - 1) / 2;
 
-/** Placeholder art: flat colors only (ADR-0001). */
 const TILE_COLOR: Readonly<Record<Tile, string>> = {
   [TILE.COLLECTIBLE]: '#d9d4c7',
   [TILE.DIRT_FLOOR]: '#b8916a',
@@ -78,7 +77,6 @@ function visibilityToColor(visibility: Visibility, tile: Tile | undefined): stri
   return null;
 }
 
-/** A gold diamond on Stone Floor. */
 function drawCollectibleSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   const middle = TILE_SIZE_PX / 2;
   context.fillStyle = COLLECTIBLE_COLOR;
@@ -91,7 +89,6 @@ function drawCollectibleSymbol(context: CanvasRenderingContext2D, left: number, 
   context.fill();
 }
 
-/** Vertical bars across the Tile. */
 function drawGateSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   const spacing = TILE_SIZE_PX / (GATE_BAR_COUNT + 1);
   context.fillStyle = GATE_BAR_COLOR;
@@ -100,7 +97,6 @@ function drawGateSymbol(context: CanvasRenderingContext2D, left: number, top: nu
   }
 }
 
-/** A text glyph centered on the Tile. */
 function drawGlyph(
   context: CanvasRenderingContext2D,
   left: number,
@@ -125,27 +121,22 @@ function drawKeyColorSymbol(
   drawGlyph(context, left, top, symbolColor, KEY_ART[color].symbol);
 }
 
-/** Light waves on the Water's color. */
 function drawWaterSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   drawGlyph(context, left, top, DOOR_SYMBOL_COLOR, WATER_SYMBOL);
 }
 
-/** The Water Gear's symbol in its color on Stone Floor. */
 function drawWaterGearSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   drawGlyph(context, left, top, GEAR_ART.water.color, GEAR_ART.water.symbol);
 }
 
-/** A question mark on Stone Floor. */
 function drawHintSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   drawGlyph(context, left, top, HINT_SYMBOL_COLOR, HINT_SYMBOL);
 }
 
-/** Scattered stones on Gravel's color. */
 function drawGravelSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   drawGlyph(context, left, top, GRAVEL_SYMBOL_COLOR, GRAVEL_SYMBOL);
 }
 
-/** Light cracks on a wall's color. */
 function drawFracturedWallSymbol(
   context: CanvasRenderingContext2D,
   left: number,
@@ -154,7 +145,6 @@ function drawFracturedWallSymbol(
   drawGlyph(context, left, top, FRACTURED_WALL_SYMBOL_COLOR, FRACTURED_WALL_SYMBOL);
 }
 
-/** Dynamite's symbol in its color on Stone Floor. */
 function drawDynamiteSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   drawGlyph(context, left, top, DYNAMITE_ART.color, DYNAMITE_ART.symbol);
 }
@@ -179,7 +169,6 @@ function drawKeyOrDoorSymbol(
 
 type SymbolDrawer = (context: CanvasRenderingContext2D, left: number, top: number) => void;
 
-/** Placeholder art: simple symbols on the Tiles that hold an object (ADR-0001). */
 const SYMBOL_DRAWER: Partial<Record<Tile, SymbolDrawer>> = {
   [TILE.COLLECTIBLE]: drawCollectibleSymbol,
   [TILE.DYNAMITE]: drawDynamiteSymbol,
@@ -249,7 +238,7 @@ function isInViewport(snapshot: Snapshot, position: Position): boolean {
   return row?.[position.x - snapshot.guy.x + FOG_RADIUS] === VISIBILITY.VIEWPORT;
 }
 
-/** A brown square with a darker edge, drawn only in the Viewport; Fog hides it. */
+/** Drawn only in the Viewport: Fog hides Dirt Blocks. */
 function drawDirtBlocks(
   context: CanvasRenderingContext2D,
   snapshot: Snapshot,
@@ -275,13 +264,16 @@ function drawDirtBlocks(
   });
 }
 
-/** The canvas's 2D context, sized to the Fog. */
-function getSizedContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
-  // Setting a canvas's size clears it and its context state, so only do it when it changes.
+/** Setting a canvas's size clears it and its context state, so this skips a size already set. */
+function sizeCanvasToFog(canvas: HTMLCanvasElement): void {
   if (canvas.width !== CANVAS_SIZE_PX || canvas.height !== CANVAS_SIZE_PX) {
     canvas.width = CANVAS_SIZE_PX;
     canvas.height = CANVAS_SIZE_PX;
   }
+}
+
+function getSizedContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
+  sizeCanvasToFog(canvas);
   return canvas.getContext('2d');
 }
 

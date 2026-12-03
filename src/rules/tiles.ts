@@ -60,7 +60,6 @@ const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
   Y: TILE.DOOR_YELLOW,
 };
 
-/** Returns undefined for a character the legend does not define. */
 export function charToTile(char: string): Tile | undefined {
   return HINT_CHAR_PATTERN.test(char) ? TILE.HINT : TILE_BY_CHAR[char];
 }
@@ -79,12 +78,10 @@ const KEY_COLOR_BY_DOOR_TILE: Partial<Record<Tile, KeyColor>> = {
   [TILE.DOOR_YELLOW]: KEY_COLOR.YELLOW,
 };
 
-/** The color of a Key Tile, or undefined for any other Tile. */
 export function keyTileToKeyColor(tile: Tile): KeyColor | undefined {
   return KEY_COLOR_BY_KEY_TILE[tile];
 }
 
-/** The color of a Door Tile, or undefined for any other Tile. */
 export function doorTileToKeyColor(tile: Tile): KeyColor | undefined {
   return KEY_COLOR_BY_DOOR_TILE[tile];
 }

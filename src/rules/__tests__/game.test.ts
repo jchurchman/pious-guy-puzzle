@@ -924,8 +924,6 @@ describe('picking up Dynamite', () => {
 });
 
 describe('using Dynamite with the Use key', () => {
-  // The Guy steps right onto the stick; Fractured Walls lie up and right of him and on all four
-  // diagonals, and an ordinary wall below.
   const text = levelText('code: TEST', '', 'XXX#', '@!X#', 'X#X#');
   const pickedUp = advanceGame(createGame(text), RIGHT);
 

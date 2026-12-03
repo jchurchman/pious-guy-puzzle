@@ -14,7 +14,6 @@ export interface Level {
   readonly dirtBlocks: readonly Position[];
   readonly guyStart: Position;
   readonly hints: readonly Hint[];
-  /** The optional name from the header; undefined when the file sets none. */
   readonly name: string | undefined;
   readonly tiles: readonly (readonly Tile[])[];
   /** Whole seconds allowed in Countdown mode: the header's, or DEFAULT_TIME_LIMIT_SECONDS. */
@@ -137,7 +136,6 @@ function getHintMessages(entries: readonly HeaderEntry[]): ReadonlyMap<string, s
   );
 }
 
-/** What the header gives a Level. */
 interface LevelHeader {
   readonly code: string;
   readonly hintMessages: ReadonlyMap<string, string>;
@@ -174,7 +172,6 @@ function gridRowsToHints(
   );
 }
 
-/** A Guy start character found in the grid, with the line it is on. */
 interface GuyStartFound {
   readonly line: FileLine;
   readonly position: Position;
