@@ -1,6 +1,5 @@
-import type { StoragePort } from 'src/progression/storage';
+import type { StoragePort } from 'src/types/storage';
 
-/** Progression's storage port over the browser's local storage. */
 export function createLocalStorage(storage: Storage): StoragePort {
   return {
     load: (key) => storage.getItem(key) ?? undefined,

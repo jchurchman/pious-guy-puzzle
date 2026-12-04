@@ -1,3 +1,4 @@
+import { GAME_STATUS, LEVEL_AFTER } from 'src/constants';
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
 import {
   chooseTimerMode,
@@ -5,22 +6,19 @@ import {
   createProgression,
   enterLevelCode,
   getLevelAfter,
-  getStartingLevel,
   isTimerModeLocked,
-  LEVEL_AFTER,
-  type LevelAfter,
+  loadStartingLevel,
   loadTimerMode,
-  type Progression,
   recordBestTime,
   recordLevelCompleted,
-  type SequenceLevel,
 } from 'src/progression/progression';
-import { advanceGame, createGame, GAME_STATUS, getSnapshot, type Snapshot } from 'src/rules/game';
+import { advanceGame, createGame, getSnapshot } from 'src/rules/game';
 import { DEATH_MESSAGE, MESSAGES } from 'src/strings/messages';
+import type { Snapshot } from 'src/types/game';
+import type { LevelAfter, Progression, SequenceLevel } from 'src/types/progression';
 
 import { makeKeyboardInput } from './input';
 import {
-  type CompletedRun,
   drawLevelCompleteScreen,
   listenForClearBestTimes as listenForCompleteClearBestTimes,
   listenForContinue,
@@ -33,19 +31,25 @@ import {
   getDirtBlockDrawPositions,
   getGuyDrawPosition,
 } from './motion';
-import { createDynamiteCountLabel, createGearRows, createKeyCountLabels, drawPanel } from './panel';
+import {
+  createDynamiteCountRow,
+  createGearRows,
+  createKeyCountRows,
+  drawPanel,
+  GEARS,
+} from './panel';
 import { makePauseControl } from './pause';
 import { drawPausedOverlay, drawSnapshot } from './renderer';
 import {
   clearSettingsMessages,
   drawSettingsPanel,
-  listenForClearBestTimes as listenForSettingsClearBestTimes,
   listenForLevelCode,
+  listenForClearBestTimes as listenForSettingsClearBestTimes,
   listenForTimerMode,
   writeSettingsText,
 } from './settings';
+import type { CompletedRun } from './types';
 
-/** Development builds only: the Level N in a `?level=N` URL parameter, if there is one. */
 function levelParamToLevel(progression: Progression, search: string): SequenceLevel | undefined {
   if (!import.meta.env.DEV) {
     return undefined;
@@ -54,7 +58,6 @@ function levelParamToLevel(progression: Progression, search: string): SequenceLe
   return progression.levels[levelNumber - 1];
 }
 
-/** A completed run's time in Ticks: elapsed in Casual mode, remaining in Countdown. */
 function getRunTicks(snapshot: Snapshot): number {
   return snapshot.remainingTicks ?? snapshot.elapsedTicks;
 }
@@ -72,7 +75,7 @@ const runTime = document.querySelector<HTMLElement>('#run-time');
 const bestTime = document.querySelector<HTMLElement>('#best-time');
 const newBestTime = document.querySelector<HTMLElement>('#new-best-time');
 const completeClearBestTimes = document.querySelector<HTMLButtonElement>(
-  '#complete-clear-best-times',
+  '#complete-clear-best-times'
 );
 const nextLevelCode = document.querySelector<HTMLElement>('#next-level-code');
 const continueButton = document.querySelector<HTMLButtonElement>('#continue');
@@ -85,10 +88,10 @@ const levelCodeInput = document.querySelector<HTMLInputElement>('#level-code-inp
 const levelCodeButton = document.querySelector<HTMLButtonElement>('#level-code-button');
 const levelCodeMessage = document.querySelector<HTMLElement>('#level-code-message');
 const settingsClearBestTimes = document.querySelector<HTMLButtonElement>(
-  '#settings-clear-best-times',
+  '#settings-clear-best-times'
 );
 const settingsBestTimesMessage = document.querySelector<HTMLElement>(
-  '#settings-best-times-message',
+  '#settings-best-times-message'
 );
 
 if (
@@ -119,51 +122,56 @@ if (
   settingsBestTimesMessage !== null
 ) {
   const settingsElements = {
+    bestTimesMessage: settingsBestTimesMessage,
+    clearBestTimesButton: settingsClearBestTimes,
+    levelCodeButton,
+    levelCodeForm,
+    levelCodeInput,
+    levelCodeLabel,
+    levelCodeMessage,
     panel: settingsPanel,
     timerModeFieldset,
     timerModeLegend,
-    levelCodeForm,
-    levelCodeLabel,
-    levelCodeInput,
-    levelCodeButton,
-    levelCodeMessage,
-    clearBestTimesButton: settingsClearBestTimes,
-    bestTimesMessage: settingsBestTimesMessage,
   };
   writeSettingsText(settingsElements);
   const levelCompleteElements = {
-    screen: levelCompleteScreen,
-    heading: levelCompleteHeading,
-    runTime,
     bestTime,
-    newBestTime,
     clearBestTimesButton: completeClearBestTimes,
-    nextLevelCode,
     continueButton,
+    heading: levelCompleteHeading,
+    newBestTime,
+    nextLevelCode,
+    runTime,
+    screen: levelCompleteScreen,
   };
   continueButton.textContent = MESSAGES.CONTINUE;
   newBestTime.textContent = MESSAGES.NEW_BEST_TIME;
   completeClearBestTimes.textContent = MESSAGES.CLEAR_BEST_TIMES;
-  const keyCountLabels = createKeyCountLabels(inventoryList);
-  const gearRows = createGearRows(inventoryList);
-  const dynamiteCountLabel = createDynamiteCountLabel(inventoryList);
+  const keyCountRows = createKeyCountRows();
+  const gearRows = createGearRows();
+  const dynamiteCountRow = createDynamiteCountRow();
+  inventoryList.append(
+    ...keyCountRows.rows,
+    ...GEARS.map((gear) => gearRows[gear]),
+    dynamiteCountRow.row
+  );
   const input = makeKeyboardInput(window);
-  // Presses made while paused are dropped, so resuming never moves the Guy or restarts on its own.
-  const pause = makePauseControl(window, document, () => {
-    input.discardPresses();
-    clearSettingsMessages(settingsElements);
-  });
+  const pause = makePauseControl(
+    window,
+    document,
+    () => {
+      input.discardPresses();
+      clearSettingsMessages(settingsElements);
+    },
+    () => getSnapshot(game).status === GAME_STATUS.DEAD
+  );
   const progression = createProgression(LEVEL_SEQUENCE_TEXTS, createLocalStorage(localStorage));
   let level =
-    levelParamToLevel(progression, window.location.search) ?? getStartingLevel(progression);
+    levelParamToLevel(progression, window.location.search) ?? loadStartingLevel(progression);
   let timerMode = loadTimerMode(progression);
   let game = createGame(level.levelText, timerMode);
   let motion = createMotion(getSnapshot(game));
-  /** Shown after a Death, over the restarted Level, until the Player Starts it. */
-  let deathMessage = '';
-  /** What follows the Level, once it is complete; undefined until then. */
   let levelAfter: LevelAfter | undefined;
-  /** How the Player did, once the Level is complete; undefined until then. */
   let completedRun: CompletedRun | undefined;
 
   function restartLevel(): void {
@@ -177,15 +185,14 @@ if (
     recordLevelCompleted(progression, level.levelNumber);
     levelAfter = getLevelAfter(progression, level.levelNumber);
     const runTicks = getRunTicks(snapshot);
-    const { bestTicks, beaten } = recordBestTime(progression, level.levelCode, timerMode, runTicks);
-    completedRun = { runTicks, bestTicks, beaten };
+    const { beaten, bestTicks } = recordBestTime(progression, level.levelCode, timerMode, runTicks);
+    completedRun = { beaten, bestTicks, runTicks };
   }
 
-  // Clearing forgets every Best Time; a Level-complete screen on show says so instead of its Best.
   function forgetBestTimes(): void {
     clearBestTimes(progression);
     if (completedRun !== undefined) {
-      completedRun = { runTicks: completedRun.runTicks, bestTicks: undefined, beaten: false };
+      completedRun = { beaten: false, bestTicks: undefined, runTicks: completedRun.runTicks };
     }
   }
   listenForCompleteClearBestTimes(levelCompleteElements, forgetBestTimes);
@@ -198,19 +205,15 @@ if (
     }
   });
 
-  // A known code abandons the current Level at once; it shows, not Started, when play resumes.
   listenForLevelCode(settingsElements, (enteredCode) => {
     const enteredLevel = enterLevelCode(progression, enteredCode);
     if (enteredLevel !== undefined) {
       level = enteredLevel;
-      deathMessage = '';
       restartLevel();
     }
     return enteredLevel;
   });
 
-  // A Level not yet Started is started again in the new mode, so its time shows the new way. A
-  // complete Level keeps its screen; the next Level starts in the new mode.
   listenForTimerMode(settingsElements, (chosenMode) => {
     const { status } = getSnapshot(game);
     timerMode = chooseTimerMode(progression, chosenMode, status);
@@ -221,58 +224,60 @@ if (
 
   startLoop({
     isPaused: pause.isPaused,
-    onTick: () => {
-      if (input.takeRestart()) {
-        restartLevel();
-      }
-      const statusBefore = getSnapshot(game).status;
-      game = advanceGame(game, input.takeDirection(), input.takeUse());
-      const snapshot = getSnapshot(game);
-      const { status, deathReason } = snapshot;
-      if (status === GAME_STATUS.DEAD && deathReason !== undefined) {
-        deathMessage = DEATH_MESSAGE[deathReason];
-        restartLevel();
-        return;
-      }
-      if (status === GAME_STATUS.COMPLETE && statusBefore !== GAME_STATUS.COMPLETE) {
-        completeLevel(snapshot);
-      }
-      if (status !== GAME_STATUS.NOT_STARTED) {
-        deathMessage = '';
-      }
-      motion = advanceMotion(motion, snapshot);
-    },
     onFrame: (tickFraction) => {
       const snapshot = getSnapshot(game);
       if (pause.isPaused()) {
         drawPausedOverlay(canvas, MESSAGES.PAUSED);
       } else {
         drawSnapshot(canvas, snapshot, {
-          guy: getGuyDrawPosition(motion, tickFraction),
           dirtBlocks: getDirtBlockDrawPositions(motion, tickFraction),
+          guy: getGuyDrawPosition(motion, tickFraction),
         });
       }
       drawPanel(
         {
-          levelLabel,
           collectiblesLabel,
-          timeLabel,
-          keyCountLabels,
+          dynamiteCountLabel: dynamiteCountRow.label,
           gearRows,
-          dynamiteCountLabel,
           hintLabel,
+          keyCountLabels: keyCountRows.labels,
+          levelLabel,
+          timeLabel,
         },
         snapshot,
-        level.levelNumber,
+        level.levelNumber
       );
-      message.textContent = deathMessage;
+      message.textContent =
+        snapshot.deathReason === undefined ? '' : DEATH_MESSAGE[snapshot.deathReason];
       drawLevelCompleteScreen(levelCompleteElements, levelAfter, completedRun);
       drawSettingsPanel(
         settingsElements,
         pause.isPaused(),
         timerMode,
-        isTimerModeLocked(snapshot.status),
+        isTimerModeLocked(snapshot.status)
       );
+    },
+    onTick: () => {
+      const isAnyKeyPressed = input.takeAnyPress();
+      if (getSnapshot(game).status === GAME_STATUS.DEAD) {
+        if (isAnyKeyPressed) {
+          input.forgetKeys();
+          restartLevel();
+        } else {
+          motion = advanceMotion(motion, getSnapshot(game));
+        }
+        return;
+      }
+      if (input.takeRestart()) {
+        restartLevel();
+      }
+      const statusBefore = getSnapshot(game).status;
+      game = advanceGame(game, input.takeDirection(), input.takeUse());
+      const snapshot = getSnapshot(game);
+      if (snapshot.status === GAME_STATUS.COMPLETE && statusBefore !== GAME_STATUS.COMPLETE) {
+        completeLevel(snapshot);
+      }
+      motion = advanceMotion(motion, snapshot);
     },
   });
 }

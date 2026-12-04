@@ -1,24 +1,25 @@
-import type { SequenceLevel } from 'src/progression/progression';
-import { TIMER_MODE, type TimerMode } from 'src/rules/timerMode';
+import { TIMER_MODE } from 'src/constants';
 import {
   levelLoadedToLabel,
   MESSAGES,
   TIMER_MODE_LABEL,
   unknownLevelCodeToLabel,
 } from 'src/strings/messages';
+import type { SequenceLevel } from 'src/types/progression';
+import type { TimerMode } from 'src/types/timerMode';
 
 /** The settings panel, which is also the pause screen. */
 export interface SettingsElements {
+  readonly bestTimesMessage: HTMLElement;
+  readonly clearBestTimesButton: HTMLButtonElement;
+  readonly levelCodeButton: HTMLButtonElement;
+  readonly levelCodeForm: HTMLFormElement;
+  readonly levelCodeInput: HTMLInputElement;
+  readonly levelCodeLabel: HTMLElement;
+  readonly levelCodeMessage: HTMLElement;
   readonly panel: HTMLElement;
   readonly timerModeFieldset: HTMLFieldSetElement;
   readonly timerModeLegend: HTMLElement;
-  readonly levelCodeForm: HTMLFormElement;
-  readonly levelCodeLabel: HTMLElement;
-  readonly levelCodeInput: HTMLInputElement;
-  readonly levelCodeButton: HTMLButtonElement;
-  readonly levelCodeMessage: HTMLElement;
-  readonly clearBestTimesButton: HTMLButtonElement;
-  readonly bestTimesMessage: HTMLElement;
 }
 
 const TIMER_MODES: readonly string[] = Object.values(TIMER_MODE);
@@ -45,17 +46,22 @@ export function writeSettingsText(elements: SettingsElements): void {
 }
 
 /**
- * Clear Best Times calls onClearBestTimes and says they are cleared. The button hands the keyboard
- * back to the game, so Enter after resuming doesn't press it again.
+ * Unfocuses a control the Player just used, so game keys (P, Enter, arrows) go back to the game
+ * instead of pressing or changing it again.
  */
+function handKeyboardBackToGame(control: HTMLElement): void {
+  control.blur();
+}
+
+/** Clear Best Times calls onClearBestTimes and says they are cleared. */
 export function listenForClearBestTimes(
   elements: SettingsElements,
-  onClearBestTimes: () => void,
+  onClearBestTimes: () => void
 ): void {
   elements.clearBestTimesButton.addEventListener('click', () => {
     onClearBestTimes();
     elements.bestTimesMessage.textContent = MESSAGES.BEST_TIMES_CLEARED;
-    elements.clearBestTimesButton.blur();
+    handKeyboardBackToGame(elements.clearBestTimesButton);
   });
 }
 
@@ -66,7 +72,7 @@ export function listenForClearBestTimes(
  */
 export function listenForLevelCode(
   elements: SettingsElements,
-  onLevelCode: (enteredCode: string) => SequenceLevel | undefined,
+  onLevelCode: (enteredCode: string) => SequenceLevel | undefined
 ): void {
   elements.levelCodeInput.addEventListener('keydown', (event) => {
     event.stopPropagation();
@@ -82,24 +88,20 @@ export function listenForLevelCode(
     }
     elements.levelCodeMessage.textContent = levelLoadedToLabel(level.levelNumber, level.levelCode);
     elements.levelCodeInput.value = '';
-    // Hands the keyboard back to the game, so P resumes into the loaded Level.
-    elements.levelCodeInput.blur();
+    handKeyboardBackToGame(elements.levelCodeInput);
   });
 }
 
-/**
- * Choosing a Timer Mode calls onTimerMode with it. The choice hands the keyboard back to the game,
- * so arrow keys after resuming move the Guy instead of changing the choice.
- */
+/** Choosing a Timer Mode calls onTimerMode with it. */
 export function listenForTimerMode(
   elements: SettingsElements,
-  onTimerMode: (timerMode: TimerMode) => void,
+  onTimerMode: (timerMode: TimerMode) => void
 ): void {
   elements.timerModeFieldset.addEventListener('change', (event) => {
     const radio = event.target;
     if (radio instanceof HTMLInputElement && isTimerMode(radio.value)) {
       onTimerMode(radio.value);
-      radio.blur();
+      handKeyboardBackToGame(radio);
     }
   });
 }
@@ -109,7 +111,7 @@ export function drawSettingsPanel(
   elements: SettingsElements,
   paused: boolean,
   timerMode: TimerMode,
-  timerModeLocked: boolean,
+  timerModeLocked: boolean
 ): void {
   elements.panel.hidden = !paused;
   elements.timerModeFieldset.disabled = timerModeLocked;

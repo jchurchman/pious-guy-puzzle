@@ -1,42 +1,16 @@
-import type { ValueOf } from 'src/types/utility';
-
-export const KEY_COLOR = {
-  RED: 'red',
-  BLUE: 'blue',
-  YELLOW: 'yellow',
-  GREEN: 'green',
-} as const;
-
-export type KeyColor = ValueOf<typeof KEY_COLOR>;
-
-export type KeyCounts = Readonly<Record<KeyColor, number>>;
-
-/** Each Gear makes one kind of Hazard safe for the rest of the Level. */
-export const GEAR = {
-  WATER: 'water',
-} as const;
-
-export type Gear = ValueOf<typeof GEAR>;
-
-/** What the Guy carries in the current Level. */
-export interface Inventory {
-  readonly keys: KeyCounts;
-  /** Whether he carries each Gear. */
-  readonly gear: Readonly<Record<Gear, boolean>>;
-  /** How many sticks of Dynamite he carries. */
-  readonly dynamite: number;
-}
+import { GEAR, KEY_COLOR } from 'src/constants';
+import type { Gear, Inventory, KeyColor } from 'src/types/keys';
 
 export function createInventory(): Inventory {
   return {
-    keys: {
-      [KEY_COLOR.RED]: 0,
-      [KEY_COLOR.BLUE]: 0,
-      [KEY_COLOR.YELLOW]: 0,
-      [KEY_COLOR.GREEN]: 0,
-    },
-    gear: { [GEAR.WATER]: false },
     dynamite: 0,
+    gear: { [GEAR.WATER]: false },
+    keys: {
+      [KEY_COLOR.BLUE]: 0,
+      [KEY_COLOR.GREEN]: 0,
+      [KEY_COLOR.RED]: 0,
+      [KEY_COLOR.YELLOW]: 0,
+    },
   };
 }
 
@@ -48,7 +22,7 @@ export function getKeyCount(inventory: Inventory, color: KeyColor): number {
 export function inventoryToInventoryWithKeyChange(
   inventory: Inventory,
   color: KeyColor,
-  change: number,
+  change: number
 ): Inventory {
   return { ...inventory, keys: { ...inventory.keys, [color]: inventory.keys[color] + change } };
 }
@@ -64,7 +38,7 @@ export function inventoryToInventoryWithGear(inventory: Inventory, gear: Gear): 
 /** Adds change (+1 to pick a stick up, -1 to use one) to the Dynamite count. */
 export function inventoryToInventoryWithDynamiteChange(
   inventory: Inventory,
-  change: number,
+  change: number
 ): Inventory {
   return { ...inventory, dynamite: inventory.dynamite + change };
 }

@@ -17,7 +17,7 @@ const SHOTS_FOLDER = 'shots';
 const LOAD_SETTLE_MS = 500;
 /** Longer than one move's slide (TICKS_PER_MOVE / TICKS_PER_SECOND = 200 ms) plus a frame. */
 const KEY_SETTLE_MS = 400;
-const VIEWPORT = { width: 900, height: 600 };
+const VIEWPORT = { height: 600, width: 900 };
 
 function stepToShotPath(step: number, label: string): string {
   return `${SHOTS_FOLDER}/${String(step).padStart(2, '0')}-${label}.png`;
@@ -26,10 +26,10 @@ function stepToShotPath(step: number, label: string): string {
 const keys = process.argv.slice(2);
 const pageErrors: string[] = [];
 
-await rm(SHOTS_FOLDER, { recursive: true, force: true });
+await rm(SHOTS_FOLDER, { force: true, recursive: true });
 await mkdir(SHOTS_FOLDER, { recursive: true });
 
-const server = await createServer({ server: { port: 0, strictPort: false }, logLevel: 'error' });
+const server = await createServer({ logLevel: 'error', server: { port: 0, strictPort: false } });
 await server.listen();
 const url = server.resolvedUrls?.local[0];
 const browser = await chromium.launch();

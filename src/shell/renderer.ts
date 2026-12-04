@@ -1,39 +1,38 @@
-import type { Snapshot } from 'src/rules/game';
-import type { KeyColor } from 'src/rules/keys';
-import type { Position } from 'src/rules/position';
-import { doorTileToKeyColor, keyTileToKeyColor, TILE, type Tile } from 'src/rules/tiles';
-import { FOG_SIZE, VISIBILITY, type Visibility } from 'src/rules/vision';
+import { FOG_SIZE, TILE, VISIBILITY } from 'src/constants';
+import { doorTileToKeyColor, keyTileToKeyColor } from 'src/rules/tiles';
+import type { Snapshot } from 'src/types/game';
+import type { KeyColor } from 'src/types/keys';
+import type { Position } from 'src/types/position';
+import type { Tile } from 'src/types/tiles';
+import type { Visibility } from 'src/types/vision';
 
-import { GEAR_ART, WATER_COLOR } from './gearArt';
-import { KEY_ART } from './keyArt';
-import { DYNAMITE_ART } from './toolArt';
+import { DYNAMITE_ART, GEAR_ART, KEY_ART, WATER_COLOR } from './constants';
 
 const TILE_SIZE_PX = 32;
 const CANVAS_SIZE_PX = FOG_SIZE * TILE_SIZE_PX;
 const FOG_RADIUS = (FOG_SIZE - 1) / 2;
 
-/** Placeholder art: flat colors only (ADR-0001). */
 const TILE_COLOR: Readonly<Record<Tile, string>> = {
-  [TILE.WALL]: '#555b66',
-  [TILE.FRACTURED_WALL]: '#555b66',
-  [TILE.STONE_FLOOR]: '#d9d4c7',
-  [TILE.DIRT_FLOOR]: '#b8916a',
-  [TILE.GRAVEL]: '#a8a398',
-  [TILE.EXIT]: '#3a9d5d',
   [TILE.COLLECTIBLE]: '#d9d4c7',
+  [TILE.DIRT_FLOOR]: '#b8916a',
+  [TILE.DOOR_BLUE]: KEY_ART.blue.color,
+  [TILE.DOOR_GREEN]: KEY_ART.green.color,
+  [TILE.DOOR_RED]: KEY_ART.red.color,
+  [TILE.DOOR_YELLOW]: KEY_ART.yellow.color,
+  [TILE.DYNAMITE]: '#d9d4c7',
+  [TILE.EXIT]: '#3a9d5d',
+  [TILE.FRACTURED_WALL]: '#555b66',
   [TILE.GATE]: '#7a5aa6',
+  [TILE.GRAVEL]: '#a8a398',
+  [TILE.HINT]: '#d9d4c7',
+  [TILE.KEY_BLUE]: '#d9d4c7',
+  [TILE.KEY_GREEN]: '#d9d4c7',
+  [TILE.KEY_RED]: '#d9d4c7',
+  [TILE.KEY_YELLOW]: '#d9d4c7',
+  [TILE.STONE_FLOOR]: '#d9d4c7',
+  [TILE.WALL]: '#555b66',
   [TILE.WATER]: WATER_COLOR,
   [TILE.WATER_GEAR]: '#d9d4c7',
-  [TILE.DYNAMITE]: '#d9d4c7',
-  [TILE.HINT]: '#d9d4c7',
-  [TILE.KEY_RED]: '#d9d4c7',
-  [TILE.KEY_BLUE]: '#d9d4c7',
-  [TILE.KEY_YELLOW]: '#d9d4c7',
-  [TILE.KEY_GREEN]: '#d9d4c7',
-  [TILE.DOOR_RED]: KEY_ART.red.color,
-  [TILE.DOOR_BLUE]: KEY_ART.blue.color,
-  [TILE.DOOR_YELLOW]: KEY_ART.yellow.color,
-  [TILE.DOOR_GREEN]: KEY_ART.green.color,
 };
 const COLLECTIBLE_COLOR = '#d4a017';
 const GATE_BAR_COLOR = '#e6dff0';
@@ -63,9 +62,9 @@ const DIRT_BLOCK_EDGE_PX = 3;
 
 /** Where to draw things that slide between Tiles, in Tiles; fractional mid-slide. */
 export interface DrawPositions {
-  readonly guy: Position;
   /** In the Snapshot's Dirt Block order. */
   readonly dirtBlocks: readonly Position[];
+  readonly guy: Position;
 }
 
 function visibilityToColor(visibility: Visibility, tile: Tile | undefined): string | null {
@@ -78,7 +77,6 @@ function visibilityToColor(visibility: Visibility, tile: Tile | undefined): stri
   return null;
 }
 
-/** A gold diamond on Stone Floor. */
 function drawCollectibleSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   const middle = TILE_SIZE_PX / 2;
   context.fillStyle = COLLECTIBLE_COLOR;
@@ -91,7 +89,6 @@ function drawCollectibleSymbol(context: CanvasRenderingContext2D, left: number, 
   context.fill();
 }
 
-/** Vertical bars across the Tile. */
 function drawGateSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   const spacing = TILE_SIZE_PX / (GATE_BAR_COUNT + 1);
   context.fillStyle = GATE_BAR_COLOR;
@@ -100,13 +97,12 @@ function drawGateSymbol(context: CanvasRenderingContext2D, left: number, top: nu
   }
 }
 
-/** A text glyph centered on the Tile. */
 function drawGlyph(
   context: CanvasRenderingContext2D,
   left: number,
   top: number,
   glyphColor: string,
-  glyph: string,
+  glyph: string
 ): void {
   context.fillStyle = glyphColor;
   context.font = KEY_SYMBOL_FONT;
@@ -120,41 +116,35 @@ function drawKeyColorSymbol(
   left: number,
   top: number,
   symbolColor: string,
-  color: KeyColor,
+  color: KeyColor
 ): void {
   drawGlyph(context, left, top, symbolColor, KEY_ART[color].symbol);
 }
 
-/** Light waves on the Water's color. */
 function drawWaterSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   drawGlyph(context, left, top, DOOR_SYMBOL_COLOR, WATER_SYMBOL);
 }
 
-/** The Water Gear's symbol in its color on Stone Floor. */
 function drawWaterGearSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   drawGlyph(context, left, top, GEAR_ART.water.color, GEAR_ART.water.symbol);
 }
 
-/** A question mark on Stone Floor. */
 function drawHintSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   drawGlyph(context, left, top, HINT_SYMBOL_COLOR, HINT_SYMBOL);
 }
 
-/** Scattered stones on Gravel's color. */
 function drawGravelSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   drawGlyph(context, left, top, GRAVEL_SYMBOL_COLOR, GRAVEL_SYMBOL);
 }
 
-/** Light cracks on a wall's color. */
 function drawFracturedWallSymbol(
   context: CanvasRenderingContext2D,
   left: number,
-  top: number,
+  top: number
 ): void {
   drawGlyph(context, left, top, FRACTURED_WALL_SYMBOL_COLOR, FRACTURED_WALL_SYMBOL);
 }
 
-/** Dynamite's symbol in its color on Stone Floor. */
 function drawDynamiteSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
   drawGlyph(context, left, top, DYNAMITE_ART.color, DYNAMITE_ART.symbol);
 }
@@ -164,7 +154,7 @@ function drawKeyOrDoorSymbol(
   context: CanvasRenderingContext2D,
   tile: Tile,
   left: number,
-  top: number,
+  top: number
 ): void {
   const keyColor = keyTileToKeyColor(tile);
   if (keyColor !== undefined) {
@@ -179,23 +169,22 @@ function drawKeyOrDoorSymbol(
 
 type SymbolDrawer = (context: CanvasRenderingContext2D, left: number, top: number) => void;
 
-/** Placeholder art: simple symbols on the Tiles that hold an object (ADR-0001). */
 const SYMBOL_DRAWER: Partial<Record<Tile, SymbolDrawer>> = {
   [TILE.COLLECTIBLE]: drawCollectibleSymbol,
+  [TILE.DYNAMITE]: drawDynamiteSymbol,
+  [TILE.FRACTURED_WALL]: drawFracturedWallSymbol,
   [TILE.GATE]: drawGateSymbol,
+  [TILE.GRAVEL]: drawGravelSymbol,
+  [TILE.HINT]: drawHintSymbol,
   [TILE.WATER]: drawWaterSymbol,
   [TILE.WATER_GEAR]: drawWaterGearSymbol,
-  [TILE.HINT]: drawHintSymbol,
-  [TILE.GRAVEL]: drawGravelSymbol,
-  [TILE.FRACTURED_WALL]: drawFracturedWallSymbol,
-  [TILE.DYNAMITE]: drawDynamiteSymbol,
 };
 
 function drawSymbol(
   context: CanvasRenderingContext2D,
   tile: Tile,
   left: number,
-  top: number,
+  top: number
 ): void {
   SYMBOL_DRAWER[tile]?.(context, left, top);
   drawKeyOrDoorSymbol(context, tile, left, top);
@@ -208,7 +197,7 @@ function drawSymbol(
 function drawVision(
   context: CanvasRenderingContext2D,
   snapshot: Snapshot,
-  guyDrawPosition: Position,
+  guyDrawPosition: Position
 ): void {
   context.fillStyle = OUTSIDE_COLOR;
   context.fillRect(0, 0, CANVAS_SIZE_PX, CANVAS_SIZE_PX);
@@ -239,7 +228,7 @@ function drawGuy(context: CanvasRenderingContext2D): void {
     FOG_RADIUS * TILE_SIZE_PX + GUY_INSET_PX,
     FOG_RADIUS * TILE_SIZE_PX + GUY_INSET_PX,
     TILE_SIZE_PX - 2 * GUY_INSET_PX,
-    TILE_SIZE_PX - 2 * GUY_INSET_PX,
+    TILE_SIZE_PX - 2 * GUY_INSET_PX
   );
 }
 
@@ -249,11 +238,11 @@ function isInViewport(snapshot: Snapshot, position: Position): boolean {
   return row?.[position.x - snapshot.guy.x + FOG_RADIUS] === VISIBILITY.VIEWPORT;
 }
 
-/** A brown square with a darker edge, drawn only in the Viewport; Fog hides it. */
+/** Drawn only in the Viewport: Fog hides Dirt Blocks. */
 function drawDirtBlocks(
   context: CanvasRenderingContext2D,
   snapshot: Snapshot,
-  drawPositions: DrawPositions,
+  drawPositions: DrawPositions
 ): void {
   snapshot.dirtBlocks.forEach((block, index) => {
     const drawPosition = drawPositions.dirtBlocks[index];
@@ -270,27 +259,26 @@ function drawDirtBlocks(
       left + DIRT_BLOCK_INSET_PX + DIRT_BLOCK_EDGE_PX,
       top + DIRT_BLOCK_INSET_PX + DIRT_BLOCK_EDGE_PX,
       size - 2 * DIRT_BLOCK_EDGE_PX,
-      size - 2 * DIRT_BLOCK_EDGE_PX,
+      size - 2 * DIRT_BLOCK_EDGE_PX
     );
   });
 }
 
-/** The canvas's 2D context, sized to the Fog. */
-function getSizedContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
-  // Setting a canvas's size clears it and its context state, so only do it when it changes.
+/** Setting a canvas's size clears it and its context state, so this skips a size already set. */
+function sizeCanvasToFog(canvas: HTMLCanvasElement): void {
   if (canvas.width !== CANVAS_SIZE_PX || canvas.height !== CANVAS_SIZE_PX) {
     canvas.width = CANVAS_SIZE_PX;
     canvas.height = CANVAS_SIZE_PX;
   }
-  return canvas.getContext('2d');
 }
 
 export function drawSnapshot(
   canvas: HTMLCanvasElement,
   snapshot: Snapshot,
-  drawPositions: DrawPositions,
+  drawPositions: DrawPositions
 ): void {
-  const context = getSizedContext(canvas);
+  sizeCanvasToFog(canvas);
+  const context = canvas.getContext('2d');
   if (context === null) {
     return;
   }
@@ -301,7 +289,8 @@ export function drawSnapshot(
 
 /** Covers the whole canvas, so the Level can't be studied while paused, and writes the text on it. */
 export function drawPausedOverlay(canvas: HTMLCanvasElement, text: string): void {
-  const context = getSizedContext(canvas);
+  sizeCanvasToFog(canvas);
+  const context = canvas.getContext('2d');
   if (context === null) {
     return;
   }

@@ -1,0 +1,36 @@
+import type { GAME_STATUS } from 'src/constants';
+
+import type { DeathReason } from './death';
+import type { Inventory } from './keys';
+import type { Position } from './position';
+import type { Tile } from './tiles';
+import type { ValueOf } from './utility';
+import type { Visibility } from './vision';
+
+export type GameStatus = ValueOf<typeof GAME_STATUS>;
+
+/** A read-only view of a game, for the shell to draw and tests to assert on. */
+export interface Snapshot {
+  /** How many Collectibles are left in the Level for the Guy to collect. */
+  readonly collectiblesRemaining: number;
+  /** Why the Guy died, while status is DEAD; undefined otherwise. */
+  readonly deathReason: DeathReason | undefined;
+  /**
+   * Each Dirt Block's position; a block sunk in Water drops out. The Tiles under a
+   * block read as Stone Floor: any object there is hidden until the block is pushed off.
+   */
+  readonly dirtBlocks: readonly Position[];
+  /** Ticks that have passed since the Level was Started; 0 before then. */
+  readonly elapsedTicks: number;
+  readonly guy: Position;
+  /** The message of the Hint Tile the Guy stands on; undefined when he is on none. */
+  readonly hint: string | undefined;
+  readonly inventory: Inventory;
+  readonly levelName: string | undefined;
+  /** Countdown mode only: Ticks left of the Time Limit; undefined in Casual mode. */
+  readonly remainingTicks: number | undefined;
+  readonly status: GameStatus;
+  readonly tiles: readonly (readonly Tile[])[];
+  /** Which of the FOG_SIZE × FOG_SIZE positions centered on the Guy are Viewport, Fog or outside. */
+  readonly vision: readonly (readonly Visibility[])[];
+}

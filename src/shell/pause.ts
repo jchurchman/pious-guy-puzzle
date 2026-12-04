@@ -5,13 +5,15 @@ export interface PauseControl {
 }
 
 /**
- * P or Space pauses and resumes. Losing focus or becoming hidden pauses, and the game stays
- * paused until the Player resumes. onResume runs each time the game resumes.
+ * P or Space pauses and resumes, except that they don't pause while isPauseKeyIgnored. Losing
+ * focus or becoming hidden pauses, and the game stays paused until the Player resumes. onResume
+ * runs each time the game resumes.
  */
 export function makePauseControl(
   target: Window,
   page: Document,
   onResume: () => void,
+  isPauseKeyIgnored: () => boolean
 ): PauseControl {
   let paused = false;
 
@@ -20,7 +22,7 @@ export function makePauseControl(
       return;
     }
     event.preventDefault();
-    if (event.repeat) {
+    if (event.repeat || (!paused && isPauseKeyIgnored())) {
       return;
     }
     paused = !paused;

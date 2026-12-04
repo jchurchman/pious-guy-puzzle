@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { GAME_STATUS, LEVEL_AFTER, TIMER_MODE } from 'src/constants';
 import {
   chooseTimerMode,
   clearBestTimes,
@@ -7,18 +8,15 @@ import {
   enterLevelCode,
   getLevel,
   getLevelAfter,
-  getStartingLevel,
   isTimerModeLocked,
-  LEVEL_AFTER,
   loadBestTime,
   loadLastLevelReached,
+  loadStartingLevel,
   loadTimerMode,
   recordBestTime,
   recordLevelCompleted,
 } from 'src/progression/progression';
 import { createMemoryStorage } from 'src/progression/storage';
-import { GAME_STATUS } from 'src/rules/game';
-import { TIMER_MODE } from 'src/rules/timerMode';
 
 function levelText(code: string): string {
   return [`code: ${code}`, '', '###', '#@E', '###'].join('\n');
@@ -30,8 +28,8 @@ describe('the Level Sequence', () => {
   it('numbers each Level by its position and keeps its handwritten Level Code', () => {
     const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
     expect(getLevel(progression, 2)).toEqual({
-      levelNumber: 2,
       levelCode: 'twoo',
+      levelNumber: 2,
       levelText: LEVEL_TEXTS[1],
     });
   });
@@ -43,7 +41,7 @@ describe('completing a Level', () => {
   it('gives the next Level and its Level Code', () => {
     expect(getLevelAfter(progression, 1)).toEqual({
       kind: LEVEL_AFTER.NEXT_LEVEL,
-      level: { levelNumber: 2, levelCode: 'twoo', levelText: LEVEL_TEXTS[1] },
+      level: { levelCode: 'twoo', levelNumber: 2, levelText: LEVEL_TEXTS[1] },
     });
   });
 
@@ -62,7 +60,7 @@ describe('the last Level reached', () => {
     const storage = createMemoryStorage();
     recordLevelCompleted(createProgression(LEVEL_TEXTS, storage), 1);
     expect(loadLastLevelReached(createProgression(LEVEL_TEXTS, storage))).toEqual(
-      getLevel(createProgression(LEVEL_TEXTS, storage), 2),
+      getLevel(createProgression(LEVEL_TEXTS, storage), 2)
     );
   });
 
@@ -114,20 +112,20 @@ describe('entering a Level Code', () => {
 describe('opening the game', () => {
   it('starts at Level 1 for a new Player', () => {
     const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
-    expect(getStartingLevel(progression).levelNumber).toBe(1);
+    expect(loadStartingLevel(progression).levelNumber).toBe(1);
   });
 
   it('resumes at the last Level reached', () => {
     const storage = createMemoryStorage();
     enterLevelCode(createProgression(LEVEL_TEXTS, storage), 'TRES');
-    expect(getStartingLevel(createProgression(LEVEL_TEXTS, storage)).levelNumber).toBe(3);
+    expect(loadStartingLevel(createProgression(LEVEL_TEXTS, storage)).levelNumber).toBe(3);
   });
 
   it('starts at Level 1 when the saved Level is no longer in the Level Sequence', () => {
     const storage = createMemoryStorage();
     enterLevelCode(createProgression(LEVEL_TEXTS, storage), 'TRES');
     const shorter = createProgression(LEVEL_TEXTS.slice(0, 2), storage);
-    expect(getStartingLevel(shorter).levelNumber).toBe(1);
+    expect(loadStartingLevel(shorter).levelNumber).toBe(1);
   });
 });
 
@@ -143,7 +141,7 @@ describe('the Timer Mode setting', () => {
     chooseTimerMode(
       createProgression(LEVEL_TEXTS, storage),
       TIMER_MODE.COUNTDOWN,
-      GAME_STATUS.NOT_STARTED,
+      GAME_STATUS.NOT_STARTED
     );
 
     expect(loadTimerMode(createProgression(LEVEL_TEXTS, storage))).toBe(TIMER_MODE.COUNTDOWN);
@@ -154,7 +152,7 @@ describe('the Timer Mode setting', () => {
 
     expect(isTimerModeLocked(GAME_STATUS.PLAYING)).toBe(true);
     expect(chooseTimerMode(progression, TIMER_MODE.COUNTDOWN, GAME_STATUS.PLAYING)).toBe(
-      TIMER_MODE.CASUAL,
+      TIMER_MODE.CASUAL
     );
     expect(loadTimerMode(progression)).toBe(TIMER_MODE.CASUAL);
   });
@@ -166,7 +164,7 @@ describe('the Timer Mode setting', () => {
 
       expect(isTimerModeLocked(status)).toBe(false);
       expect(chooseTimerMode(progression, TIMER_MODE.COUNTDOWN, status)).toBe(TIMER_MODE.COUNTDOWN);
-    },
+    }
   );
 
   it('reads anything unrecognised in storage as Casual', () => {
@@ -188,8 +186,8 @@ describe('Best Times', () => {
     const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
 
     expect(recordBestTime(progression, 'ONEE', TIMER_MODE.CASUAL, 87)).toEqual({
-      bestTicks: 87,
       beaten: true,
+      bestTicks: 87,
     });
     expect(loadBestTime(progression, 'ONEE', TIMER_MODE.CASUAL)).toBe(87);
   });
@@ -199,12 +197,12 @@ describe('Best Times', () => {
     recordBestTime(progression, 'ONEE', TIMER_MODE.CASUAL, 87);
 
     expect(recordBestTime(progression, 'ONEE', TIMER_MODE.CASUAL, 90)).toEqual({
-      bestTicks: 87,
       beaten: false,
+      bestTicks: 87,
     });
     expect(recordBestTime(progression, 'ONEE', TIMER_MODE.CASUAL, 86)).toEqual({
-      bestTicks: 86,
       beaten: true,
+      bestTicks: 86,
     });
     expect(loadBestTime(progression, 'ONEE', TIMER_MODE.CASUAL)).toBe(86);
   });
@@ -214,12 +212,12 @@ describe('Best Times', () => {
     recordBestTime(progression, 'ONEE', TIMER_MODE.COUNTDOWN, 87);
 
     expect(recordBestTime(progression, 'ONEE', TIMER_MODE.COUNTDOWN, 86)).toEqual({
-      bestTicks: 87,
       beaten: false,
+      bestTicks: 87,
     });
     expect(recordBestTime(progression, 'ONEE', TIMER_MODE.COUNTDOWN, 90)).toEqual({
-      bestTicks: 90,
       beaten: true,
+      bestTicks: 90,
     });
   });
 
@@ -227,7 +225,7 @@ describe('Best Times', () => {
     const progression = createProgression(LEVEL_TEXTS, createMemoryStorage());
     recordBestTime(progression, 'ONEE', mode, 87);
 
-    expect(recordBestTime(progression, 'ONEE', mode, 87)).toEqual({ bestTicks: 87, beaten: false });
+    expect(recordBestTime(progression, 'ONEE', mode, 87)).toEqual({ beaten: false, bestTicks: 87 });
   });
 
   it('are kept apart per Level and per Timer Mode', () => {
@@ -247,7 +245,7 @@ describe('Best Times', () => {
     recordBestTime(createProgression(LEVEL_TEXTS, storage), 'TRES', TIMER_MODE.CASUAL, 87);
 
     expect(loadBestTime(createProgression(LEVEL_TEXTS, storage), 'TRES', TIMER_MODE.CASUAL)).toBe(
-      87,
+      87
     );
   });
 
@@ -261,8 +259,8 @@ describe('Best Times', () => {
     expect(loadBestTime(progression, 'ONEE', TIMER_MODE.CASUAL)).toBeUndefined();
     expect(loadBestTime(progression, 'twoo', TIMER_MODE.COUNTDOWN)).toBeUndefined();
     expect(recordBestTime(progression, 'ONEE', TIMER_MODE.CASUAL, 200)).toEqual({
-      bestTicks: 200,
       beaten: true,
+      bestTicks: 200,
     });
   });
 
@@ -273,8 +271,8 @@ describe('Best Times', () => {
       storage.save('bestTimes', saved);
 
       expect(
-        loadBestTime(createProgression(LEVEL_TEXTS, storage), 'ONEE', TIMER_MODE.CASUAL),
+        loadBestTime(createProgression(LEVEL_TEXTS, storage), 'ONEE', TIMER_MODE.CASUAL)
       ).toBeUndefined();
-    },
+    }
   );
 });

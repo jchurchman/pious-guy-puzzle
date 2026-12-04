@@ -139,5 +139,5 @@ The Keys (with counts), Gear and sticks of Dynamite (with a count) the Guy is ca
 _Avoid_: Items, bag
 
 **Death**:
-The Guy's failure in a Level (drowning in Water, or running out of Time Limit), which immediately restarts that Level.
+The Guy's failure in a Level (drowning in Water, or running out of Time Limit). The game holds on the Death, with a message saying why and no time passing, until the Player presses any key; that key press restarts the Level and does nothing else.
 _Avoid_: Game over, loss

@@ -1,47 +1,69 @@
-import { type Snapshot, TICKS_PER_SECOND } from 'src/rules/game';
-import { type Gear, getKeyCount, hasGear, type KeyColor } from 'src/rules/keys';
+import { GEAR, KEY_COLOR, TICKS_PER_SECOND } from 'src/constants';
+import { getKeyCount, hasGear } from 'src/rules/keys';
 import {
-  collectiblesNeededToLabel,
+  collectiblesRemainingToLabel,
   dynamiteCountToLabel,
   GEAR_LABEL,
   keyCountToLabel,
   levelNumberToLabel,
   secondsToTimeLabel,
 } from 'src/strings/messages';
+import type { Snapshot } from 'src/types/game';
+import type { Gear, KeyColor } from 'src/types/keys';
 
-import { GEAR_ART, GEARS } from './gearArt';
-import { KEY_ART, KEY_COLORS } from './keyArt';
-import { DYNAMITE_ART } from './toolArt';
+import { DYNAMITE_ART, GEAR_ART, KEY_ART } from './constants';
+import type { KeyArt, ToolArt } from './constants';
+
+/** Key colors in the order the panel lists them. */
+export const KEY_COLORS: readonly KeyColor[] = Object.values(KEY_COLOR);
+
+/** Gear in the order the panel lists it. */
+export const GEARS: readonly Gear[] = Object.values(GEAR);
 
 export interface PanelElements {
-  readonly levelLabel: HTMLElement;
   readonly collectiblesLabel: HTMLElement;
-  readonly timeLabel: HTMLElement;
-  readonly keyCountLabels: Readonly<Record<KeyColor, HTMLElement>>;
-  readonly gearRows: Readonly<Record<Gear, HTMLElement>>;
   readonly dynamiteCountLabel: HTMLElement;
+  readonly gearRows: Readonly<Record<Gear, HTMLElement>>;
   readonly hintLabel: HTMLElement;
+  readonly keyCountLabels: Readonly<Record<KeyColor, HTMLElement>>;
+  readonly levelLabel: HTMLElement;
+  readonly timeLabel: HTMLElement;
 }
 
-/** Fills the Inventory list with one row per Key color: its symbol, then a count label. */
-export function createKeyCountLabels(
-  inventoryList: HTMLElement,
-): Readonly<Record<KeyColor, HTMLElement>> {
-  const entries = KEY_COLORS.map((color) => {
-    const row = document.createElement('li');
-    const symbol = document.createElement('span');
-    symbol.textContent = KEY_ART[color].symbol;
-    symbol.style.color = KEY_ART[color].color;
-    const label = document.createElement('span');
-    row.append(symbol, ' ', label);
-    inventoryList.append(row);
-    return [color, label] as const;
-  });
-  return Object.fromEntries(entries) as Record<KeyColor, HTMLElement>;
+/** An Inventory row and the label inside it that shows a count. */
+export interface CountRow {
+  readonly label: HTMLElement;
+  readonly row: HTMLElement;
 }
 
-/** Adds one hidden Inventory row per Gear: its symbol and name, shown while the Guy carries it. */
-export function createGearRows(inventoryList: HTMLElement): Readonly<Record<Gear, HTMLElement>> {
+/** The Inventory rows for Keys, in KEY_COLORS order, and each row's count label by color. */
+export interface KeyCountRows {
+  readonly labels: Readonly<Record<KeyColor, HTMLElement>>;
+  readonly rows: readonly HTMLElement[];
+}
+
+function createCountRow(art: KeyArt | ToolArt): CountRow {
+  const row = document.createElement('li');
+  const symbol = document.createElement('span');
+  symbol.textContent = art.symbol;
+  symbol.style.color = art.color;
+  const label = document.createElement('span');
+  row.append(symbol, ' ', label);
+  return { label, row };
+}
+
+/** One Inventory row per Key color: its symbol, then a count label. */
+export function createKeyCountRows(): KeyCountRows {
+  const entries = KEY_COLORS.map((color) => [color, createCountRow(KEY_ART[color])] as const);
+  const labelEntries = entries.map(([color, countRow]) => [color, countRow.label] as const);
+  return {
+    labels: Object.fromEntries(labelEntries) as Record<KeyColor, HTMLElement>,
+    rows: entries.map(([, countRow]) => countRow.row),
+  };
+}
+
+/** One hidden Inventory row per Gear: its symbol and name, shown while the Guy carries it. */
+export function createGearRows(): Readonly<Record<Gear, HTMLElement>> {
   const entries = GEARS.map((gear) => {
     const row: HTMLElement = document.createElement('li');
     const symbol = document.createElement('span');
@@ -49,22 +71,14 @@ export function createGearRows(inventoryList: HTMLElement): Readonly<Record<Gear
     symbol.style.color = GEAR_ART[gear].color;
     row.append(symbol, ' ', GEAR_LABEL[gear]);
     row.hidden = true;
-    inventoryList.append(row);
     return [gear, row] as const;
   });
   return Object.fromEntries(entries) as Record<Gear, HTMLElement>;
 }
 
-/** Adds the Inventory row for Dynamite: its symbol, then a count label. */
-export function createDynamiteCountLabel(inventoryList: HTMLElement): HTMLElement {
-  const row = document.createElement('li');
-  const symbol = document.createElement('span');
-  symbol.textContent = DYNAMITE_ART.symbol;
-  symbol.style.color = DYNAMITE_ART.color;
-  const label = document.createElement('span');
-  row.append(symbol, ' ', label);
-  inventoryList.append(row);
-  return label;
+/** The Inventory row for Dynamite: its symbol, then a count label. */
+export function createDynamiteCountRow(): CountRow {
+  return createCountRow(DYNAMITE_ART);
 }
 
 /** Touches the DOM only when the text changes. */
@@ -87,7 +101,7 @@ function getShownSeconds(snapshot: Snapshot): number {
 /** Writes the side panel's text. levelNumber is the Level's position in the Level Sequence. */
 export function drawPanel(panel: PanelElements, snapshot: Snapshot, levelNumber: number): void {
   setText(panel.levelLabel, levelNumberToLabel(levelNumber, snapshot.levelName));
-  setText(panel.collectiblesLabel, collectiblesNeededToLabel(snapshot.collectiblesNeeded));
+  setText(panel.collectiblesLabel, collectiblesRemainingToLabel(snapshot.collectiblesRemaining));
   setText(panel.timeLabel, secondsToTimeLabel(getShownSeconds(snapshot)));
   for (const color of KEY_COLORS) {
     const keyCount = getKeyCount(snapshot.inventory, color);

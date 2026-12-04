@@ -1,30 +1,27 @@
-import type { Position } from './position';
-import { charToTile, DIRT_BLOCK_CHAR, GUY_START_CHAR, HINT_CHAR_PATTERN, type Tile } from './tiles';
+import type { Position } from 'src/types/position';
+import type { Tile } from 'src/types/tiles';
 
-/** A Hint Tile's position and the message it shows while the Guy stands on it. */
-export interface Hint {
-  readonly position: Position;
-  readonly message: string;
-}
+import { DIRT_BLOCK_CHAR, GUY_START_CHAR, HINT_CHAR_PATTERN } from './constants';
+import { charToTile } from './tiles';
+import type { Hint } from './types';
 
 export interface Level {
-  readonly tiles: readonly (readonly Tile[])[];
-  readonly guyStart: Position;
   /** The four-letter Level Code, as written in the file. */
   readonly code: string;
-  /** The optional name from the header; undefined when the file sets none. */
-  readonly name: string | undefined;
-  /** Whole seconds allowed in Countdown mode: the header's, or DEFAULT_TIME_LIMIT_SECONDS. */
-  readonly timeLimitSeconds: number;
-  readonly hints: readonly Hint[];
   /** Where each Dirt Block starts, row by row. */
   readonly dirtBlocks: readonly Position[];
+  readonly guyStart: Position;
+  readonly hints: readonly Hint[];
+  readonly name: string | undefined;
+  readonly tiles: readonly (readonly Tile[])[];
+  /** Whole seconds allowed in Countdown mode: the header's, or DEFAULT_TIME_LIMIT_SECONDS. */
+  readonly timeLimitSeconds: number;
 }
 
 /** One line of a Level file, with its 1-based line number for error messages. */
 interface FileLine {
-  readonly text: string;
   readonly lineNumber: number;
+  readonly text: string;
 }
 
 function createLineError(line: FileLine, problem: string): Error {
@@ -41,20 +38,20 @@ function createLinesError(lines: readonly FileLine[], problem: string): Error {
 
 /** A Level file is a header of `key: value` lines, one blank line, then the grid. */
 interface LevelFileSections {
-  readonly headerLines: readonly FileLine[];
   readonly gridRows: readonly FileLine[];
+  readonly headerLines: readonly FileLine[];
 }
 
 function levelTextToSections(levelText: string): LevelFileSections {
   const lines = levelText
     .trimEnd()
     .split('\n')
-    .map((text, index) => ({ text, lineNumber: index + 1 }));
+    .map((text, index) => ({ lineNumber: index + 1, text }));
   const blankIndex = lines.findIndex((line) => line.text === '');
   if (blankIndex === -1) {
     throw createLinesError(lines, 'no blank line separates the header from the grid');
   }
-  return { headerLines: lines.slice(0, blankIndex), gridRows: lines.slice(blankIndex + 1) };
+  return { gridRows: lines.slice(blankIndex + 1), headerLines: lines.slice(0, blankIndex) };
 }
 
 const HEADER_KEY = {
@@ -77,8 +74,8 @@ const HINT_KEY_PATTERN = /^hint ([0-9])$/;
 /** A header line split at its first colon, with the key and value trimmed. */
 interface HeaderEntry {
   readonly key: string;
-  readonly value: string;
   readonly line: FileLine;
+  readonly value: string;
 }
 
 function headerLineToEntry(line: FileLine): HeaderEntry {
@@ -88,7 +85,7 @@ function headerLineToEntry(line: FileLine): HeaderEntry {
   if (!HEADER_KEYS.includes(key) && !HINT_KEY_PATTERN.test(key)) {
     throw createLineError(line, `unknown header key "${key}"`);
   }
-  return { key, value: line.text.slice(keyEnd + 1).trim(), line };
+  return { key, line, value: line.text.slice(keyEnd + 1).trim() };
 }
 
 function getLevelCode(headerLines: readonly FileLine[], entries: readonly HeaderEntry[]): string {
@@ -99,7 +96,7 @@ function getLevelCode(headerLines: readonly FileLine[], entries: readonly Header
   if (!LEVEL_CODE_PATTERN.test(codeEntry.value)) {
     throw createLineError(
       codeEntry.line,
-      `the Level Code "${codeEntry.value}" is not four letters`,
+      `the Level Code "${codeEntry.value}" is not four letters`
     );
   }
   return codeEntry.value;
@@ -121,7 +118,7 @@ function getTimeLimitSeconds(entries: readonly HeaderEntry[]): number {
   if (!TIME_LIMIT_PATTERN.test(entry.value) || seconds === 0) {
     throw createLineError(
       entry.line,
-      `the Time Limit "${entry.value}" is not a whole number of seconds above zero`,
+      `the Time Limit "${entry.value}" is not a whole number of seconds above zero`
     );
   }
   return seconds;
@@ -133,32 +130,31 @@ function getHintMessages(entries: readonly HeaderEntry[]): ReadonlyMap<string, s
     entries.flatMap((entry) => {
       const hintChar = HINT_KEY_PATTERN.exec(entry.key)?.[1];
       return hintChar === undefined || entry.value === '' ? [] : [[hintChar, entry.value] as const];
-    }),
+    })
   );
 }
 
-/** What the header gives a Level. */
 interface LevelHeader {
   readonly code: string;
+  readonly hintMessages: ReadonlyMap<string, string>;
   readonly name: string | undefined;
   readonly timeLimitSeconds: number;
-  readonly hintMessages: ReadonlyMap<string, string>;
 }
 
 function headerLinesToLevelHeader(headerLines: readonly FileLine[]): LevelHeader {
   const entries = headerLines.map(headerLineToEntry);
   return {
     code: getLevelCode(headerLines, entries),
+    hintMessages: getHintMessages(entries),
     name: getLevelName(entries),
     timeLimitSeconds: getTimeLimitSeconds(entries),
-    hintMessages: getHintMessages(entries),
   };
 }
 
 /** Every Hint Tile in the grid with its message; throws for one whose message is missing. */
 function gridRowsToHints(
   rows: readonly FileLine[],
-  hintMessages: ReadonlyMap<string, string>,
+  hintMessages: ReadonlyMap<string, string>
 ): Hint[] {
   return rows.flatMap((line, y) =>
     [...line.text].flatMap((char, x) => {
@@ -169,22 +165,21 @@ function gridRowsToHints(
       if (message === undefined) {
         throw createLineError(line, `the Hint Tile "${char}" has no message "hint ${char}:"`);
       }
-      return [{ position: { x, y }, message }];
-    }),
+      return [{ message, position: { x, y } }];
+    })
   );
 }
 
-/** A Guy start character found in the grid, with the line it is on. */
 interface GuyStartFound {
-  readonly position: Position;
   readonly line: FileLine;
+  readonly position: Position;
 }
 
 function getGuyStartsFound(rows: readonly FileLine[]): GuyStartFound[] {
   return rows.flatMap((line, y) =>
     [...line.text].flatMap((char, x) =>
-      char === GUY_START_CHAR ? [{ position: { x, y }, line }] : [],
-    ),
+      char === GUY_START_CHAR ? [{ line, position: { x, y } }] : []
+    )
   );
 }
 
@@ -196,7 +191,7 @@ function gridRowsToGuyStart(rows: readonly FileLine[]): Position {
   if (second !== undefined) {
     throw createLineError(
       second.line,
-      `a second Guy start "${GUY_START_CHAR}" (the first is on line ${first.line.lineNumber})`,
+      `a second Guy start "${GUY_START_CHAR}" (the first is on line ${first.line.lineNumber})`
     );
   }
   return first.position;
@@ -204,7 +199,7 @@ function gridRowsToGuyStart(rows: readonly FileLine[]): Position {
 
 function gridRowsToDirtBlocks(rows: readonly FileLine[]): Position[] {
   return rows.flatMap((line, y) =>
-    [...line.text].flatMap((char, x) => (char === DIRT_BLOCK_CHAR ? [{ x, y }] : [])),
+    [...line.text].flatMap((char, x) => (char === DIRT_BLOCK_CHAR ? [{ x, y }] : []))
   );
 }
 
@@ -224,22 +219,22 @@ function checkGridIsRectangular(rows: readonly FileLine[]): void {
   if (firstRow !== undefined && unevenRow !== undefined) {
     throw createLineError(
       unevenRow,
-      `the grid row is ${unevenRow.text.length} Tiles wide, but line ${firstRow.lineNumber} is ${firstRow.text.length}`,
+      `the grid row is ${unevenRow.text.length} Tiles wide, but line ${firstRow.lineNumber} is ${firstRow.text.length}`
     );
   }
 }
 
 export function levelTextToLevel(levelText: string): Level {
-  const { headerLines, gridRows } = levelTextToSections(levelText);
-  const { code, name, timeLimitSeconds, hintMessages } = headerLinesToLevelHeader(headerLines);
+  const { gridRows, headerLines } = levelTextToSections(levelText);
+  const { code, hintMessages, name, timeLimitSeconds } = headerLinesToLevelHeader(headerLines);
   checkGridIsRectangular(gridRows);
   return {
-    tiles: gridRows.map(rowToTiles),
-    guyStart: gridRowsToGuyStart(gridRows),
     code,
-    name,
-    timeLimitSeconds,
-    hints: gridRowsToHints(gridRows, hintMessages),
     dirtBlocks: gridRowsToDirtBlocks(gridRows),
+    guyStart: gridRowsToGuyStart(gridRows),
+    hints: gridRowsToHints(gridRows, hintMessages),
+    name,
+    tiles: gridRows.map(rowToTiles),
+    timeLimitSeconds,
   };
 }

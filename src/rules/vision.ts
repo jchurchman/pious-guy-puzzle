@@ -1,21 +1,10 @@
-import type { ValueOf } from 'src/types/utility';
-
-import type { Position } from './position';
-import type { Tile } from './tiles';
+import { FOG_SIZE, VISIBILITY } from 'src/constants';
+import type { Position } from 'src/types/position';
+import type { Tile } from 'src/types/tiles';
+import type { Visibility } from 'src/types/vision';
 
 /** Width and height, in Tiles, of the square the Player sees clearly. Odd, so the Guy is central. */
 export const VIEWPORT_SIZE = 7;
-
-/** Width and height, in Tiles, of the Viewport plus the Fog ringed around it. */
-export const FOG_SIZE = 11;
-
-export const VISIBILITY = {
-  VIEWPORT: 'viewport',
-  FOG: 'fog',
-  OUTSIDE: 'outside',
-} as const;
-
-export type Visibility = ValueOf<typeof VISIBILITY>;
 
 function isInsideLevel(tiles: readonly (readonly Tile[])[], position: Position): boolean {
   return tiles[position.y]?.[position.x] !== undefined;
@@ -33,7 +22,7 @@ function isInViewport(offset: Position): boolean {
  */
 export function getVision(
   tiles: readonly (readonly Tile[])[],
-  guy: Position,
+  guy: Position
 ): readonly (readonly Visibility[])[] {
   const fogRadius = (FOG_SIZE - 1) / 2;
   return Array.from({ length: FOG_SIZE }, (_, row) =>
@@ -43,6 +32,6 @@ export function getVision(
         return VISIBILITY.OUTSIDE;
       }
       return isInViewport(offset) ? VISIBILITY.VIEWPORT : VISIBILITY.FOG;
-    }),
+    })
   );
 }

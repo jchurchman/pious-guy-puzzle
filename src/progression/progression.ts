@@ -1,30 +1,17 @@
-import { GAME_STATUS, type GameStatus } from 'src/rules/game';
+import { GAME_STATUS, LEVEL_AFTER, TIMER_MODE } from 'src/constants';
 import { levelTextToLevel } from 'src/rules/level';
-import { TIMER_MODE, type TimerMode } from 'src/rules/timerMode';
+import type { GameStatus } from 'src/types/game';
+import type { LevelAfter, Progression, SequenceLevel } from 'src/types/progression';
+import type { StoragePort } from 'src/types/storage';
+import type { TimerMode } from 'src/types/timerMode';
 
-import type { StoragePort } from './storage';
-
-/** A Level in the Level Sequence. */
-export interface SequenceLevel {
-  /** Its position in the Level Sequence, from 1. */
-  readonly levelNumber: number;
-  readonly levelCode: string;
-  readonly levelText: string;
-}
-
-export interface Progression {
-  readonly levels: readonly SequenceLevel[];
-  readonly storage: StoragePort;
-}
-
-/** The Level Sequence is the Level files in play order. */
 export function createProgression(
   levelTexts: readonly string[],
-  storage: StoragePort,
+  storage: StoragePort
 ): Progression {
   const levels = levelTexts.map((levelText, index) => ({
-    levelNumber: index + 1,
     levelCode: levelTextToLevel(levelText).code,
+    levelNumber: index + 1,
     levelText,
   }));
   return { levels, storage };
@@ -38,16 +25,6 @@ export function getLevel(progression: Progression, levelNumber: number): Sequenc
   }
   return level;
 }
-
-export const LEVEL_AFTER = {
-  NEXT_LEVEL: 'next-level',
-  SEQUENCE_COMPLETE: 'sequence-complete',
-} as const;
-
-/** What follows a completed Level: the next Level, or the end of the Level Sequence. */
-export type LevelAfter =
-  | { readonly kind: typeof LEVEL_AFTER.NEXT_LEVEL; readonly level: SequenceLevel }
-  | { readonly kind: typeof LEVEL_AFTER.SEQUENCE_COMPLETE };
 
 export function getLevelAfter(progression: Progression, levelNumber: number): LevelAfter {
   const level = progression.levels[levelNumber];
@@ -87,7 +64,7 @@ export function loadLastLevelReached(progression: Progression): SequenceLevel | 
  */
 export function enterLevelCode(
   progression: Progression,
-  enteredCode: string,
+  enteredCode: string
 ): SequenceLevel | undefined {
   const wantedCode = enteredCode.toUpperCase();
   const level = progression.levels.find((each) => each.levelCode.toUpperCase() === wantedCode);
@@ -98,7 +75,7 @@ export function enterLevelCode(
 }
 
 /** Where the game opens: the last Level reached, or Level 1 when there is none. */
-export function getStartingLevel(progression: Progression): SequenceLevel {
+export function loadStartingLevel(progression: Progression): SequenceLevel {
   return loadLastLevelReached(progression) ?? getLevel(progression, 1);
 }
 
@@ -125,7 +102,7 @@ export function isTimerModeLocked(currentLevelStatus: GameStatus): boolean {
 export function chooseTimerMode(
   progression: Progression,
   timerMode: TimerMode,
-  currentLevelStatus: GameStatus,
+  currentLevelStatus: GameStatus
 ): TimerMode {
   if (isTimerModeLocked(currentLevelStatus)) {
     return loadTimerMode(progression);
@@ -164,7 +141,7 @@ function loadBestTimes(progression: Progression): BestTimes {
 export function loadBestTime(
   progression: Progression,
   levelCode: string,
-  timerMode: TimerMode,
+  timerMode: TimerMode
 ): number | undefined {
   const bestTicks = loadBestTimes(progression)[toBestTimeKey(levelCode, timerMode)];
   return typeof bestTicks === 'number' ? bestTicks : undefined;
@@ -176,10 +153,10 @@ function isBetterTime(timerMode: TimerMode, ticks: number, bestTicks: number): b
 }
 
 export interface BestTimeResult {
-  /** The Best Time after this run, in Ticks. */
-  readonly bestTicks: number;
   /** Whether this run beat the Best Time. A first completion beats it; a tie doesn't. */
   readonly beaten: boolean;
+  /** The Best Time after this run, in Ticks. */
+  readonly bestTicks: number;
 }
 
 /**
@@ -190,18 +167,17 @@ export function recordBestTime(
   progression: Progression,
   levelCode: string,
   timerMode: TimerMode,
-  ticks: number,
+  ticks: number
 ): BestTimeResult {
   const previousTicks = loadBestTime(progression, levelCode, timerMode);
   if (previousTicks !== undefined && !isBetterTime(timerMode, ticks, previousTicks)) {
-    return { bestTicks: previousTicks, beaten: false };
+    return { beaten: false, bestTicks: previousTicks };
   }
   const bestTimes = { ...loadBestTimes(progression), [toBestTimeKey(levelCode, timerMode)]: ticks };
   progression.storage.save(BEST_TIMES_KEY, JSON.stringify(bestTimes));
-  return { bestTicks: ticks, beaten: true };
+  return { beaten: true, bestTicks: ticks };
 }
 
-/** Forgets every Best Time, for every Level in both Timer Modes. */
 export function clearBestTimes(progression: Progression): void {
   progression.storage.save(BEST_TIMES_KEY, JSON.stringify({}));
 }
