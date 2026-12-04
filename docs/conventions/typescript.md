@@ -15,7 +15,7 @@
   export type TimerMode = ValueOf<typeof TIMER_MODE>;
   ```
 
-- Types used by more than one module live in `src/types/`.
+- Where a shared type lives: see [Where shared code lives](general.md#where-shared-code-lives).
 - Absolute imports start at the repository root, e.g. `src/rules/game` (see
   [general.md](general.md) for import rules). `tsconfig.json` and the Vite config resolve
   `src/…` paths, and the ESLint import-sort groups treat `src/` as internal; keep the three in

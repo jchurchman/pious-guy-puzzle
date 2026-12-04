@@ -20,8 +20,25 @@
 - Do not use index barrel files. Import the file that defines what you need.
 - Imports are either same-folder (`./tiles`) or absolute from the repository root
   (`src/rules/game`), never `../` and never through an alias such as `@/`. ESLint rejects both.
-- Colocate code with its only consumer. Move it to a shared location (`types/`, `utils/`) only
-  once a second consumer needs it.
+- Exported code (constants, types, functions) lives in the nearest folder its users share; see
+  [Where shared code lives](#where-shared-code-lives).
+
+## Where shared code lives
+
+Move exported code to the nearest folder its users share. Never merge files to do it.
+
+| Case                                | Where it lives                                                                            |
+| ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| Used by one file                    | In that file.                                                                             |
+| Used by several files in one folder | That folder's shared home: `src/rules/constants.ts`, `src/shell/constants.ts`, and so on. |
+| Used across folders                 | The nearest folder they share: `src/types/` for types, `src/constants.ts` for constants.  |
+
+## Comments
+
+- Code explains itself. A comment stays only when it carries something the code cannot.
+- `/** … */` doc comments that add a contract (units, invariants, domain meaning) are fine; ones
+  that restate the name are not.
+- Tool directives (`eslint-disable…`, `@ts-expect-error`) are not comments.
 
 ## Naming
 
