@@ -23,7 +23,12 @@ pressed and released one at a time with time for a move to finish between them:
 ```bash
 npm run look                                   # shots/00-start.png only
 npm run look -- ArrowRight ArrowRight KeyS     # plus 01-ArrowRight.png, 02-…, 03-KeyS.png
+npm run look -- --level 8 ArrowRight           # starts at Level 8, then presses ArrowRight
 ```
+
+`--level N`, given before the keys, opens the page at `?level=N`, the development-only parameter
+that starts the game at Level N of the Level Sequence. Out-of-range numbers are ignored by the
+game, which then starts where it normally would.
 
 It prints the screenshot paths, and exits non-zero if the page throws or logs an error. Open the
 PNGs to check the result. This is for looking, not asserting; the shell has no unit tests
