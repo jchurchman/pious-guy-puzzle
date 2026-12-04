@@ -21,7 +21,7 @@ const TILE_COLOR: Readonly<Record<Tile, string>> = {
   [TILE.DOOR_YELLOW]: KEY_ART.yellow.color,
   [TILE.DYNAMITE]: '#d9d4c7',
   [TILE.EXIT]: '#3a9d5d',
-  [TILE.FRACTURED_WALL]: '#555b66',
+  [TILE.FRACTURED_WALL]: '#9a9ea8',
   [TILE.GATE]: '#7a5aa6',
   [TILE.GRAVEL]: '#a8a398',
   [TILE.HINT]: '#d9d4c7',
@@ -45,8 +45,9 @@ const HINT_SYMBOL = '?';
 const HINT_SYMBOL_COLOR = '#3d6fb0';
 const GRAVEL_SYMBOL = '∴';
 const GRAVEL_SYMBOL_COLOR = '#6e6a62';
-const FRACTURED_WALL_SYMBOL = '╳';
-const FRACTURED_WALL_SYMBOL_COLOR = '#9aa0ab';
+const FRACTURED_WALL_CRACK_COLOR = '#24262b';
+const FRACTURED_WALL_CRACK_WIDTH_PX = 3;
+const FRACTURED_WALL_CRACK_INSET_PX = 5;
 /** Fog hides what is on its Tiles, so every Fog Tile gets the same dimmed color. */
 const FOG_COLOR = '#6b6862';
 /** Positions outside the Level, and anything beyond the Fog, are drawn as empty. */
@@ -137,12 +138,23 @@ function drawGravelSymbol(context: CanvasRenderingContext2D, left: number, top: 
   drawGlyph(context, left, top, GRAVEL_SYMBOL_COLOR, GRAVEL_SYMBOL);
 }
 
+/** Thick dark cracks corner to corner, on a lighter grey than a Wall. */
 function drawFracturedWallSymbol(
   context: CanvasRenderingContext2D,
   left: number,
   top: number
 ): void {
-  drawGlyph(context, left, top, FRACTURED_WALL_SYMBOL_COLOR, FRACTURED_WALL_SYMBOL);
+  const near = FRACTURED_WALL_CRACK_INSET_PX;
+  const far = TILE_SIZE_PX - FRACTURED_WALL_CRACK_INSET_PX;
+  context.strokeStyle = FRACTURED_WALL_CRACK_COLOR;
+  context.lineWidth = FRACTURED_WALL_CRACK_WIDTH_PX;
+  context.lineCap = 'round';
+  context.beginPath();
+  context.moveTo(left + near, top + near);
+  context.lineTo(left + far, top + far);
+  context.moveTo(left + far, top + near);
+  context.lineTo(left + near, top + far);
+  context.stroke();
 }
 
 function drawDynamiteSymbol(context: CanvasRenderingContext2D, left: number, top: number): void {
