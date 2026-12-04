@@ -13,7 +13,6 @@ const CONTINUE_KEY = 'Enter';
 
 export interface LevelCompleteElements {
   readonly bestTime: HTMLElement;
-  readonly clearBestTimesButton: HTMLButtonElement;
   readonly continueButton: HTMLButtonElement;
   readonly heading: HTMLElement;
   readonly newBestTime: HTMLElement;
@@ -41,28 +40,10 @@ export function listenForContinue(
   });
 }
 
-/**
- * Clear Best Times calls onClearBestTimes, then hands the keyboard back to the game so Enter
- * continues rather than pressing the button again.
- */
-export function listenForClearBestTimes(
-  elements: LevelCompleteElements,
-  onClearBestTimes: () => void
-): void {
-  elements.clearBestTimesButton.addEventListener('click', () => {
-    onClearBestTimes();
-    elements.clearBestTimesButton.blur();
-  });
-}
-
 function drawCompletedRun(elements: LevelCompleteElements, completedRun: CompletedRun): void {
   elements.runTime.textContent = runTimeToLabel(completedRun.runTicks);
-  elements.bestTime.textContent =
-    completedRun.bestTicks === undefined
-      ? MESSAGES.BEST_TIMES_CLEARED
-      : bestTimeToLabel(completedRun.bestTicks);
+  elements.bestTime.textContent = bestTimeToLabel(completedRun.bestTicks);
   elements.newBestTime.hidden = !completedRun.beaten;
-  elements.clearBestTimesButton.hidden = completedRun.bestTicks === undefined;
 }
 
 /**
