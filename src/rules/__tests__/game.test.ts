@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import placeholderLevelText from 'levels/placeholder.txt?raw';
 import {
   DEATH_REASON,
   DIRECTION,
@@ -58,10 +57,6 @@ describe('starting a game from Level text', () => {
     const file = levelText('code: TEST', 'name:   ', '', '###', '#@#', '###');
 
     expect(getSnapshot(createGame(file)).levelName).toBeUndefined();
-  });
-
-  it('loads the placeholder Level the shell draws', () => {
-    expect(getSnapshot(createGame(placeholderLevelText)).guy).toEqual({ x: 2, y: 2 });
   });
 });
 

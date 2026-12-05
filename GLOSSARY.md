@@ -49,7 +49,7 @@ A Level becomes Started on the first Tick with a movement input, whether or not 
 _Avoid_: Begun, running, active
 
 **Best Time**:
-The best completion of a Level the Player has achieved in each Timer Mode: the fastest elapsed time in Casual, the most time remaining in Countdown.
+The best completion of a Level the Player has achieved in each Timer Mode: the fastest elapsed time in Casual, the most time remaining in Countdown. Best Times are kept in the browser; the Player can clear them all from the settings panel.
 _Avoid_: High score, record
 
 ### People

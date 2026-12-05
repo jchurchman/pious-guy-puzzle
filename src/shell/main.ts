@@ -18,11 +18,7 @@ import type { Snapshot } from 'src/types/game';
 import type { LevelAfter, Progression, SequenceLevel } from 'src/types/progression';
 
 import { makeKeyboardInput } from './input';
-import {
-  drawLevelCompleteScreen,
-  listenForClearBestTimes as listenForCompleteClearBestTimes,
-  listenForContinue,
-} from './levelComplete';
+import { drawLevelCompleteScreen, listenForContinue } from './levelComplete';
 import { createLocalStorage } from './localStorage';
 import { startLoop } from './loop';
 import {
@@ -38,13 +34,13 @@ import {
   drawPanel,
   GEARS,
 } from './panel';
-import { makePauseControl } from './pause';
+import { drawPauseButton, listenForPauseButton, makePauseControl } from './pause';
 import { drawPausedOverlay, drawSnapshot } from './renderer';
 import {
   clearSettingsMessages,
   drawSettingsPanel,
+  listenForClearBestTimes,
   listenForLevelCode,
-  listenForClearBestTimes as listenForSettingsClearBestTimes,
   listenForTimerMode,
   writeSettingsText,
 } from './settings';
@@ -69,14 +65,12 @@ const collectiblesLabel = document.querySelector<HTMLElement>('#collectibles-lab
 const timeLabel = document.querySelector<HTMLElement>('#time-label');
 const inventoryList = document.querySelector<HTMLElement>('#inventory');
 const hintLabel = document.querySelector<HTMLElement>('#hint');
+const pauseButton = document.querySelector<HTMLButtonElement>('#pause-button');
 const levelCompleteScreen = document.querySelector<HTMLElement>('#level-complete');
 const levelCompleteHeading = document.querySelector<HTMLElement>('#level-complete-heading');
 const runTime = document.querySelector<HTMLElement>('#run-time');
 const bestTime = document.querySelector<HTMLElement>('#best-time');
 const newBestTime = document.querySelector<HTMLElement>('#new-best-time');
-const completeClearBestTimes = document.querySelector<HTMLButtonElement>(
-  '#complete-clear-best-times'
-);
 const nextLevelCode = document.querySelector<HTMLElement>('#next-level-code');
 const continueButton = document.querySelector<HTMLButtonElement>('#continue');
 const settingsPanel = document.querySelector<HTMLElement>('#settings');
@@ -102,12 +96,12 @@ if (
   timeLabel !== null &&
   inventoryList !== null &&
   hintLabel !== null &&
+  pauseButton !== null &&
   levelCompleteScreen !== null &&
   levelCompleteHeading !== null &&
   runTime !== null &&
   bestTime !== null &&
   newBestTime !== null &&
-  completeClearBestTimes !== null &&
   nextLevelCode !== null &&
   continueButton !== null &&
   settingsPanel !== null &&
@@ -136,7 +130,6 @@ if (
   writeSettingsText(settingsElements);
   const levelCompleteElements = {
     bestTime,
-    clearBestTimesButton: completeClearBestTimes,
     continueButton,
     heading: levelCompleteHeading,
     newBestTime,
@@ -146,7 +139,6 @@ if (
   };
   continueButton.textContent = MESSAGES.CONTINUE;
   newBestTime.textContent = MESSAGES.NEW_BEST_TIME;
-  completeClearBestTimes.textContent = MESSAGES.CLEAR_BEST_TIMES;
   const keyCountRows = createKeyCountRows();
   const gearRows = createGearRows();
   const dynamiteCountRow = createDynamiteCountRow();
@@ -165,6 +157,7 @@ if (
     },
     () => getSnapshot(game).status === GAME_STATUS.DEAD
   );
+  listenForPauseButton(pauseButton, pause);
   const progression = createProgression(LEVEL_SEQUENCE_TEXTS, createLocalStorage(localStorage));
   let level =
     levelParamToLevel(progression, window.location.search) ?? loadStartingLevel(progression);
@@ -189,14 +182,9 @@ if (
     completedRun = { beaten, bestTicks, runTicks };
   }
 
-  function forgetBestTimes(): void {
+  listenForClearBestTimes(settingsElements, () => {
     clearBestTimes(progression);
-    if (completedRun !== undefined) {
-      completedRun = { beaten: false, bestTicks: undefined, runTicks: completedRun.runTicks };
-    }
-  }
-  listenForCompleteClearBestTimes(levelCompleteElements, forgetBestTimes);
-  listenForSettingsClearBestTimes(settingsElements, forgetBestTimes);
+  });
 
   listenForContinue(window, levelCompleteElements, () => {
     if (levelAfter?.kind === LEVEL_AFTER.NEXT_LEVEL) {
@@ -247,6 +235,7 @@ if (
         snapshot,
         level.levelNumber
       );
+      drawPauseButton(pauseButton, pause);
       message.textContent =
         snapshot.deathReason === undefined ? '' : DEATH_MESSAGE[snapshot.deathReason];
       drawLevelCompleteScreen(levelCompleteElements, levelAfter, completedRun);

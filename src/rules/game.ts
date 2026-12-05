@@ -24,7 +24,7 @@ import {
   inventoryToInventoryWithDynamiteChange,
   inventoryToInventoryWithGear,
   inventoryToInventoryWithKeyChange,
-} from './keys';
+} from './inventory';
 import { levelTextToLevel } from './level';
 import { doorTileToKeyColor, keyTileToKeyColor } from './tiles';
 import { getVision } from './vision';

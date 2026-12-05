@@ -1,5 +1,5 @@
 import { GEAR, KEY_COLOR, TICKS_PER_SECOND } from 'src/constants';
-import { getKeyCount, hasGear } from 'src/rules/keys';
+import { getKeyCount, hasGear } from 'src/rules/inventory';
 import {
   collectiblesRemainingToLabel,
   dynamiteCountToLabel,

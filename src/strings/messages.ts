@@ -12,7 +12,9 @@ export const MESSAGES = {
   LEVEL_CODE: 'Level Code',
   LEVEL_COMPLETE: 'Level complete',
   NEW_BEST_TIME: 'New Best Time!',
+  PAUSE: 'Pause',
   PAUSED: 'Paused',
+  RESUME: 'Resume',
   SEQUENCE_COMPLETE: 'Level Sequence complete',
   TIMER_MODE: 'Timer Mode',
 } as const;
