@@ -34,7 +34,7 @@ import {
   drawPanel,
   GEARS,
 } from './panel';
-import { makePauseControl } from './pause';
+import { drawPauseButton, listenForPauseButton, makePauseControl } from './pause';
 import { drawPausedOverlay, drawSnapshot } from './renderer';
 import {
   clearSettingsMessages,
@@ -65,6 +65,7 @@ const collectiblesLabel = document.querySelector<HTMLElement>('#collectibles-lab
 const timeLabel = document.querySelector<HTMLElement>('#time-label');
 const inventoryList = document.querySelector<HTMLElement>('#inventory');
 const hintLabel = document.querySelector<HTMLElement>('#hint');
+const pauseButton = document.querySelector<HTMLButtonElement>('#pause-button');
 const levelCompleteScreen = document.querySelector<HTMLElement>('#level-complete');
 const levelCompleteHeading = document.querySelector<HTMLElement>('#level-complete-heading');
 const runTime = document.querySelector<HTMLElement>('#run-time');
@@ -95,6 +96,7 @@ if (
   timeLabel !== null &&
   inventoryList !== null &&
   hintLabel !== null &&
+  pauseButton !== null &&
   levelCompleteScreen !== null &&
   levelCompleteHeading !== null &&
   runTime !== null &&
@@ -155,6 +157,7 @@ if (
     },
     () => getSnapshot(game).status === GAME_STATUS.DEAD
   );
+  listenForPauseButton(pauseButton, pause);
   const progression = createProgression(LEVEL_SEQUENCE_TEXTS, createLocalStorage(localStorage));
   let level =
     levelParamToLevel(progression, window.location.search) ?? loadStartingLevel(progression);
@@ -232,6 +235,7 @@ if (
         snapshot,
         level.levelNumber
       );
+      drawPauseButton(pauseButton, pause);
       message.textContent =
         snapshot.deathReason === undefined ? '' : DEATH_MESSAGE[snapshot.deathReason];
       drawLevelCompleteScreen(levelCompleteElements, levelAfter, completedRun);
