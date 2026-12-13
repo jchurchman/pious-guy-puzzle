@@ -63,7 +63,8 @@ These apply to every task.
   test-first, one red-green slice at a time (see [testing.md](docs/conventions/testing.md)),
   running the relevant tests after each slice and the full verification at the end.
 - Before writing "we do X" or "we don't have X" anywhere, reopen the code and cite `file:line`.
-- Stop at each PR boundary and wait for my review before starting the next PR.
+- Stop at each PR boundary and wait for my review before starting the next PR. Unattended Ralph
+  runs follow their own open-PR limit instead.
 - Treat work as a queue. When I propose tweaks or corrections mid-task, append them to the queue
   instead of jumping to them. Stop only when the queue is empty.
 - You Aren't Gonna Need It. Never expand scope without permission. Suggest scope improvements
@@ -73,6 +74,20 @@ These apply to every task.
   always produce the same outcome.
 - Keep changes as narrow as the request. If you find tangential issues (e.g. code that breaks
   conventions), list them in your summary and offer to add TODO comments at those spots.
+
+## Decisions that are mine
+
+Ask me before deciding anything the Player would notice that the issue, GLOSSARY.md and the docs
+leave open:
+
+- how the Guy moves or feels to control;
+- what counts as Started, Death or completion;
+- timing;
+- what is shown or hidden;
+- what input is accepted.
+
+If the issue and GLOSSARY.md (or another doc) disagree, ask; don't pick one. Details the Player
+can't notice (names, file layout, internal data shapes) are yours to decide.
 
 ## Agent skills
 
