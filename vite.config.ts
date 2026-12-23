@@ -6,6 +6,8 @@ import { defineConfig } from 'vitest/config';
 const ROOT_FOLDERS = ['src', 'levels'];
 
 export default defineConfig({
+  /** Relative asset paths, so the build works under GitHub Pages' /pious-guy-puzzle/ path. */
+  base: './',
   resolve: {
     alias: ROOT_FOLDERS.map((folder) => ({
       find: new RegExp(`^${folder}/`),

@@ -29,6 +29,8 @@ levels/          plain-text Level files (format and legend in levels/README.md) 
 scripts/         developer tools run with Node, e.g. look.ts (screenshots the game)
 shots/           screenshots from `npm run look` (gitignored)
 index.html       the page the dev server and build start from
+.github/
+  workflows/     CI: deploy-pages.yml tests, builds and publishes to GitHub Pages
 docs/
   adr/           architecture decisions
   conventions/   coding conventions
