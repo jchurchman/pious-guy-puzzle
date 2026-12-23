@@ -74,6 +74,8 @@ These apply to every task.
   always produce the same outcome.
 - Keep changes as narrow as the request. If you find tangential issues (e.g. code that breaks
   conventions), list them in your summary and offer to add TODO comments at those spots.
+- If a change makes something in [README.md](README.md) wrong (controls, mechanics, project
+  status), update the README in the same PR.
 
 ## Decisions that are mine
 

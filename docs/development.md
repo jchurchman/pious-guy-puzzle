@@ -46,6 +46,12 @@ npx playwright install --with-deps chromium   # browser into ~/.cache/ms-playwri
 That download comes from `cdn.playwright.dev`, which the sandbox network policy already allowed;
 system libraries come through apt (`deb.debian.org`). Nothing new had to be allowed.
 
+## Deploying
+
+Every push to `main` runs `.github/workflows/deploy-pages.yml`: it runs the tests, builds, and
+publishes `dist/` to GitHub Pages at <https://jchurchman.github.io/pious-guy-puzzle/>. The build
+uses relative asset paths (`base: './'` in `vite.config.ts`) so it works under that sub-path.
+
 ## Verification
 
 See [AGENTS.md](../AGENTS.md#verification).

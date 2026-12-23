@@ -1,1 +1,78 @@
-# pious-guy-puzzle
+# Pious Guy Puzzle
+
+A real-time, tile-based puzzle game for the browser. Its rules pay homage to the classic
+Chip's Challenge genre. Its skin is original: a guy who has had a rough life, out looking for
+answers, in a universal theme that points to no specific religion.
+
+**[Play it in your browser →](https://jchurchman.github.io/pious-guy-puzzle/)**
+
+Built from scratch in plain TypeScript and HTML canvas, with no game engine and no UI framework.
+
+> **Status:** early prototype. The rules and the first Levels are playable; the art is
+> placeholder (flat colored Tiles with simple symbols) until the skin is designed.
+
+## How to play
+
+Guide the Guy through each Level: gather every Collectible to open the Gate, then reach the Exit.
+Along the way you'll meet Keys and Doors, Water, Dynamite and more; Hint Tiles explain new ideas as
+they arrive, and the [glossary](GLOSSARY.md) defines them all. You see a 7×7 square around the Guy;
+the ring beyond it is dimmed by Fog.
+
+| Key                   | Action                            |
+| --------------------- | --------------------------------- |
+| Arrow keys or W A S D | Move                              |
+| E                     | Use a Tool (e.g. Dynamite)        |
+| R                     | Restart the Level                 |
+| P or Space            | Pause and open settings           |
+| Enter                 | Continue after completing a Level |
+
+Completing a Level shows the next Level's four-letter **Level Code**; enter it from the pause
+screen to jump back there later. Choose **Casual** (time counts up) or **Countdown** (beat the
+Level's Time Limit) as your Timer Mode. Best Times are kept in your browser.
+
+## How it's built
+
+- **A deterministic simulation.** The rules run on a fixed clock of 20 Ticks per second as a pure
+  function of the Level and the inputs per Tick, with no browser dependencies. The same Level and
+  the same inputs always produce the same outcome, which makes every rule unit-testable and every
+  Level replayable from a stored input script. ([ADR-0002](docs/adr/0002-deterministic-fixed-tick-simulation.md))
+- **A thin shell.** Real-time loop, keyboard input, canvas rendering and DOM screens sit on top of
+  the rules and hold no game logic, so the same rules can later ship inside desktop or mobile
+  wrappers.
+- **Rules apart from the skin.** Code and Level files use plain functional names (Guy, Key, Door,
+  Gate). The theme lives only in the rendering layer, so it can change without touching rules or
+  Levels. ([ADR-0001](docs/adr/0001-genre-rules-original-skin.md))
+- **Plain-text Levels.** Each Level is a small text grid with a header for its code, name, Time
+  Limit and hints ([format](levels/README.md)). Each ships with an input script that a test plays
+  to prove the Level can be completed.
+- **A shared vocabulary.** A [glossary](GLOSSARY.md) pins down every game term, and
+  [architecture decision records](docs/adr/) explain why the game works the way it does.
+
+**Stack:** TypeScript, Vite, Vitest, Playwright (headless screenshots for visual checks), ESLint,
+Prettier, GitHub Actions and GitHub Pages.
+
+## Built with AI agents
+
+This project is also an experiment in working with coding agents. Most code is written by Claude
+Code, working from GitHub issues against a written set of rules: [AGENTS.md](AGENTS.md) and the
+[conventions](docs/conventions/) (test-first slices, small PRs, ask before deciding anything a
+Player would notice). Agents can also run unattended through the issue queue, stopping to ask on
+the issue when they are blocked. Agent commits carry their own author, so `git blame` always
+shows who wrote what.
+
+## Running locally
+
+Developed on Node.js 26.
+
+```bash
+npm i
+npm run dev     # dev server; add ?level=N to jump to Level N
+npm test        # run every test once
+npm run build   # production build into dist/
+```
+
+More in [docs/development.md](docs/development.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Joe Churchman
