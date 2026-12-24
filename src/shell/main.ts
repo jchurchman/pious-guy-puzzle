@@ -17,6 +17,7 @@ import { DEATH_MESSAGE, MESSAGES } from 'src/strings/messages';
 import type { Snapshot } from 'src/types/game';
 import type { LevelAfter, Progression, SequenceLevel } from 'src/types/progression';
 
+import { advanceFacing, createFacing } from './facing';
 import { makeKeyboardInput } from './input';
 import { drawLevelCompleteScreen, listenForContinue } from './levelComplete';
 import { createLocalStorage } from './localStorage';
@@ -164,12 +165,14 @@ if (
   let timerMode = loadTimerMode(progression);
   let game = createGame(level.levelText, timerMode);
   let motion = createMotion(getSnapshot(game));
+  let facing = createFacing();
   let levelAfter: LevelAfter | undefined;
   let completedRun: CompletedRun | undefined;
 
   function restartLevel(): void {
     game = createGame(level.levelText, timerMode);
     motion = createMotion(getSnapshot(game));
+    facing = createFacing();
     levelAfter = undefined;
     completedRun = undefined;
   }
@@ -217,10 +220,11 @@ if (
       if (pause.isPaused()) {
         drawPausedOverlay(canvas, MESSAGES.PAUSED);
       } else {
-        drawSnapshot(canvas, snapshot, {
+        const drawPositions = {
           dirtBlocks: getDirtBlockDrawPositions(motion, tickFraction),
           guy: getGuyDrawPosition(motion, tickFraction),
-        });
+        };
+        drawSnapshot(canvas, snapshot, drawPositions, facing.direction);
       }
       drawPanel(
         {
@@ -254,6 +258,7 @@ if (
           restartLevel();
         } else {
           motion = advanceMotion(motion, getSnapshot(game));
+          facing = advanceFacing(facing, null);
         }
         return;
       }
@@ -261,12 +266,14 @@ if (
         restartLevel();
       }
       const statusBefore = getSnapshot(game).status;
-      game = advanceGame(game, input.takeDirection(), input.takeUse());
+      const direction = input.takeDirection();
+      game = advanceGame(game, direction, input.takeUse());
       const snapshot = getSnapshot(game);
       if (snapshot.status === GAME_STATUS.COMPLETE && statusBefore !== GAME_STATUS.COMPLETE) {
         completeLevel(snapshot);
       }
       motion = advanceMotion(motion, snapshot);
+      facing = advanceFacing(facing, statusBefore === GAME_STATUS.COMPLETE ? null : direction);
     },
   });
 }

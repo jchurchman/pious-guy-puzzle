@@ -59,9 +59,9 @@ export function keyCountToLabel(color: KeyColor, keyCount: number): string {
   return `${KEY_COLOR_NAME[color]} Keys: ${keyCount}`;
 }
 
-/** The side panel's Inventory line for Dynamite: how many sticks the Guy carries. */
+/** The side panel's Inventory line for Dynamite, shown to the Player as Sledgehammers. */
 export function dynamiteCountToLabel(dynamiteCount: number): string {
-  return `Dynamite: ${dynamiteCount}`;
+  return `Sledgehammers: ${dynamiteCount}`;
 }
 
 /** The side panel's time in whole seconds: elapsed in Casual mode, remaining in Countdown. */

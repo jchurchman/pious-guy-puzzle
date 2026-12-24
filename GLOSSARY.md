@@ -23,7 +23,7 @@ The square of Tiles centered on the Guy that the Player sees clearly: 7×7 by de
 _Avoid_: Camera, screen, view
 
 **Fog**:
-The dimmed ring of Tiles drawn around the Viewport (out to 11×11), hinting at what lies beyond without revealing it.
+The dimmed ring of Tiles drawn around the Viewport (out to 11×11). It shows the ground, such as Walls and Water, but hides everything else, which looks like Stone Floor.
 _Avoid_: Darkness, shroud
 
 **Tile**:

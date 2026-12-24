@@ -3,6 +3,12 @@ import type { Snapshot } from 'src/types/game';
 import type { Position } from 'src/types/position';
 
 /**
+ * How long a slide between Tiles is drawn for. Only for show: shorter than TICKS_PER_MOVE, so the
+ * Guy snaps to the next Tile and stands there until he may move again, rather than gliding.
+ */
+const SLIDE_TICKS = 2;
+
+/**
  * The Guy's last move, and where the Dirt Blocks were before and after it, so the renderer can
  * slide him and any block he pushed between Tiles. A block only moves when the Guy pushes it.
  */
@@ -40,9 +46,9 @@ export function advanceMotion(motion: Motion, snapshot: Snapshot): Motion {
   return { ...motion, ticksSinceMove: motion.ticksSinceMove + 1 };
 }
 
-/** How far through the slide, from 0 to 1, a move lasting TICKS_PER_MOVE Ticks is. */
+/** How far through its slide, from 0 to 1, the last move is. */
 function getProgress(motion: Motion, tickFraction: number): number {
-  return Math.min(1, (motion.ticksSinceMove + tickFraction) / TICKS_PER_MOVE);
+  return Math.min(1, (motion.ticksSinceMove + tickFraction) / SLIDE_TICKS);
 }
 
 function getSlidePosition(from: Position, to: Position, progress: number): Position {
