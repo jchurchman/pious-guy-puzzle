@@ -823,6 +823,159 @@ const mirror = (m) => {
 };
 O.boatLeft = mirror(O.boatRight);
 
+/** Lava Gear: a steel hovercraft, floating on ripples of force */
+const H = { d: '#666e7a', dd: '#3d434d', hi: '#eef2f6', l: '#ccd3dc', m: '#98a1ae' };
+const RIPPLE_WAVE = [0, 0, 1, 1, 1, 0, 0, -1, -1, -1];
+const drawRipple = (s, y, x0, x1, c) => {
+  for (let x = x0; x <= x1; x++) s.p(x, y + RIPPLE_WAVE[(x + y) % 10], c);
+};
+const ripples = (x0, x1) => {
+  const s = new Img();
+  drawRipple(s, 27, x0 + 1, x1 - 1, '#f4fbff');
+  drawRipple(s, 30, x0 + 6, x1 - 6, '#a9d8f0');
+  return s;
+};
+const fan = (cx, cy, r) =>
+  new Img()
+    .e(cx, cy, r, r, H.d)
+    .e(cx, cy, r - 1.4, r - 1.4, H.dd)
+    .l(cx - r + 2, cy - r + 3, cx + r - 2, cy + r - 3, H.l)
+    .l(cx + r - 3, cy - r + 2, cx - r + 3, cy + r - 2, H.l)
+    .l(cx - r + 3, cy - r + 3, cx + r - 2, cy + r - 2, H.m)
+    .e(cx, cy, 1.5, 1.5, H.hi)
+    .outline();
+const drawRivets = (s, xs, y) => xs.forEach((x) => s.p(x, y, H.dd));
+O.lavaGear = (() => {
+  const hull = new Img()
+    .poly(
+      [
+        [2, 15],
+        [31, 15],
+        [27, 24],
+        [5, 24],
+      ],
+      H.m
+    )
+    .poly(
+      [
+        [2, 15],
+        [31, 15],
+        [30, 17],
+        [3, 17],
+      ],
+      H.hi
+    )
+    .poly(
+      [
+        [6, 17],
+        [27, 17],
+        [25, 19],
+        [8, 19],
+      ],
+      H.dd
+    )
+    .l(6, 22, 26, 22, H.d);
+  drawRivets(hull, [9, 15, 21], 21);
+  const windshield = new Img()
+    .poly(
+      [
+        [19, 15],
+        [23, 9],
+        [25, 9],
+        [24, 15],
+      ],
+      '#a9d3ee'
+    )
+    .l(23, 9, 25, 9, H.hi)
+    .outline();
+  return new Img()
+    .put(fan(8, 9, 7))
+    .put(ripples(3, 28))
+    .put(hull.outline())
+    .put(windshield);
+})();
+
+/** the Guy in the hovercraft, one sprite per direction */
+const hoverBody = (guy) => {
+  const s = upperBody(guy);
+  for (let y = 21; y < N; y++) for (let x = 0; x < N; x++) s.p(x, y, null);
+  return s;
+};
+const hoverEnd = (guy) => {
+  const hull = new Img()
+    .poly(
+      [
+        [2, 18],
+        [30, 18],
+        [26, 24],
+        [6, 24],
+      ],
+      H.m
+    )
+    .r(2, 18, 28, 2, H.hi)
+    .l(6, 22, 26, 22, H.d);
+  return {
+    back: new Img()
+      .poly(
+        [
+          [4, 16],
+          [28, 16],
+          [27, 20],
+          [5, 20],
+        ],
+        H.dd
+      )
+      .outline()
+      .put(hoverBody(guy))
+      .put(ripples(4, 27)),
+    hull,
+  };
+};
+O.hoverDown = (() => {
+  const { back, hull } = hoverEnd(O.guyDown);
+  return back.put(hull.r(7, 20, 3, 2, '#ffd65a').r(22, 20, 3, 2, '#ffd65a').outline());
+})();
+O.hoverUp = (() => {
+  const { back, hull } = hoverEnd(O.guyUp);
+  return back.put(hull.outline()).put(fan(15.5, 18, 6.5));
+})();
+O.hoverRight = (() => {
+  const sideFan = new Img()
+    .r(1, 4, 5, 13, H.m)
+    .r(1, 4, 1, 13, H.l)
+    .r(5, 4, 1, 13, H.d)
+    .r(2, 10, 3, 2, H.dd)
+    .l(3, 5, 3, 15, H.dd)
+    .outline();
+  const hull = new Img()
+    .poly(
+      [
+        [1, 18],
+        [31, 17],
+        [27, 24],
+        [4, 24],
+      ],
+      H.m
+    )
+    .poly(
+      [
+        [1, 18],
+        [31, 17],
+        [30, 19],
+        [2, 20],
+      ],
+      H.hi
+    )
+    .l(4, 22, 27, 22, H.d);
+  drawRivets(hull, [7, 13, 19, 25], 21);
+  return new Img()
+    .put(hoverBody(O.guyRight), 1, 0)
+    .put(sideFan)
+    .put(ripples(3, 28))
+    .put(hull.outline());
+})();
+O.hoverLeft = mirror(O.hoverRight);
+
 /** Conveyor belt: drawn running up, then turned */
 const turn = (m, k) => {
   let s = m;
@@ -1536,8 +1689,13 @@ const order = [
   T.iceTR,
   T.iceBL,
   T.iceBR,
+  O.lavaGear,
+  O.hoverDown,
+  O.hoverUp,
+  O.hoverLeft,
+  O.hoverRight,
 ];
-const sheet = new Img(6 * N, 10 * N);
+const sheet = new Img(6 * N, Math.ceil(order.length / 6) * N);
 order.forEach((t, i) => sheet.put(t, (i % 6) * N, Math.floor(i / 6) * N));
 encode(sheet, SHEET_PATH);
 
