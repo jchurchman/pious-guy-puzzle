@@ -1,36 +1,68 @@
-import { GEAR, KEY_COLOR } from 'src/constants';
+import { DIRECTION, GEAR, KEY_COLOR, TILE } from 'src/constants';
+import type { Direction } from 'src/types/direction';
 import type { Gear, KeyColor } from 'src/types/keys';
+import type { Tile } from 'src/types/tiles';
 
-/** Shown on a color's Keys, its Doors and in the panel. */
-export interface KeyArt {
-  readonly color: string;
-  /** A symbol per color, so Keys and Doors match without relying on color alone. */
-  readonly symbol: string;
+/** Width and height of every sprite, and of a Tile on the canvas. */
+export const TILE_SIZE_PX = 32;
+
+/** Where a sprite sits in sprites.png, counted in sprites from the top left. */
+export interface Sprite {
+  readonly column: number;
+  readonly row: number;
 }
 
-/** Shown on the Gear's Tile and in the panel. */
-export interface GearArt {
-  readonly color: string;
-  readonly symbol: string;
-}
-
-/** Shown on the Tool's Tile and in the panel. */
-export interface ToolArt {
-  readonly color: string;
-  readonly symbol: string;
-}
-
-export const KEY_ART: Readonly<Record<KeyColor, KeyArt>> = {
-  [KEY_COLOR.BLUE]: { color: '#1e63c6', symbol: '●' },
-  [KEY_COLOR.GREEN]: { color: '#2e8b3a', symbol: '■' },
-  [KEY_COLOR.RED]: { color: '#c62828', symbol: '▲' },
-  [KEY_COLOR.YELLOW]: { color: '#d6a400', symbol: '★' },
+/** Shown on the Tile and in the panel. */
+export const KEY_SPRITE: Readonly<Record<KeyColor, Sprite>> = {
+  [KEY_COLOR.BLUE]: { column: 1, row: 2 },
+  [KEY_COLOR.GREEN]: { column: 3, row: 2 },
+  [KEY_COLOR.RED]: { column: 0, row: 2 },
+  [KEY_COLOR.YELLOW]: { column: 2, row: 2 },
 };
 
-export const WATER_COLOR = '#2a9db5';
-
-export const GEAR_ART: Readonly<Record<Gear, GearArt>> = {
-  [GEAR.WATER]: { color: WATER_COLOR, symbol: '◎' },
+/** Shown on the Tile and in the panel. */
+export const GEAR_SPRITE: Readonly<Record<Gear, Sprite>> = {
+  [GEAR.WATER]: { column: 4, row: 2 },
 };
 
-export const DYNAMITE_ART: ToolArt = { color: '#c0392b', symbol: '¡' };
+/** Objects and Doors have see-through backgrounds, to be drawn over Stone Floor. */
+export const TILE_SPRITE: Readonly<Record<Tile, Sprite>> = {
+  [TILE.COLLECTIBLE]: { column: 4, row: 1 },
+  [TILE.DIRT_FLOOR]: { column: 2, row: 0 },
+  [TILE.DOOR_BLUE]: { column: 1, row: 3 },
+  [TILE.DOOR_GREEN]: { column: 3, row: 3 },
+  [TILE.DOOR_RED]: { column: 0, row: 3 },
+  [TILE.DOOR_YELLOW]: { column: 2, row: 3 },
+  [TILE.DYNAMITE]: { column: 5, row: 2 },
+  [TILE.EXIT]: { column: 2, row: 1 },
+  [TILE.FRACTURED_WALL]: { column: 5, row: 0 },
+  [TILE.GATE]: { column: 3, row: 1 },
+  [TILE.GRAVEL]: { column: 4, row: 0 },
+  [TILE.HINT]: { column: 5, row: 1 },
+  [TILE.KEY_BLUE]: KEY_SPRITE.blue,
+  [TILE.KEY_GREEN]: KEY_SPRITE.green,
+  [TILE.KEY_RED]: KEY_SPRITE.red,
+  [TILE.KEY_YELLOW]: KEY_SPRITE.yellow,
+  [TILE.STONE_FLOOR]: { column: 0, row: 0 },
+  [TILE.WALL]: { column: 1, row: 0 },
+  [TILE.WATER]: { column: 0, row: 1 },
+  [TILE.WATER_GEAR]: GEAR_SPRITE.water,
+};
+
+export const DIRT_BLOCK_SPRITE: Sprite = { column: 3, row: 0 };
+
+/** The Guy by the direction he faces; down is toward the Player. */
+export const GUY_SPRITE: Readonly<Record<Direction, Sprite>> = {
+  [DIRECTION.DOWN]: { column: 4, row: 3 },
+  [DIRECTION.LEFT]: { column: 0, row: 4 },
+  [DIRECTION.RIGHT]: { column: 1, row: 4 },
+  [DIRECTION.UP]: { column: 5, row: 3 },
+};
+
+/** The Guy crossing Water in his Water Gear. */
+export const GUY_ON_WATER_SPRITE: Readonly<Record<Direction, Sprite>> = {
+  [DIRECTION.DOWN]: { column: 2, row: 4 },
+  [DIRECTION.LEFT]: { column: 4, row: 4 },
+  [DIRECTION.RIGHT]: { column: 5, row: 4 },
+  [DIRECTION.UP]: { column: 3, row: 4 },
+};
