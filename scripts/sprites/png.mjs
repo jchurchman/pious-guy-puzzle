@@ -66,13 +66,13 @@ export function decode(path) {
   if (!header.subarray(8).equals(RGBA_FORMAT)) {
     throw new Error(`${path} must be saved as a plain 8-bit RGBA PNG`);
   }
-  const w = header.readUInt32BE(0);
-  const h = header.readUInt32BE(4);
+  const width = header.readUInt32BE(0);
+  const height = header.readUInt32BE(4);
   const rows = chunksToFilteredRows(chunks);
-  const rowBytes = w * BYTES_PER_PIXEL;
-  const data = Buffer.alloc(rowBytes * h);
+  const rowBytes = width * BYTES_PER_PIXEL;
+  const data = Buffer.alloc(rowBytes * height);
   const byteAt = makeByteAt(data, rowBytes);
-  for (let y = 0; y < h; y += 1) {
+  for (let y = 0; y < height; y += 1) {
     const rowStart = y * (rowBytes + 1);
     const predict = PREDICTORS[rows[rowStart]];
     for (let x = 0; x < rowBytes; x += 1) {
@@ -81,7 +81,7 @@ export function decode(path) {
       data[y * rowBytes + x] = rows[rowStart + 1 + x] + predicted;
     }
   }
-  return { data, h, w };
+  return { data, height, width };
 }
 
 function toChunk(type, data) {
@@ -94,12 +94,12 @@ function toChunk(type, data) {
 }
 
 /** Writes an image, as decode returns it, to an RGBA PNG. */
-export function encode({ data, h, w }, path) {
+export function encode({ data, height, width }, path) {
   const size = Buffer.alloc(8);
-  size.writeUInt32BE(w);
-  size.writeUInt32BE(h, 4);
-  const rowBytes = w * BYTES_PER_PIXEL;
-  const rows = Array.from({ length: h }, (_, y) =>
+  size.writeUInt32BE(width);
+  size.writeUInt32BE(height, 4);
+  const rowBytes = width * BYTES_PER_PIXEL;
+  const rows = Array.from({ length: height }, (_, y) =>
     Buffer.concat([UNFILTERED_ROW, data.subarray(y * rowBytes, (y + 1) * rowBytes)])
   );
   const file = Buffer.concat([
