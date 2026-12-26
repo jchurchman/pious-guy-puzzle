@@ -1,8 +1,8 @@
 code: RUIN
 name: Breaking Through
-hint 1: This is Dynamite. Step on a stick to carry it. Press E beside a Fractured Wall to use one.
-hint 2: This is a Fractured Wall. It blocks you like any wall, but Dynamite turns it to Gravel.
-hint 3: One stick blasts every Fractured Wall up, down, left and right of you, but not diagonally.
+hint 1: This is a Sledgehammer. Step on it to carry it. Press E beside a Fractured Wall to use it. Each one breaks after one use.
+hint 2: This is a Fractured Wall. It blocks you like any wall, but a Sledgehammer turns it to Gravel.
+hint 3: One swing breaks every Fractured Wall up, down, left and right of you, but not diagonally.
 
 ###########
 #@1!.2X.!.#

@@ -17,7 +17,7 @@ import { createServer } from 'vite';
 const SHOTS_FOLDER = 'shots';
 /** Long enough for the game to load and draw its first frames. */
 const LOAD_SETTLE_MS = 500;
-/** Longer than one move's slide (TICKS_PER_MOVE / TICKS_PER_SECOND = 200 ms) plus a frame. */
+/** Longer than one move (TICKS_PER_MOVE / TICKS_PER_SECOND = 200 ms) plus a frame. */
 const KEY_SETTLE_MS = 400;
 const VIEWPORT = { height: 600, width: 900 };
 

@@ -8,20 +8,20 @@ answers, in a universal theme that points to no specific religion.
 
 Built from scratch in plain TypeScript and HTML canvas, with no game engine and no UI framework.
 
-> **Status:** early prototype. The rules and the first Levels are playable; the art is
-> placeholder (flat colored Tiles with simple symbols) until the skin is designed.
+> **Status:** early prototype. The rules and the first Levels are playable; the
+> Tiles have their first real art, but the rest of the skin is still being designed.
 
 ## How to play
 
 Guide the Guy through each Level: gather every Collectible to open the Gate, then reach the Exit.
-Along the way you'll meet Keys and Doors, Water, Dynamite and more; Hint Tiles explain new ideas as
+Along the way you'll meet Keys and Doors, Water, Sledgehammers and more; Hint Tiles explain new ideas as
 they arrive, and the [glossary](GLOSSARY.md) defines them all. You see a 7×7 square around the Guy;
 the ring beyond it is dimmed by Fog.
 
 | Key                   | Action                            |
 | --------------------- | --------------------------------- |
 | Arrow keys or W A S D | Move                              |
-| E                     | Use a Tool (e.g. Dynamite)        |
+| E                     | Use a Tool (e.g. a Sledgehammer)  |
 | R                     | Restart the Level                 |
 | P or Space            | Pause and open settings           |
 | Enter                 | Continue after completing a Level |

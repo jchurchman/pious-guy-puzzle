@@ -1,4 +1,4 @@
-import { GEAR, KEY_COLOR, TICKS_PER_SECOND } from 'src/constants';
+import { GEAR, KEY_COLOR, TICKS_PER_SECOND, TILE } from 'src/constants';
 import { getKeyCount, hasGear } from 'src/rules/inventory';
 import {
   collectiblesRemainingToLabel,
@@ -11,8 +11,9 @@ import {
 import type { Snapshot } from 'src/types/game';
 import type { Gear, KeyColor } from 'src/types/keys';
 
-import { DYNAMITE_ART, GEAR_ART, KEY_ART } from './constants';
-import type { KeyArt, ToolArt } from './constants';
+import { GEAR_SPRITE, KEY_SPRITE, TILE_SPRITE } from './constants';
+import { createSpriteElement } from './sprites';
+import type { Sprite } from './constants';
 
 /** Key colors in the order the panel lists them. */
 export const KEY_COLORS: readonly KeyColor[] = Object.values(KEY_COLOR);
@@ -42,19 +43,16 @@ export interface KeyCountRows {
   readonly rows: readonly HTMLElement[];
 }
 
-function createCountRow(art: KeyArt | ToolArt): CountRow {
+function createCountRow(sprite: Sprite): CountRow {
   const row = document.createElement('li');
-  const symbol = document.createElement('span');
-  symbol.textContent = art.symbol;
-  symbol.style.color = art.color;
   const label = document.createElement('span');
-  row.append(symbol, ' ', label);
+  row.append(createSpriteElement(sprite), ' ', label);
   return { label, row };
 }
 
-/** One Inventory row per Key color: its symbol, then a count label. */
+/** One Inventory row per Key color: its sprite, then a count label. */
 export function createKeyCountRows(): KeyCountRows {
-  const entries = KEY_COLORS.map((color) => [color, createCountRow(KEY_ART[color])] as const);
+  const entries = KEY_COLORS.map((color) => [color, createCountRow(KEY_SPRITE[color])] as const);
   const labelEntries = entries.map(([color, countRow]) => [color, countRow.label] as const);
   return {
     labels: Object.fromEntries(labelEntries) as Record<KeyColor, HTMLElement>,
@@ -62,23 +60,20 @@ export function createKeyCountRows(): KeyCountRows {
   };
 }
 
-/** One hidden Inventory row per Gear: its symbol and name, shown while the Guy carries it. */
+/** One hidden Inventory row per Gear: its sprite and name, shown while the Guy carries it. */
 export function createGearRows(): Readonly<Record<Gear, HTMLElement>> {
   const entries = GEARS.map((gear) => {
     const row: HTMLElement = document.createElement('li');
-    const symbol = document.createElement('span');
-    symbol.textContent = GEAR_ART[gear].symbol;
-    symbol.style.color = GEAR_ART[gear].color;
-    row.append(symbol, ' ', GEAR_LABEL[gear]);
+    row.append(createSpriteElement(GEAR_SPRITE[gear]), ' ', GEAR_LABEL[gear]);
     row.hidden = true;
     return [gear, row] as const;
   });
   return Object.fromEntries(entries) as Record<Gear, HTMLElement>;
 }
 
-/** The Inventory row for Dynamite: its symbol, then a count label. */
+/** The Inventory row for Dynamite: its sprite, then a count label. */
 export function createDynamiteCountRow(): CountRow {
-  return createCountRow(DYNAMITE_ART);
+  return createCountRow(TILE_SPRITE[TILE.DYNAMITE]);
 }
 
 /** Touches the DOM only when the text changes. */

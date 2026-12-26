@@ -27,6 +27,7 @@ src/
 levels/          plain-text Level files (format and legend in levels/README.md) and their stored
                  completion input scripts (`*.moves.txt`)
 scripts/         developer tools run with Node, e.g. look.ts (screenshots the game)
+  sprites/       draws the sprite sheet, src/shell/sprites.png
 shots/           screenshots from `npm run look` (gitignored)
 index.html       the page the dev server and build start from
 .github/
