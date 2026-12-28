@@ -1015,3 +1015,128 @@ describe('using a Sledgehammer with the Use key', () => {
     expect(getSnapshot(advanceGame(game, null, true))).toEqual(getSnapshot(game));
   });
 });
+
+describe('sliding on Ice', () => {
+  const text = levelText('code: TEST', '', '########', '#@---..#', '########');
+
+  /** The Guy after entering the Ice and then running this many more Ticks with this input. */
+  function guyAfterEntering(ticks: number, direction: Direction | null = null) {
+    const entered = advanceGame(createGame(text), RIGHT);
+    return getSnapshot(advanceTicks(entered, holdFor(direction, ticks))).guy;
+  }
+
+  it('reports the Ice in the Level file', () => {
+    expect(getSnapshot(createGame(text)).tiles[1]?.[2]).toBe(TILE.ICE);
+  });
+
+  it('slides the Guy on, one Tile every 2 Ticks, with no direction held', () => {
+    expect(guyAfterEntering(1)).toEqual({ x: 2, y: 1 });
+    expect(guyAfterEntering(2)).toEqual({ x: 3, y: 1 });
+    expect(guyAfterEntering(4)).toEqual({ x: 4, y: 1 });
+  });
+
+  it('ends the slide on the first ordinary Tile', () => {
+    expect(guyAfterEntering(6)).toEqual({ x: 5, y: 1 });
+    expect(guyAfterEntering(20)).toEqual({ x: 5, y: 1 });
+  });
+
+  it('ignores a held direction until the slide ends', () => {
+    expect(guyAfterEntering(2, LEFT)).toEqual({ x: 3, y: 1 });
+    expect(guyAfterEntering(6, LEFT)).toEqual({ x: 5, y: 1 });
+  });
+
+  it('lets the Guy walk again 2 Ticks after the slide ends', () => {
+    expect(guyAfterEntering(7, LEFT)).toEqual({ x: 5, y: 1 });
+    expect(guyAfterEntering(8, LEFT)).toEqual({ x: 4, y: 1 });
+  });
+
+  it('reports the way the Guy is sliding, only while he slides', () => {
+    const entered = advanceGame(createGame(text), RIGHT);
+
+    expect(getSnapshot(entered).slide).toBe(RIGHT);
+    expect(getSnapshot(advanceTicks(entered, holdFor(null, 6))).slide).toBeUndefined();
+  });
+});
+
+describe('bouncing on Ice', () => {
+  /** A game one move into the Level, then run this many Ticks with no input. */
+  function afterMovingRight(row: string, ticks: number) {
+    const wall = '#'.repeat(row.length);
+    const game = advanceGame(createGame(levelText('code: TEST', '', wall, row, wall)), RIGHT);
+    return getSnapshot(advanceTicks(game, holdFor(null, ticks)));
+  }
+
+  it.each([
+    ['a Wall', '#@--#.#'],
+    ['a Fractured Wall', '#@--X.#'],
+    ['a locked Door', '#@--R.#'],
+    ['the closed Gate', '#@--=*#'],
+    ["the Level's edge", '#@--'],
+    ['a stopped Dirt Block', '#@--%#'],
+  ])('sends the Guy back the way he came off %s, at the same pace', (_, row) => {
+    expect(afterMovingRight(row, 2).guy).toEqual({ x: 3, y: 1 });
+    expect(afterMovingRight(row, 4).guy).toEqual({ x: 2, y: 1 });
+    expect(afterMovingRight(row, 4).slide).toBe(LEFT);
+    expect(afterMovingRight(row, 6).guy).toEqual({ x: 1, y: 1 });
+    expect(afterMovingRight(row, 6).slide).toBeUndefined();
+  });
+
+  it('opens a Door the Guy carries the Key to, ending the slide there', () => {
+    const text = levelText('code: TEST', '', '#######', '#r@--R#', '#######');
+    const atKey = advanceGame(createGame(text), LEFT);
+    const onIce = advanceTicks(atKey, holdFor(RIGHT, 2 * TICKS_PER_MOVE));
+
+    const snapshot = getSnapshot(advanceTicks(onIce, holdFor(null, 4)));
+
+    expect(snapshot.guy).toEqual({ x: 5, y: 1 });
+    expect(snapshot.inventory.keys.red).toBe(0);
+  });
+
+  it('pushes a Dirt Block the sliding Guy reaches', () => {
+    const snapshot = afterMovingRight('#@--%.#', 4);
+
+    expect(snapshot.guy).toEqual({ x: 4, y: 1 });
+    expect(snapshot.dirtBlocks).toEqual([{ x: 5, y: 1 }]);
+    expect(snapshot.slide).toBeUndefined();
+  });
+
+  it("can't push a Dirt Block onto Ice", () => {
+    const snapshot = afterMovingRight('#@%-.#', 0);
+
+    expect(snapshot.guy).toEqual({ x: 1, y: 1 });
+    expect(snapshot.dirtBlocks).toEqual([{ x: 2, y: 1 }]);
+  });
+
+  it('drowns a Guy who slides into Water', () => {
+    expect(afterMovingRight('#@-~#', 2).deathReason).toBe(DEATH_REASON.DROWNED);
+  });
+
+  it('collects what lies on the Tile the slide ends on', () => {
+    expect(afterMovingRight('#@-*#', 2).collectiblesRemaining).toBe(0);
+  });
+});
+
+describe('Ice Gear', () => {
+  const text = levelText('code: TEST', '', '########', '#@$--#.#', '########');
+
+  function atGear(): Game {
+    return advanceGame(createGame(text), RIGHT);
+  }
+
+  it('is picked up, leaving Stone Floor', () => {
+    const snapshot = getSnapshot(atGear());
+
+    expect(snapshot.inventory.gear[GEAR.ICE]).toBe(true);
+    expect(snapshot.tiles[1]?.[2]).toBe(STONE_FLOOR);
+  });
+
+  it('lets the Guy walk on Ice at his usual pace, stopping when he likes', () => {
+    const onIce = advanceTicks(atGear(), holdFor(RIGHT, TICKS_PER_MOVE));
+
+    expect(getSnapshot(onIce).guy).toEqual({ x: 3, y: 1 });
+    expect(getSnapshot(onIce).slide).toBeUndefined();
+    expect(getSnapshot(advanceTicks(onIce, holdFor(null, 20))).guy).toEqual({ x: 3, y: 1 });
+    expect(getSnapshot(advanceTicks(onIce, holdFor(RIGHT, 3))).guy).toEqual({ x: 3, y: 1 });
+    expect(getSnapshot(advanceTicks(onIce, holdFor(RIGHT, 4))).guy).toEqual({ x: 4, y: 1 });
+  });
+});

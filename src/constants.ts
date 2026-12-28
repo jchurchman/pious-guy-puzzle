@@ -22,8 +22,9 @@ export const GAME_STATUS = {
   PLAYING: 'playing',
 } as const;
 
-/** Each Gear makes one kind of Hazard safe for the rest of the Level. */
+/** Each Gear lets the Guy walk on one kind of ground for the rest of the Level. */
 export const GEAR = {
+  ICE: 'ice',
   WATER: 'water',
 } as const;
 
@@ -44,6 +45,9 @@ export const LEVEL_AFTER = {
 /** Holding a direction moves the Guy at most one Tile per this many Ticks. */
 export const TICKS_PER_MOVE = 4;
 
+/** A Guy sliding on Ice moves one Tile per this many Ticks. */
+export const TICKS_PER_SLIDE = 2;
+
 export const TICKS_PER_SECOND = 20;
 
 export const TILE = {
@@ -58,6 +62,8 @@ export const TILE = {
   GATE: 'gate',
   GRAVEL: 'gravel',
   HINT: 'hint',
+  ICE: 'ice',
+  ICE_GEAR: 'ice-gear',
   KEY_BLUE: 'key-blue',
   KEY_GREEN: 'key-green',
   KEY_RED: 'key-red',

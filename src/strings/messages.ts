@@ -33,6 +33,7 @@ export const DEATH_MESSAGE: Readonly<Record<DeathReason, string>> = {
 
 /** The side panel's Inventory line for a Gear the Guy carries. */
 export const GEAR_LABEL: Readonly<Record<Gear, string>> = {
+  [GEAR.ICE]: 'Ice Boots',
   [GEAR.WATER]: 'Water Gear',
 };
 

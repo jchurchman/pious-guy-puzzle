@@ -5,6 +5,7 @@ import {
   GEAR,
   TICKS_PER_MOVE,
   TICKS_PER_SECOND,
+  TICKS_PER_SLIDE,
   TILE,
   TIMER_MODE,
 } from 'src/constants';
@@ -16,7 +17,7 @@ import type { Position } from 'src/types/position';
 import type { Tile } from 'src/types/tiles';
 import type { TimerMode } from 'src/types/timerMode';
 
-import { positionToNeighbour } from './direction';
+import { directionToOpposite, positionToNeighbour } from './direction';
 import {
   createInventory,
   getKeyCount,
@@ -26,7 +27,7 @@ import {
   inventoryToInventoryWithSledgehammerChange,
 } from './inventory';
 import { levelTextToLevel } from './level';
-import { doorTileToKeyColor, keyTileToKeyColor } from './tiles';
+import { doorTileToKeyColor, keyTileToKeyColor, tileToGear } from './tiles';
 import { getVision } from './vision';
 import type { Hint } from './types';
 
@@ -42,6 +43,8 @@ export interface Game {
   readonly levelName: string | undefined;
   /** Ticks left before the Guy may move again; 0 means he may move this Tick. */
   readonly moveCooldown: number;
+  /** The way the Guy is sliding on Ice; undefined while he is not. */
+  readonly slide: Direction | undefined;
   readonly status: GameStatus;
   readonly tiles: readonly (readonly Tile[])[];
   /** The Level's Time Limit in Ticks, which Countdown mode counts down from. */
@@ -60,6 +63,7 @@ export function createGame(levelText: string, timerMode: TimerMode = TIMER_MODE.
     inventory: createInventory(),
     levelName: level.name,
     moveCooldown: 0,
+    slide: undefined,
     status: GAME_STATUS.NOT_STARTED,
     tiles: level.tiles,
     timeLimitTicks: level.timeLimitSeconds * TICKS_PER_SECOND,
@@ -91,7 +95,7 @@ function isEnterable(game: Game, tile: Tile): boolean {
 function isObjectOnStoneFloor(tile: Tile): boolean {
   return (
     tile === TILE.COLLECTIBLE ||
-    tile === TILE.WATER_GEAR ||
+    tileToGear(tile) !== undefined ||
     tile === TILE.SLEDGEHAMMER ||
     tile === TILE.HINT ||
     keyTileToKeyColor(tile) !== undefined
@@ -107,7 +111,7 @@ function tileToTileAfterEntering(tile: Tile): Tile {
     tile === TILE.DIRT_FLOOR ||
     tile === TILE.COLLECTIBLE ||
     tile === TILE.GATE ||
-    tile === TILE.WATER_GEAR ||
+    tileToGear(tile) !== undefined ||
     tile === TILE.SLEDGEHAMMER ||
     keyTileToKeyColor(tile) !== undefined ||
     doorTileToKeyColor(tile) !== undefined;
@@ -119,8 +123,9 @@ function tileToTileAfterEntering(tile: Tile): Tile {
  * Gear for a Gear Tile, and one Sledgehammer more for a Sledgehammer.
  */
 function inventoryToInventoryAfterEntering(inventory: Inventory, tile: Tile): Inventory {
-  if (tile === TILE.WATER_GEAR) {
-    return inventoryToInventoryWithGear(inventory, GEAR.WATER);
+  const gear = tileToGear(tile);
+  if (gear !== undefined) {
+    return inventoryToInventoryWithGear(inventory, gear);
   }
   if (tile === TILE.SLEDGEHAMMER) {
     return inventoryToInventoryWithSledgehammerChange(inventory, 1);
@@ -146,24 +151,69 @@ function countCollectibles(tiles: Game['tiles']): number {
   return tiles.flat().filter((tile) => tile === TILE.COLLECTIBLE).length;
 }
 
+/** The way the Guy goes on sliding after a step onto a Tile; undefined if he stops there. */
+function getSlideAfterEntering(
+  inventory: Inventory,
+  tile: Tile,
+  direction: Direction
+): Direction | undefined {
+  return tile === TILE.ICE && !hasGear(inventory, GEAR.ICE) ? direction : undefined;
+}
+
 /**
- * Moves the Guy one Tile, unless a wall, a locked Door, the closed Gate or the Level's edge is in
- * the way. Either way the move is spent: he waits out TICKS_PER_MOVE before he can try again.
+ * The game after the Guy steps one Tile, or undefined if a wall, a locked Door, the closed Gate, a
+ * stopped Dirt Block or the Level's edge is in the way. A step onto Ice, or one made while
+ * sliding, takes TICKS_PER_SLIDE; any other takes TICKS_PER_MOVE.
  */
-function moveGuy(game: Game, direction: Direction): Game {
+function gameToGameAfterStep(game: Game, direction: Direction): Game | undefined {
   const target = positionToNeighbour(game.guy, direction);
   const targetTile = getTileAt(game, target);
-  const spent = { ...game, moveCooldown: TICKS_PER_MOVE - 1 };
   if (targetTile === undefined || !isEnterable(game, targetTile)) {
-    return spent;
+    return undefined;
   }
-  const pushed = gameToGameAfterPush(spent, target, direction);
+  const pushed = gameToGameAfterPush(game, target, direction);
   if (pushed === undefined) {
-    return spent;
+    return undefined;
   }
   const tiles = replaceTileAt(pushed.tiles, target, tileToTileAfterEntering(targetTile));
   const inventory = inventoryToInventoryAfterEntering(game.inventory, targetTile);
-  return gameToGameAfterEntering({ ...pushed, guy: target, inventory, tiles }, targetTile);
+  const slide = getSlideAfterEntering(inventory, targetTile, direction);
+  const isSlideStep = slide !== undefined || game.slide !== undefined;
+  const moveCooldown = (isSlideStep ? TICKS_PER_SLIDE : TICKS_PER_MOVE) - 1;
+  return gameToGameAfterEntering(
+    { ...pushed, guy: target, inventory, moveCooldown, slide, tiles },
+    targetTile
+  );
+}
+
+/** Walks the Guy one Tile. A blocked move is still spent: he waits before he can try again. */
+function moveGuy(game: Game, direction: Direction): Game {
+  return gameToGameAfterStep(game, direction) ?? { ...game, moveCooldown: TICKS_PER_MOVE - 1 };
+}
+
+/** Slides the Guy one Tile on, or back the way he came if he is blocked. */
+function slideGuy(game: Game, direction: Direction): Game {
+  return (
+    gameToGameAfterStep(game, direction) ??
+    gameToGameAfterStep(game, directionToOpposite(direction)) ?? {
+      ...game,
+      moveCooldown: TICKS_PER_SLIDE - 1,
+    }
+  );
+}
+
+/**
+ * The game after the Guy's part of a Tick: he waits out his last move, slides, or walks the way
+ * held. A slide ignores the held direction.
+ */
+function gameToGameAfterMovement(game: Game, direction: Direction | null): Game {
+  if (game.moveCooldown > 0) {
+    return { ...game, moveCooldown: game.moveCooldown - 1 };
+  }
+  if (game.slide !== undefined) {
+    return slideGuy(game, game.slide);
+  }
+  return direction === null ? game : moveGuy(game, direction);
 }
 
 function isSamePosition(a: Position, b: Position): boolean {
@@ -246,11 +296,7 @@ export function advanceGame(
   }
   const playing = { ...game, elapsedTicks: game.elapsedTicks + 1, status: GAME_STATUS.PLAYING };
   const used = isUsePressed ? gameToGameAfterUsingSledgehammer(playing) : playing;
-  const moved =
-    direction === null || used.moveCooldown > 0
-      ? { ...used, moveCooldown: Math.max(0, used.moveCooldown - 1) }
-      : moveGuy(used, direction);
-  return gameToGameAfterTimeCheck(moved);
+  return gameToGameAfterTimeCheck(gameToGameAfterMovement(used, direction));
 }
 
 function getCardinalNeighbours(position: Position): Position[] {
@@ -316,6 +362,7 @@ export function getSnapshot(game: Game): Snapshot {
     levelName: game.levelName,
     remainingTicks:
       game.timerMode === TIMER_MODE.COUNTDOWN ? game.timeLimitTicks - game.elapsedTicks : undefined,
+    slide: game.slide,
     status: game.status,
     tiles: getTilesSeen(game),
     vision: getVision(game.tiles, game.guy),

@@ -3,7 +3,7 @@ import type { Gear, Inventory, KeyColor } from 'src/types/keys';
 
 export function createInventory(): Inventory {
   return {
-    gear: { [GEAR.WATER]: false },
+    gear: { [GEAR.ICE]: false, [GEAR.WATER]: false },
     keys: {
       [KEY_COLOR.BLUE]: 0,
       [KEY_COLOR.GREEN]: 0,

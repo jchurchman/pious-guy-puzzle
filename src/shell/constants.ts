@@ -22,6 +22,7 @@ export const KEY_SPRITE: Readonly<Record<KeyColor, Sprite>> = {
 
 /** Shown on the Tile and in the panel. */
 export const GEAR_SPRITE: Readonly<Record<Gear, Sprite>> = {
+  [GEAR.ICE]: { column: 1, row: 6 },
   [GEAR.WATER]: { column: 4, row: 2 },
 };
 
@@ -38,6 +39,8 @@ export const TILE_SPRITE: Readonly<Record<Tile, Sprite>> = {
   [TILE.GATE]: { column: 3, row: 1 },
   [TILE.GRAVEL]: { column: 4, row: 0 },
   [TILE.HINT]: { column: 5, row: 1 },
+  [TILE.ICE]: { column: 4, row: 5 },
+  [TILE.ICE_GEAR]: GEAR_SPRITE.ice,
   [TILE.KEY_BLUE]: KEY_SPRITE.blue,
   [TILE.KEY_GREEN]: KEY_SPRITE.green,
   [TILE.KEY_RED]: KEY_SPRITE.red,

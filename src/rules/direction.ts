@@ -9,6 +9,17 @@ const STEP_BY_DIRECTION: Readonly<Record<Direction, Position>> = {
   [DIRECTION.UP]: { x: 0, y: -1 },
 };
 
+const OPPOSITE_DIRECTION: Readonly<Record<Direction, Direction>> = {
+  [DIRECTION.DOWN]: DIRECTION.UP,
+  [DIRECTION.LEFT]: DIRECTION.RIGHT,
+  [DIRECTION.RIGHT]: DIRECTION.LEFT,
+  [DIRECTION.UP]: DIRECTION.DOWN,
+};
+
+export function directionToOpposite(direction: Direction): Direction {
+  return OPPOSITE_DIRECTION[direction];
+}
+
 export function positionToNeighbour(position: Position, direction: Direction): Position {
   const step = STEP_BY_DIRECTION[direction];
   return { x: position.x + step.x, y: position.y + step.y };
