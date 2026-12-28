@@ -1,11 +1,10 @@
 import { GEAR, KEY_COLOR, TICKS_PER_SECOND, TILE } from 'src/constants';
 import { getKeyCount, hasGear } from 'src/rules/inventory';
 import {
-  collectiblesRemainingToLabel,
-  GEAR_LABEL,
+  gearToLabel,
   keyCountToLabel,
-  levelNumberToLabel,
-  secondsToTimeLabel,
+  levelNumberToCounterText,
+  MESSAGES,
   sledgehammerCountToLabel,
 } from 'src/strings/messages';
 import type { Snapshot } from 'src/types/game';
@@ -16,64 +15,95 @@ import { createSpriteElement } from './sprites';
 import type { Sprite } from './constants';
 
 /** Key colors in the order the panel lists them. */
-export const KEY_COLORS: readonly KeyColor[] = Object.values(KEY_COLOR);
+const KEY_COLORS: readonly KeyColor[] = Object.values(KEY_COLOR);
 
 /** Gear in the order the panel lists it. */
-export const GEARS: readonly Gear[] = Object.values(GEAR);
+const GEARS: readonly Gear[] = Object.values(GEAR);
 
-export interface PanelElements {
-  readonly collectiblesLabel: HTMLElement;
-  readonly gearRows: Readonly<Record<Gear, HTMLElement>>;
-  readonly hintLabel: HTMLElement;
-  readonly keyCountLabels: Readonly<Record<KeyColor, HTMLElement>>;
-  readonly levelLabel: HTMLElement;
-  readonly sledgehammerCountLabel: HTMLElement;
-  readonly timeLabel: HTMLElement;
+/** An Inventory slot: one Tile-sized place for one kind of object. */
+interface Slot {
+  /** How many are held, shown in the corner when more than one. */
+  readonly count: HTMLElement;
+  readonly element: HTMLElement;
 }
 
-/** An Inventory row and the label inside it that shows a count. */
-export interface CountRow {
-  readonly label: HTMLElement;
-  readonly row: HTMLElement;
+export interface Panel {
+  readonly collectibles: HTMLElement;
+  readonly gearSlots: Readonly<Record<Gear, Slot>>;
+  readonly hint: HTMLElement;
+  readonly keySlots: Readonly<Record<KeyColor, Slot>>;
+  readonly level: HTMLElement;
+  readonly sledgehammerSlot: Slot;
+  readonly stats: HTMLElement;
+  readonly time: HTMLElement;
 }
 
-/** The Inventory rows for Keys, in KEY_COLORS order, and each row's count label by color. */
-export interface KeyCountRows {
-  readonly labels: Readonly<Record<KeyColor, HTMLElement>>;
-  readonly rows: readonly HTMLElement[];
+function createSlot(sprite: Sprite): Slot {
+  const element = document.createElement('span');
+  element.className = 'slot';
+  element.setAttribute('role', 'img');
+  const count = document.createElement('span');
+  count.className = 'slot-count';
+  element.append(createSpriteElement(sprite), count);
+  return { count, element };
 }
 
-function createCountRow(sprite: Sprite): CountRow {
-  const row = document.createElement('li');
-  const label = document.createElement('span');
-  row.append(createSpriteElement(sprite), ' ', label);
-  return { label, row };
+function createSlots<Kind extends string>(
+  kinds: readonly Kind[],
+  sprites: Readonly<Record<Kind, Sprite>>
+): Readonly<Record<Kind, Slot>> {
+  const entries = kinds.map((kind) => [kind, createSlot(sprites[kind])] as const);
+  return Object.fromEntries(entries) as Record<Kind, Slot>;
 }
 
-/** One Inventory row per Key color: its sprite, then a count label. */
-export function createKeyCountRows(): KeyCountRows {
-  const entries = KEY_COLORS.map((color) => [color, createCountRow(KEY_SPRITE[color])] as const);
-  const labelEntries = entries.map(([color, countRow]) => [color, countRow.label] as const);
-  return {
-    labels: Object.fromEntries(labelEntries) as Record<KeyColor, HTMLElement>,
-    rows: entries.map(([, countRow]) => countRow.row),
-  };
+function writeText(root: ParentNode, selector: string, text: string): void {
+  const element = root.querySelector(selector);
+  if (element !== null) {
+    element.textContent = text;
+  }
 }
 
-/** One hidden Inventory row per Gear: its sprite and name, shown while the Guy carries it. */
-export function createGearRows(): Readonly<Record<Gear, HTMLElement>> {
-  const entries = GEARS.map((gear) => {
-    const row: HTMLElement = document.createElement('li');
-    row.append(createSpriteElement(GEAR_SPRITE[gear]), ' ', GEAR_LABEL[gear]);
-    row.hidden = true;
-    return [gear, row] as const;
-  });
-  return Object.fromEntries(entries) as Record<Gear, HTMLElement>;
+function writePanelHeadings(root: ParentNode): void {
+  writeText(root, '#level-heading', MESSAGES.LEVEL);
+  writeText(root, '#time-heading', MESSAGES.TIME);
+  writeText(root, '#collectibles-heading', MESSAGES.COLLECTIBLES_NEEDED);
+  writeText(root, '#carried-heading', MESSAGES.CARRIED);
+  writeText(root, '#tools-heading', MESSAGES.TOOLS);
 }
 
-/** The Inventory row for Sledgehammers: its sprite, then a count label. */
-export function createSledgehammerCountRow(): CountRow {
-  return createCountRow(TILE_SPRITE[TILE.SLEDGEHAMMER]);
+/**
+ * Writes the panel's headings and fills its Inventory grids with empty slots. Undefined when the
+ * page lacks one of the panel's elements.
+ */
+export function createPanel(root: ParentNode): Panel | undefined {
+  const collectibles = root.querySelector<HTMLElement>('#collectibles-value');
+  const hint = root.querySelector<HTMLElement>('#hint');
+  const level = root.querySelector<HTMLElement>('#level-value');
+  const stats = root.querySelector<HTMLElement>('#stats');
+  const time = root.querySelector<HTMLElement>('#time-value');
+  const carried = root.querySelector<HTMLElement>('#carried');
+  const tools = root.querySelector<HTMLElement>('#tools');
+  if (
+    collectibles === null ||
+    hint === null ||
+    level === null ||
+    stats === null ||
+    time === null ||
+    carried === null ||
+    tools === null
+  ) {
+    return undefined;
+  }
+  writePanelHeadings(root);
+  const keySlots = createSlots(KEY_COLORS, KEY_SPRITE);
+  const gearSlots = createSlots(GEARS, GEAR_SPRITE);
+  const sledgehammerSlot = createSlot(TILE_SPRITE[TILE.SLEDGEHAMMER]);
+  carried.append(
+    ...KEY_COLORS.map((color) => keySlots[color].element),
+    ...GEARS.map((gear) => gearSlots[gear].element)
+  );
+  tools.append(sledgehammerSlot.element);
+  return { collectibles, gearSlots, hint, keySlots, level, sledgehammerSlot, stats, time };
 }
 
 /** Touches the DOM only when the text changes. */
@@ -81,6 +111,34 @@ function setText(element: HTMLElement, text: string): void {
   if (element.textContent !== text) {
     element.textContent = text;
   }
+}
+
+function drawSlot({ count, element }: Slot, heldCount: number, label: string): void {
+  element.classList.toggle('slot-empty', heldCount === 0);
+  setText(count, heldCount > 1 ? String(heldCount) : '');
+  if (element.getAttribute('aria-label') !== label) {
+    element.setAttribute('aria-label', label);
+  }
+}
+
+function drawInventory(panel: Panel, { inventory }: Snapshot): void {
+  for (const color of KEY_COLORS) {
+    const keyCount = getKeyCount(inventory, color);
+    drawSlot(panel.keySlots[color], keyCount, keyCountToLabel(color, keyCount));
+  }
+  for (const gear of GEARS) {
+    const carried = hasGear(inventory, gear);
+    drawSlot(panel.gearSlots[gear], Number(carried), gearToLabel(gear, carried));
+  }
+  const { sledgehammers } = inventory;
+  drawSlot(panel.sledgehammerSlot, sledgehammers, sledgehammerCountToLabel(sledgehammers));
+}
+
+/** While the Guy stands on a Hint Tile, the Hint takes the stats block's place. */
+function drawHint(panel: Panel, hint: string | undefined): void {
+  setText(panel.hint, hint ?? '');
+  panel.hint.hidden = hint === undefined;
+  panel.stats.style.visibility = hint === undefined ? 'visible' : 'hidden';
 }
 
 /**
@@ -93,19 +151,11 @@ function getShownSeconds(snapshot: Snapshot): number {
     : Math.ceil(snapshot.remainingTicks / TICKS_PER_SECOND);
 }
 
-/** Writes the side panel's text. levelNumber is the Level's position in the Level Sequence. */
-export function drawPanel(panel: PanelElements, snapshot: Snapshot, levelNumber: number): void {
-  setText(panel.levelLabel, levelNumberToLabel(levelNumber, snapshot.levelName));
-  setText(panel.collectiblesLabel, collectiblesRemainingToLabel(snapshot.collectiblesRemaining));
-  setText(panel.timeLabel, secondsToTimeLabel(getShownSeconds(snapshot)));
-  for (const color of KEY_COLORS) {
-    const keyCount = getKeyCount(snapshot.inventory, color);
-    setText(panel.keyCountLabels[color], keyCountToLabel(color, keyCount));
-  }
-  for (const gear of GEARS) {
-    panel.gearRows[gear].hidden = !hasGear(snapshot.inventory, gear);
-  }
-  setText(panel.sledgehammerCountLabel, sledgehammerCountToLabel(snapshot.inventory.sledgehammers));
-  setText(panel.hintLabel, snapshot.hint ?? '');
-  panel.hintLabel.hidden = snapshot.hint === undefined;
+/** Writes the side panel. levelNumber is the Level's position in the Level Sequence. */
+export function drawPanel(panel: Panel, snapshot: Snapshot, levelNumber: number): void {
+  setText(panel.level, levelNumberToCounterText(levelNumber, snapshot.levelName));
+  setText(panel.collectibles, String(snapshot.collectiblesRemaining));
+  setText(panel.time, String(getShownSeconds(snapshot)));
+  drawInventory(panel, snapshot);
+  drawHint(panel, snapshot.hint);
 }

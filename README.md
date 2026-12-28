@@ -26,6 +26,8 @@ the ring beyond it is dimmed by Fog.
 | P or Space            | Pause and open settings           |
 | Enter                 | Continue after completing a Level |
 
+The side panel also has Pause, Use and Restart buttons, which do what P, E and R do.
+
 Completing a Level shows the next Level's four-letter **Level Code**; enter it from the pause
 screen to jump back there later. Choose **Casual** (time counts up) or **Countdown** (beat the
 Level's Time Limit) as your Timer Mode. Best Times are kept in your browser.
