@@ -84,11 +84,11 @@ Soft ground the Guy walks on, which turns to Stone Floor the moment he enters it
 _Avoid_: Mud, soil
 
 **Gravel**:
-Loose ground the Guy walks on normally and that never changes, but which stops a pushed Dirt Block. Dynamite turns Fractured Walls into Gravel.
+Loose ground the Guy walks on normally and that never changes, but which stops a pushed Dirt Block. A Sledgehammer turns Fractured Walls into Gravel.
 _Avoid_: Rubble, stones
 
 **Fractured Wall**:
-A cracked wall that blocks the Guy and Dirt Blocks like any wall, until Dynamite turns it to Gravel.
+A cracked wall that blocks the Guy and Dirt Blocks like any wall, until a Sledgehammer turns it to Gravel.
 _Avoid_: Cracked wall, breakable wall, rubble
 
 **Hazard**:
@@ -110,9 +110,9 @@ _Avoid_: Flippers, boat
 An object the Guy picks up and uses on purpose with the Use key, used up by each use (unlike Gear, which works by itself for the rest of the Level). Using a Tool costs no move.
 _Avoid_: Item, power-up, weapon
 
-**Dynamite**:
-A Tool. Each stick, used with a Fractured Wall up, down, left or right of the Guy, turns every such Fractured Wall into Gravel. Picking a stick up leaves Stone Floor behind.
-_Avoid_: Bomb, explosive, TNT
+**Sledgehammer**:
+A Tool. Each one, used with a Fractured Wall up, down, left or right of the Guy, turns every such Fractured Wall into Gravel. Picking one up leaves Stone Floor behind.
+_Avoid_: Dynamite, hammer, mallet
 
 **Use key**:
 The key (E) the Player presses to use a Tool. Pressing it when the Tool has nothing to act on, or with none carried, does nothing. It does not Start a Level.
@@ -135,7 +135,7 @@ A Tile that shows a short authored message while the Guy stands on it, used to t
 _Avoid_: Sign, tip, clue
 
 **Inventory**:
-The Keys (with counts), Gear and sticks of Dynamite (with a count) the Guy is carrying in the current Level.
+The Keys (with counts), Gear and Sledgehammers (with a count) the Guy is carrying in the current Level.
 _Avoid_: Items, bag
 
 **Death**:

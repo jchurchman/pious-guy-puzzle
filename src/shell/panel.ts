@@ -2,11 +2,11 @@ import { GEAR, KEY_COLOR, TICKS_PER_SECOND, TILE } from 'src/constants';
 import { getKeyCount, hasGear } from 'src/rules/inventory';
 import {
   collectiblesRemainingToLabel,
-  dynamiteCountToLabel,
   GEAR_LABEL,
   keyCountToLabel,
   levelNumberToLabel,
   secondsToTimeLabel,
+  sledgehammerCountToLabel,
 } from 'src/strings/messages';
 import type { Snapshot } from 'src/types/game';
 import type { Gear, KeyColor } from 'src/types/keys';
@@ -23,11 +23,11 @@ export const GEARS: readonly Gear[] = Object.values(GEAR);
 
 export interface PanelElements {
   readonly collectiblesLabel: HTMLElement;
-  readonly dynamiteCountLabel: HTMLElement;
   readonly gearRows: Readonly<Record<Gear, HTMLElement>>;
   readonly hintLabel: HTMLElement;
   readonly keyCountLabels: Readonly<Record<KeyColor, HTMLElement>>;
   readonly levelLabel: HTMLElement;
+  readonly sledgehammerCountLabel: HTMLElement;
   readonly timeLabel: HTMLElement;
 }
 
@@ -71,9 +71,9 @@ export function createGearRows(): Readonly<Record<Gear, HTMLElement>> {
   return Object.fromEntries(entries) as Record<Gear, HTMLElement>;
 }
 
-/** The Inventory row for Dynamite: its sprite, then a count label. */
-export function createDynamiteCountRow(): CountRow {
-  return createCountRow(TILE_SPRITE[TILE.DYNAMITE]);
+/** The Inventory row for Sledgehammers: its sprite, then a count label. */
+export function createSledgehammerCountRow(): CountRow {
+  return createCountRow(TILE_SPRITE[TILE.SLEDGEHAMMER]);
 }
 
 /** Touches the DOM only when the text changes. */
@@ -105,7 +105,7 @@ export function drawPanel(panel: PanelElements, snapshot: Snapshot, levelNumber:
   for (const gear of GEARS) {
     panel.gearRows[gear].hidden = !hasGear(snapshot.inventory, gear);
   }
-  setText(panel.dynamiteCountLabel, dynamiteCountToLabel(snapshot.inventory.dynamite));
+  setText(panel.sledgehammerCountLabel, sledgehammerCountToLabel(snapshot.inventory.sledgehammers));
   setText(panel.hintLabel, snapshot.hint ?? '');
   panel.hintLabel.hidden = snapshot.hint === undefined;
 }

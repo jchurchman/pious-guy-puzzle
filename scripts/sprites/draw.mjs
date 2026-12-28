@@ -526,7 +526,6 @@ cutouts.waterGear = (() => {
   return sprite.drawPicture(oar);
 })();
 
-/** Sledgehammer (rules name: Dynamite) */
 cutouts.sledgehammer = (() => {
   const sprite = new Picture();
   sprite

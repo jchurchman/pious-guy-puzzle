@@ -47,7 +47,7 @@ not set in the file.
 | `G`       | Green Door                    |
 | `~`       | Water                         |
 | `^`       | Water Gear                    |
-| `!`       | Dynamite                      |
+| `!`       | Sledgehammer                  |
 | `0`–`9`   | Hint Tile (Stone Floor)       |
 | `%`       | Dirt Block (on Stone Floor)   |
 

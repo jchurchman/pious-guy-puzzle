@@ -29,9 +29,9 @@ import {
   getGuyDrawPosition,
 } from './motion';
 import {
-  createDynamiteCountRow,
   createGearRows,
   createKeyCountRows,
+  createSledgehammerCountRow,
   drawPanel,
   GEARS,
 } from './panel';
@@ -142,11 +142,11 @@ if (
   newBestTime.textContent = MESSAGES.NEW_BEST_TIME;
   const keyCountRows = createKeyCountRows();
   const gearRows = createGearRows();
-  const dynamiteCountRow = createDynamiteCountRow();
+  const sledgehammerCountRow = createSledgehammerCountRow();
   inventoryList.append(
     ...keyCountRows.rows,
     ...GEARS.map((gear) => gearRows[gear]),
-    dynamiteCountRow.row
+    sledgehammerCountRow.row
   );
   const input = makeKeyboardInput(window);
   const pause = makePauseControl(
@@ -229,11 +229,11 @@ if (
       drawPanel(
         {
           collectiblesLabel,
-          dynamiteCountLabel: dynamiteCountRow.label,
           gearRows,
           hintLabel,
           keyCountLabels: keyCountRows.labels,
           levelLabel,
+          sledgehammerCountLabel: sledgehammerCountRow.label,
           timeLabel,
         },
         snapshot,
