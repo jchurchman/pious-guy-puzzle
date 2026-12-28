@@ -25,13 +25,13 @@ export interface KeyboardInput {
   readonly pressRestart: () => void;
   /** Does what pressing the Use key does. */
   readonly pressUse: () => void;
-  /** Whether any key was pressed since the last call; holding a key down counts once. */
+  /** Whether any key, Use or Restart was pressed since the last call; holding counts once. */
   readonly takeAnyPress: () => boolean;
   /** The direction to feed the next Tick, or null. Clears any tap made since the last call. */
   readonly takeDirection: () => Direction | null;
   /** Whether Restart was pressed since the last call. */
   readonly takeRestart: () => boolean;
-  /** Whether the Use key was pressed since the last call; holding it down counts once. */
+  /** Whether Use was pressed since the last call; holding the key down counts once. */
   readonly takeUse: () => boolean;
 }
 

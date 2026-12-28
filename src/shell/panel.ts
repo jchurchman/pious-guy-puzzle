@@ -73,7 +73,7 @@ function writePanelHeadings(root: ParentNode): void {
 
 /**
  * Writes the panel's headings and fills its Inventory grids with empty slots. Undefined when the
- * page lacks one of the panel's elements.
+ * page lacks a counter, the Hint or a grid.
  */
 export function createPanel(root: ParentNode): Panel | undefined {
   const collectibles = root.querySelector<HTMLElement>('#collectibles-value');
