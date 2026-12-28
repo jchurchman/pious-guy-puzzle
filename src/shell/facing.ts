@@ -42,8 +42,8 @@ function stepToDirection(from: Position, to: Position): Direction {
 }
 
 /**
- * Call instead of advanceFacing on a Tick the Guy began sliding, with where he was and is: he
- * faces the way the slide takes him, whatever is held, and can turn as soon as he may walk.
+ * Call instead of advanceFacing on a Tick that began with the Guy sliding, with where he was and
+ * is: he faces the way the slide takes him, whatever is held, and can turn as soon as he may walk.
  */
 export function advanceSlidingFacing(facing: Facing, from: Position, to: Position): Facing {
   if (from.x === to.x && from.y === to.y) {
