@@ -3,7 +3,6 @@ import type { Gear, Inventory, KeyColor } from 'src/types/keys';
 
 export function createInventory(): Inventory {
   return {
-    dynamite: 0,
     gear: { [GEAR.WATER]: false },
     keys: {
       [KEY_COLOR.BLUE]: 0,
@@ -11,6 +10,7 @@ export function createInventory(): Inventory {
       [KEY_COLOR.RED]: 0,
       [KEY_COLOR.YELLOW]: 0,
     },
+    sledgehammers: 0,
   };
 }
 
@@ -35,10 +35,10 @@ export function inventoryToInventoryWithGear(inventory: Inventory, gear: Gear): 
   return { ...inventory, gear: { ...inventory.gear, [gear]: true } };
 }
 
-/** Adds change (+1 to pick a stick up, -1 to use one) to the Dynamite count. */
-export function inventoryToInventoryWithDynamiteChange(
+/** Adds change (+1 to pick one up, -1 to use one) to the Sledgehammer count. */
+export function inventoryToInventoryWithSledgehammerChange(
   inventory: Inventory,
   change: number
 ): Inventory {
-  return { ...inventory, dynamite: inventory.dynamite + change };
+  return { ...inventory, sledgehammers: inventory.sledgehammers + change };
 }

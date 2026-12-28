@@ -10,7 +10,7 @@ export type Gear = ValueOf<typeof GEAR>;
 
 /** What the Guy carries in the current Level. */
 export interface Inventory {
-  readonly dynamite: number;
   readonly gear: Readonly<Record<Gear, boolean>>;
   readonly keys: KeyCounts;
+  readonly sledgehammers: number;
 }

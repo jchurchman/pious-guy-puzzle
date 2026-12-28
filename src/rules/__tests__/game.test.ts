@@ -906,20 +906,20 @@ describe('Fractured Walls', () => {
   });
 });
 
-describe('picking up Dynamite', () => {
+describe('picking up Sledgehammers', () => {
   const text = levelText('code: TEST', '', '@!!.');
 
-  it('starts the Guy with no Dynamite', () => {
-    expect(getSnapshot(createGame(text)).inventory.dynamite).toBe(0);
+  it('starts the Guy with no Sledgehammers', () => {
+    expect(getSnapshot(createGame(text)).inventory.sledgehammers).toBe(0);
   });
 
-  it('counts each stick the Guy steps onto, leaving Stone Floor behind', () => {
+  it('counts each Sledgehammer the Guy steps onto, leaving Stone Floor behind', () => {
     const one = getSnapshot(advanceGame(createGame(text), RIGHT));
     const two = getSnapshot(advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1)));
 
     expect(one.tiles[0]?.[1]).toBe(STONE_FLOOR);
-    expect(one.inventory.dynamite).toBe(1);
-    expect(two.inventory.dynamite).toBe(2);
+    expect(one.inventory.sledgehammers).toBe(1);
+    expect(two.inventory.sledgehammers).toBe(2);
   });
 
   it('may have a Dirt Block pushed onto it, hiding it', () => {
@@ -931,14 +931,14 @@ describe('picking up Dynamite', () => {
   });
 });
 
-describe('using Dynamite with the Use key', () => {
+describe('using a Sledgehammer with the Use key', () => {
   const text = levelText('code: TEST', '', 'XXX#', '@!X#', 'X#X#');
   const pickedUp = advanceGame(createGame(text), RIGHT);
 
-  it('spends one stick and turns every Fractured Wall up, down, left and right into Gravel', () => {
+  it('spends one Sledgehammer and turns every Fractured Wall up, down, left and right into Gravel', () => {
     const snapshot = getSnapshot(advanceGame(pickedUp, null, true));
 
-    expect(snapshot.inventory.dynamite).toBe(0);
+    expect(snapshot.inventory.sledgehammers).toBe(0);
     expect(snapshot.tiles[0]?.[1]).toBe(TILE.GRAVEL);
     expect(snapshot.tiles[1]?.[2]).toBe(TILE.GRAVEL);
   });
@@ -952,26 +952,26 @@ describe('using Dynamite with the Use key', () => {
     expect(tiles[2]?.[1]).toBe(WALL);
   });
 
-  it('spends only one stick when the Guy carries more', () => {
+  it('spends only one Sledgehammer when the Guy carries more', () => {
     const twoText = levelText('code: TEST', '', '@!!X');
     const carrying = advanceTicks(createGame(twoText), holdFor(RIGHT, TICKS_PER_MOVE + 1));
 
-    expect(getSnapshot(advanceGame(carrying, null, true)).inventory.dynamite).toBe(1);
+    expect(getSnapshot(advanceGame(carrying, null, true)).inventory.sledgehammers).toBe(1);
   });
 
-  it('does nothing with no stick', () => {
-    const noStickText = levelText('code: TEST', '', '@.X');
-    const walked = advanceGame(createGame(noStickText), RIGHT);
+  it('does nothing with no Sledgehammer', () => {
+    const noSledgehammerText = levelText('code: TEST', '', '@.X');
+    const walked = advanceGame(createGame(noSledgehammerText), RIGHT);
 
     expect(getSnapshot(advanceGame(walked, null, true)).tiles[0]?.[2]).toBe(TILE.FRACTURED_WALL);
   });
 
-  it('does nothing and keeps the Dynamite with no Fractured Wall beside the Guy', () => {
+  it('does nothing and keeps the Sledgehammer with no Fractured Wall beside the Guy', () => {
     const apartText = levelText('code: TEST', '', '@!.X');
     const walked = advanceGame(createGame(apartText), RIGHT);
     const snapshot = getSnapshot(advanceGame(walked, null, true));
 
-    expect(snapshot.inventory.dynamite).toBe(1);
+    expect(snapshot.inventory.sledgehammers).toBe(1);
     expect(snapshot.tiles[0]?.[3]).toBe(TILE.FRACTURED_WALL);
   });
 

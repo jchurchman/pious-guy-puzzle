@@ -8,7 +8,7 @@ import { DIRT_BLOCK_CHAR, GUY_START_CHAR, HINT_CHAR_PATTERN } from './constants'
 const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
   ',': TILE.GRAVEL,
   ':': TILE.DIRT_FLOOR,
-  '!': TILE.DYNAMITE,
+  '!': TILE.SLEDGEHAMMER,
   '.': TILE.STONE_FLOOR,
   '*': TILE.COLLECTIBLE,
   '#': TILE.WALL,

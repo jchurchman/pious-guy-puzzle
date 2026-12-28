@@ -21,9 +21,9 @@ import {
   createInventory,
   getKeyCount,
   hasGear,
-  inventoryToInventoryWithDynamiteChange,
   inventoryToInventoryWithGear,
   inventoryToInventoryWithKeyChange,
+  inventoryToInventoryWithSledgehammerChange,
 } from './inventory';
 import { levelTextToLevel } from './level';
 import { doorTileToKeyColor, keyTileToKeyColor } from './tiles';
@@ -87,12 +87,12 @@ function isEnterable(game: Game, tile: Tile): boolean {
   return tile !== TILE.GATE || countCollectibles(game.tiles) === 0;
 }
 
-/** An object lying on Stone Floor: a Collectible, Key, Gear, Dynamite or Hint Tile. */
+/** An object lying on Stone Floor: a Collectible, Key, Gear, Sledgehammer or Hint Tile. */
 function isObjectOnStoneFloor(tile: Tile): boolean {
   return (
     tile === TILE.COLLECTIBLE ||
     tile === TILE.WATER_GEAR ||
-    tile === TILE.DYNAMITE ||
+    tile === TILE.SLEDGEHAMMER ||
     tile === TILE.HINT ||
     keyTileToKeyColor(tile) !== undefined
   );
@@ -108,7 +108,7 @@ function tileToTileAfterEntering(tile: Tile): Tile {
     tile === TILE.COLLECTIBLE ||
     tile === TILE.GATE ||
     tile === TILE.WATER_GEAR ||
-    tile === TILE.DYNAMITE ||
+    tile === TILE.SLEDGEHAMMER ||
     keyTileToKeyColor(tile) !== undefined ||
     doorTileToKeyColor(tile) !== undefined;
   return becomesStoneFloor ? TILE.STONE_FLOOR : tile;
@@ -116,14 +116,14 @@ function tileToTileAfterEntering(tile: Tile): Tile {
 
 /**
  * The Inventory after the Guy enters a Tile: one Key more for a Key, one fewer for a Door, the
- * Gear for a Gear Tile, and one stick more for Dynamite.
+ * Gear for a Gear Tile, and one Sledgehammer more for a Sledgehammer.
  */
 function inventoryToInventoryAfterEntering(inventory: Inventory, tile: Tile): Inventory {
   if (tile === TILE.WATER_GEAR) {
     return inventoryToInventoryWithGear(inventory, GEAR.WATER);
   }
-  if (tile === TILE.DYNAMITE) {
-    return inventoryToInventoryWithDynamiteChange(inventory, 1);
+  if (tile === TILE.SLEDGEHAMMER) {
+    return inventoryToInventoryWithSledgehammerChange(inventory, 1);
   }
   const keyColor = keyTileToKeyColor(tile);
   if (keyColor !== undefined) {
@@ -245,7 +245,7 @@ export function advanceGame(
     return game;
   }
   const playing = { ...game, elapsedTicks: game.elapsedTicks + 1, status: GAME_STATUS.PLAYING };
-  const used = isUsePressed ? gameToGameAfterUsingDynamite(playing) : playing;
+  const used = isUsePressed ? gameToGameAfterUsingSledgehammer(playing) : playing;
   const moved =
     direction === null || used.moveCooldown > 0
       ? { ...used, moveCooldown: Math.max(0, used.moveCooldown - 1) }
@@ -258,19 +258,19 @@ function getCardinalNeighbours(position: Position): Position[] {
 }
 
 /**
- * Sets off a stick of Dynamite, if the Guy carries one and a Fractured Wall is up, down, left or
- * right of him: every such Fractured Wall turns to Gravel. Otherwise nothing happens.
+ * Uses up a Sledgehammer, if the Guy carries one and a Fractured Wall is up, down, left or right
+ * of him: every such Fractured Wall turns to Gravel. Otherwise nothing happens.
  */
-function gameToGameAfterUsingDynamite(game: Game): Game {
+function gameToGameAfterUsingSledgehammer(game: Game): Game {
   const fracturedWalls = getCardinalNeighbours(game.guy).filter(
     (position) => getTileAt(game, position) === TILE.FRACTURED_WALL
   );
-  if (game.inventory.dynamite === 0 || fracturedWalls.length === 0) {
+  if (game.inventory.sledgehammers === 0 || fracturedWalls.length === 0) {
     return game;
   }
   return {
     ...game,
-    inventory: inventoryToInventoryWithDynamiteChange(game.inventory, -1),
+    inventory: inventoryToInventoryWithSledgehammerChange(game.inventory, -1),
     tiles: fracturedWalls.reduce(
       (tiles, position) => replaceTileAt(tiles, position, TILE.GRAVEL),
       game.tiles
