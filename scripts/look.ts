@@ -4,8 +4,10 @@
  *
  *   npm run look -- ArrowRight ArrowRight KeyS
  *   npm run look -- --level 8 ArrowRight
+ *   npm run look -- --size 390x844 ArrowRight
  *
  * `--level N` opens the page at `?level=N`, so the game starts at Level N of the Level Sequence.
+ * `--size WIDTHxHEIGHT` sets the window's size in CSS pixels, e.g. a phone's to see that layout.
  * Keys are Playwright key names (https://playwright.dev/docs/api/class-keyboard#keyboard-press).
  * Screenshots go to SHOTS_FOLDER (gitignored). Exits non-zero if the page throws or logs an error.
  */
@@ -19,27 +21,49 @@ const SHOTS_FOLDER = 'shots';
 const LOAD_SETTLE_MS = 500;
 /** Longer than one move (TICKS_PER_MOVE / TICKS_PER_SECOND = 200 ms) plus a frame. */
 const KEY_SETTLE_MS = 400;
-const VIEWPORT = { height: 600, width: 900 };
+const DEFAULT_VIEWPORT = { height: 600, width: 900 };
 
 function stepToShotPath(step: number, label: string): string {
   return `${SHOTS_FOLDER}/${String(step).padStart(2, '0')}-${label}.png`;
 }
 
 const LEVEL_OPTION = '--level';
+const SIZE_OPTION = '--size';
 
-/** Splits the command-line arguments into the `--level N` value, if given, and the keys. */
-function argsToLookArgs(args: string[]): { keys: string[]; level: string | undefined } {
-  if (args[0] !== LEVEL_OPTION) {
-    return { keys: args, level: undefined };
-  }
-  const level = args[1];
-  if (level === undefined || !/^[1-9]\d*$/.test(level)) {
-    throw new Error(`${LEVEL_OPTION} needs a Level number, e.g. ${LEVEL_OPTION} 8`);
-  }
-  return { keys: args.slice(2), level };
+interface LookArgs {
+  readonly keys: string[];
+  readonly level: string | undefined;
+  readonly viewport: { readonly height: number; readonly width: number };
 }
 
-const { keys, level } = argsToLookArgs(process.argv.slice(2));
+function parseLevel(value: string | undefined): string {
+  if (value === undefined || !/^[1-9]\d*$/.test(value)) {
+    throw new Error(`${LEVEL_OPTION} needs a Level number, e.g. ${LEVEL_OPTION} 8`);
+  }
+  return value;
+}
+
+function parseViewport(value: string | undefined): LookArgs['viewport'] {
+  const match = /^([1-9]\d*)x([1-9]\d*)$/.exec(value ?? '');
+  if (match === null) {
+    throw new Error(`${SIZE_OPTION} needs a window size, e.g. ${SIZE_OPTION} 390x844`);
+  }
+  return { height: Number(match[2]), width: Number(match[1]) };
+}
+
+/** Splits the command-line arguments into the leading options, in any order, and the keys. */
+function argsToLookArgs(args: string[]): LookArgs {
+  const [option, value, ...rest] = args;
+  if (option === LEVEL_OPTION) {
+    return { ...argsToLookArgs(rest), level: parseLevel(value) };
+  }
+  if (option === SIZE_OPTION) {
+    return { ...argsToLookArgs(rest), viewport: parseViewport(value) };
+  }
+  return { keys: args, level: undefined, viewport: DEFAULT_VIEWPORT };
+}
+
+const { keys, level, viewport } = argsToLookArgs(process.argv.slice(2));
 const pageErrors: string[] = [];
 
 await rm(SHOTS_FOLDER, { force: true, recursive: true });
@@ -54,7 +78,7 @@ try {
   if (url === undefined) {
     throw new Error('The dev server did not report a local URL.');
   }
-  const page = await browser.newPage({ viewport: VIEWPORT });
+  const page = await browser.newPage({ viewport });
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') {
