@@ -31,7 +31,7 @@ scripts/         developer tools run with Node, e.g. look.ts (screenshots the ga
 shots/           screenshots from `npm run look` (gitignored)
 index.html       the page the dev server and build start from
 .github/
-  workflows/     CI: deploy-pages.yml tests, builds and publishes to GitHub Pages
+  workflows/     CI: deploy-pages.yml lints, tests, builds and publishes to GitHub Pages
 docs/
   adr/           architecture decisions
   conventions/   coding conventions
