@@ -229,7 +229,7 @@ if (
       const isAnyPressed = input.takeAnyPress();
       if (getSnapshot(game).status === GAME_STATUS.DEAD) {
         if (isAnyPressed) {
-          input.forgetKeys();
+          input.forgetInput();
           restartLevel();
         } else {
           motion = advanceMotion(motion, getSnapshot(game));

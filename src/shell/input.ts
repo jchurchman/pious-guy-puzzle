@@ -16,7 +16,7 @@ const RESTART_KEY = 'KeyR';
 
 const USE_KEY = 'KeyE';
 
-/** The held pointer's entry among the held keys; no key has this code. */
+/** The held pointer's entry among the held inputs; no key has this code. */
 const POINTER = 'Pointer';
 
 /**
@@ -29,7 +29,7 @@ export interface PlayerInput {
   /** Forgets key presses not yet taken, e.g. ones made while paused. Held keys stay held. */
   readonly discardPresses: () => void;
   /** Forgets key presses not yet taken, held keys and a held pointer, until pressed again. */
-  readonly forgetKeys: () => void;
+  readonly forgetInput: () => void;
   /** Changes the way the held pointer points; does nothing when no pointer is held. */
   readonly movePointer: (direction: Direction | null) => void;
   /** Holds the pointer, like a movement key; null when it points nowhere, on the Guy. */
@@ -55,7 +55,7 @@ export interface PlayerInput {
  * still counts for the next Tick, so quick taps are never lost.
  */
 export function makePlayerInput(target: Window): PlayerInput {
-  const heldKeys: string[] = [];
+  const heldInputs: string[] = [];
   let pointerDirection: Direction | null = null;
   let tapped: Direction | null = null;
   let restartPressed = false;
@@ -79,10 +79,10 @@ export function makePlayerInput(target: Window): PlayerInput {
     usePressed = true;
   }
 
-  function releaseKey(code: string): void {
-    const index = heldKeys.indexOf(code);
+  function releaseInput(code: string): void {
+    const index = heldInputs.indexOf(code);
     if (index !== -1) {
-      heldKeys.splice(index, 1);
+      heldInputs.splice(index, 1);
     }
   }
 
@@ -107,23 +107,23 @@ export function makePlayerInput(target: Window): PlayerInput {
       return;
     }
     event.preventDefault();
-    if (!event.repeat && !heldKeys.includes(event.code)) {
-      heldKeys.push(event.code);
+    if (!event.repeat && !heldInputs.includes(event.code)) {
+      heldInputs.push(event.code);
       tapped = direction;
     }
   });
   target.addEventListener('keyup', (event) => {
-    releaseKey(event.code);
+    releaseInput(event.code);
   });
   target.addEventListener('blur', () => {
-    heldKeys.length = 0;
+    heldInputs.length = 0;
   });
 
   return {
     discardPresses,
-    forgetKeys: () => {
+    forgetInput: () => {
       discardPresses();
-      heldKeys.length = 0;
+      heldInputs.length = 0;
     },
     movePointer: (direction) => {
       pointerDirection = direction;
@@ -131,14 +131,14 @@ export function makePlayerInput(target: Window): PlayerInput {
     pressPointer: (direction) => {
       anyPressed = true;
       pointerDirection = direction;
-      releaseKey(POINTER);
-      heldKeys.push(POINTER);
+      releaseInput(POINTER);
+      heldInputs.push(POINTER);
       tapped = direction ?? tapped;
     },
     pressRestart,
     pressUse,
     releasePointer: () => {
-      releaseKey(POINTER);
+      releaseInput(POINTER);
     },
     takeAnyPress: () => {
       const pressed = anyPressed;
@@ -146,7 +146,7 @@ export function makePlayerInput(target: Window): PlayerInput {
       return pressed;
     },
     takeDirection: () => {
-      const held = [...heldKeys].reverse().find((code) => getHeldDirection(code) !== null);
+      const held = [...heldInputs].reverse().find((code) => getHeldDirection(code) !== null);
       const direction = held === undefined ? tapped : getHeldDirection(held);
       tapped = null;
       return direction;
