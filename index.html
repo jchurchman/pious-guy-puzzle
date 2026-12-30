@@ -88,12 +88,16 @@
       }
       /* Phones held upright: the game area across the whole width, the panel compacted beneath. */
       @media (orientation: portrait) and (max-width: 600px) {
+        /*
+         * No pinch or double-tap zoom anywhere, though short screens can still scroll. On html,
+         * because body ends above the empty space at the bottom of a tall phone.
+         */
         html {
           overscroll-behavior: none;
+          touch-action: pan-y;
         }
         body {
           margin: 0;
-          touch-action: manipulation;
         }
         body > :not(#play) {
           margin-inline: 0.5rem;
@@ -133,7 +137,7 @@
         #stats-block {
           grid-area: stats;
           /* Room for the longest Hint, so the Inventory and buttons don't move when it shows. */
-          min-height: 5rem;
+          min-height: 5.25rem;
         }
         #stats {
           grid-template-columns: 2fr 1fr 1fr;
