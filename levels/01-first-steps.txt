@@ -1,7 +1,7 @@
 code: STEP
 name: First Steps
-hint 1: Walk with the arrow keys or WASD. Hold a direction to keep walking.
-hint 2: The Exit is just ahead. Step onto it to finish the Level.
+hint 1: Walk with the arrow keys or WASD, or tap where you want to go. Hold to keep walking.
+hint 2: Understanding is just ahead. Step onto it to finish the Chapter.
 
 ###########
 #@1.......#
