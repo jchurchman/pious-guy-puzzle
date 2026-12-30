@@ -19,6 +19,12 @@ const USE_KEY = 'KeyE';
 /** The held pointer's entry among the held keys; no key has this code. */
 const POINTER = 'Pointer';
 
+/**
+ * The left button's bit in PointerEvent.buttons; a finger or pen tip sets it too. Letting go of
+ * it while another button is down sends no pointerup, only a pointermove without it.
+ */
+const LEFT_BUTTON_HELD = 1;
+
 export interface PlayerInput {
   /** Forgets key presses not yet taken, e.g. ones made while paused. Held keys stay held. */
   readonly discardPresses: () => void;
@@ -205,18 +211,26 @@ export function listenForPointer(canvas: HTMLCanvasElement, input: PlayerInput):
   }
 
   canvas.addEventListener('pointerdown', (event) => {
-    if (!event.isPrimary || event.button !== 0) {
+    if (event.button !== 0) {
       return;
     }
     event.preventDefault();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     canvas.setPointerCapture(event.pointerId);
     heldPointerId = event.pointerId;
     input.pressPointer(eventToDirection(event));
   });
   canvas.addEventListener('pointermove', (event) => {
-    if (event.pointerId === heldPointerId) {
-      input.movePointer(eventToDirection(event));
+    if (event.pointerId !== heldPointerId) {
+      return;
     }
+    if ((event.buttons & LEFT_BUTTON_HELD) === 0) {
+      release(event);
+      return;
+    }
+    input.movePointer(eventToDirection(event));
   });
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
