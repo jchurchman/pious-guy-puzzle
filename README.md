@@ -13,27 +13,27 @@ Built from scratch in plain TypeScript and HTML canvas, with no game engine and 
 
 ## How to play
 
-Guide the Guy through each Level: gather every Collectible to open the Gate, then reach the Exit.
-Along the way you'll meet Keys and Doors, Water, Ice, Sledgehammers and more; Hint Tiles explain new ideas as
-they arrive, and the [glossary](GLOSSARY.md) defines them all. You see a 7×7 square around the Guy;
-the ring beyond it is dimmed by Fog.
+Guide the Guy through each Chapter: gather every Insight to open the Threshold, then reach
+Understanding. Along the way you'll meet Guards who each take one kind of payment (Ruby, Diamond,
+Gold or Dollar), Water, Ice, Sledgehammers and more; Signposts explain new ideas as they arrive. You
+see a 7×7 square around the Guy; the ring beyond it is the dimly seen Unknown.
 
-| Key                   | Action                            |
-| --------------------- | --------------------------------- |
-| Arrow keys or W A S D | Move                              |
-| E                     | Use a Tool (e.g. a Sledgehammer)  |
-| R                     | Restart the Level                 |
-| P or Space            | Pause and open settings           |
-| Enter                 | Continue after completing a Level |
+| Key                   | Action                              |
+| --------------------- | ----------------------------------- |
+| Arrow keys or W A S D | Move                                |
+| E                     | Use a Tool (e.g. a Sledgehammer)    |
+| R                     | Restart the Chapter                 |
+| P or Space            | Pause and open settings             |
+| Enter                 | Continue after completing a Chapter |
 
 With a mouse or a finger, tap or click the game area to move the Guy toward that point, and hold to
 keep him moving.
 
 The side panel also has Pause, Use and Restart buttons, which do what P, E and R do.
 
-Completing a Level shows the next Level's four-letter **Level Code**; enter it from the pause
+Completing a Chapter shows the next Chapter's four-letter **Passphrase**; enter it from the pause
 screen to jump back there later. Choose **Casual** (time counts up) or **Countdown** (beat the
-Level's Time Limit) as your Timer Mode. Best Times are kept in your browser.
+Chapter's time limit) as your Timer Mode. Best Times are kept in your browser.
 
 ## How it's built
 
@@ -45,8 +45,8 @@ Level's Time Limit) as your Timer Mode. Best Times are kept in your browser.
   the rules and hold no game logic, so the same rules can later ship inside desktop or mobile
   wrappers.
 - **Rules apart from the skin.** Code and Level files use plain functional names (Guy, Key, Door,
-  Gate). The theme lives only in the rendering layer, so it can change without touching rules or
-  Levels. ([ADR-0001](docs/adr/0001-genre-rules-original-skin.md))
+  Gate). The theme lives in what the Player sees and reads, so it can change without touching the
+  rules; in Level files, only names and Hints carry it. ([ADR-0001](docs/adr/0001-genre-rules-original-skin.md))
 - **Plain-text Levels.** Each Level is a small text grid with a header for its code, name, Time
   Limit and hints ([format](levels/README.md)). Each ships with an input script that a test plays
   to prove the Level can be completed.
