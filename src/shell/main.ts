@@ -18,7 +18,7 @@ import type { Snapshot } from 'src/types/game';
 import type { LevelAfter, Progression, SequenceLevel } from 'src/types/progression';
 
 import { advanceFacing, advanceSlidingFacing, createFacing } from './facing';
-import { makeKeyboardInput } from './input';
+import { listenForActionButton, makeKeyboardInput } from './input';
 import { drawLevelCompleteScreen, listenForContinue } from './levelComplete';
 import { createLocalStorage } from './localStorage';
 import { startLoop } from './loop';
@@ -28,13 +28,7 @@ import {
   getDirtBlockDrawPositions,
   getGuyDrawPosition,
 } from './motion';
-import {
-  createGearRows,
-  createKeyCountRows,
-  createSledgehammerCountRow,
-  drawPanel,
-  GEARS,
-} from './panel';
+import { createPanel, drawPanel } from './panel';
 import { drawPauseButton, listenForPauseButton, makePauseControl } from './pause';
 import { drawPausedOverlay, drawSnapshot } from './renderer';
 import {
@@ -61,12 +55,10 @@ function getRunTicks(snapshot: Snapshot): number {
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game');
 const message = document.querySelector<HTMLElement>('#message');
-const levelLabel = document.querySelector<HTMLElement>('#level-label');
-const collectiblesLabel = document.querySelector<HTMLElement>('#collectibles-label');
-const timeLabel = document.querySelector<HTMLElement>('#time-label');
-const inventoryList = document.querySelector<HTMLElement>('#inventory');
-const hintLabel = document.querySelector<HTMLElement>('#hint');
+const panel = createPanel(document);
 const pauseButton = document.querySelector<HTMLButtonElement>('#pause-button');
+const useButton = document.querySelector<HTMLButtonElement>('#use-button');
+const restartButton = document.querySelector<HTMLButtonElement>('#restart-button');
 const levelCompleteScreen = document.querySelector<HTMLElement>('#level-complete');
 const levelCompleteHeading = document.querySelector<HTMLElement>('#level-complete-heading');
 const runTime = document.querySelector<HTMLElement>('#run-time');
@@ -92,12 +84,10 @@ const settingsBestTimesMessage = document.querySelector<HTMLElement>(
 if (
   canvas !== null &&
   message !== null &&
-  levelLabel !== null &&
-  collectiblesLabel !== null &&
-  timeLabel !== null &&
-  inventoryList !== null &&
-  hintLabel !== null &&
+  panel !== undefined &&
   pauseButton !== null &&
+  useButton !== null &&
+  restartButton !== null &&
   levelCompleteScreen !== null &&
   levelCompleteHeading !== null &&
   runTime !== null &&
@@ -140,14 +130,6 @@ if (
   };
   continueButton.textContent = MESSAGES.CONTINUE;
   newBestTime.textContent = MESSAGES.NEW_BEST_TIME;
-  const keyCountRows = createKeyCountRows();
-  const gearRows = createGearRows();
-  const sledgehammerCountRow = createSledgehammerCountRow();
-  inventoryList.append(
-    ...keyCountRows.rows,
-    ...GEARS.map((gear) => gearRows[gear]),
-    sledgehammerCountRow.row
-  );
   const input = makeKeyboardInput(window);
   const pause = makePauseControl(
     window,
@@ -159,6 +141,10 @@ if (
     () => getSnapshot(game).status === GAME_STATUS.DEAD
   );
   listenForPauseButton(pauseButton, pause);
+  useButton.textContent = MESSAGES.USE;
+  listenForActionButton(useButton, input.pressUse);
+  restartButton.textContent = MESSAGES.RESTART;
+  listenForActionButton(restartButton, input.pressRestart);
   const progression = createProgression(LEVEL_SEQUENCE_TEXTS, createLocalStorage(localStorage));
   let level =
     levelParamToLevel(progression, window.location.search) ?? loadStartingLevel(progression);
@@ -226,19 +212,7 @@ if (
         };
         drawSnapshot(canvas, snapshot, drawPositions, facing.direction);
       }
-      drawPanel(
-        {
-          collectiblesLabel,
-          gearRows,
-          hintLabel,
-          keyCountLabels: keyCountRows.labels,
-          levelLabel,
-          sledgehammerCountLabel: sledgehammerCountRow.label,
-          timeLabel,
-        },
-        snapshot,
-        level.levelNumber
-      );
+      drawPanel(panel, snapshot, level.levelNumber);
       drawPauseButton(pauseButton, pause);
       message.textContent =
         snapshot.deathReason === undefined ? '' : DEATH_MESSAGE[snapshot.deathReason];

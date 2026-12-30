@@ -21,13 +21,17 @@ export interface KeyboardInput {
   readonly discardPresses: () => void;
   /** Forgets key presses not yet taken and every held key, until it is pressed again. */
   readonly forgetKeys: () => void;
-  /** Whether any key was pressed since the last call; holding a key down counts once. */
+  /** Does what pressing R does. */
+  readonly pressRestart: () => void;
+  /** Does what pressing the Use key does. */
+  readonly pressUse: () => void;
+  /** Whether any key, Use or Restart was pressed since the last call; holding counts once. */
   readonly takeAnyPress: () => boolean;
   /** The direction to feed the next Tick, or null. Clears any tap made since the last call. */
   readonly takeDirection: () => Direction | null;
-  /** Whether R was pressed since the last call. */
+  /** Whether Restart was pressed since the last call. */
   readonly takeRestart: () => boolean;
-  /** Whether the Use key was pressed since the last call; holding it down counts once. */
+  /** Whether Use was pressed since the last call; holding the key down counts once. */
   readonly takeUse: () => boolean;
 }
 
@@ -49,16 +53,26 @@ export function makeKeyboardInput(target: Window): KeyboardInput {
     anyPressed = false;
   }
 
+  function pressRestart(): void {
+    anyPressed = true;
+    restartPressed = true;
+  }
+
+  function pressUse(): void {
+    anyPressed = true;
+    usePressed = true;
+  }
+
   target.addEventListener('keydown', (event) => {
     if (!event.repeat) {
       anyPressed = true;
     }
     if (event.code === RESTART_KEY && !event.repeat) {
-      restartPressed = true;
+      pressRestart();
       return;
     }
     if (event.code === USE_KEY && !event.repeat) {
-      usePressed = true;
+      pressUse();
       return;
     }
     const direction = DIRECTION_BY_KEY[event.code];
@@ -87,6 +101,8 @@ export function makeKeyboardInput(target: Window): KeyboardInput {
       discardPresses();
       heldKeys.length = 0;
     },
+    pressRestart,
+    pressUse,
     takeAnyPress: () => {
       const pressed = anyPressed;
       anyPressed = false;
@@ -109,4 +125,12 @@ export function makeKeyboardInput(target: Window): KeyboardInput {
       return pressed;
     },
   };
+}
+
+/** Clicking the button calls press, then hands the keyboard back to the game. */
+export function listenForActionButton(button: HTMLButtonElement, press: () => void): void {
+  button.addEventListener('click', () => {
+    press();
+    button.blur();
+  });
 }

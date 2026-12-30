@@ -10,9 +10,74 @@
         gap: 1rem;
         align-items: flex-start;
       }
-      #inventory {
-        list-style: none;
-        padding: 0;
+      #panel {
+        width: 16rem;
+        font-family: sans-serif;
+      }
+      #panel h2 {
+        margin: 0.75rem 0 0.25rem;
+        font-size: 0.875rem;
+      }
+      /* The stats and the Hint share one cell, so the Inventory stays put when they swap. */
+      #stats-block {
+        display: grid;
+      }
+      #stats,
+      #hint {
+        grid-area: 1 / 1;
+        margin: 0;
+      }
+      #stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.25rem;
+      }
+      .counter,
+      #hint {
+        border: 1px solid #888;
+        border-radius: 4px;
+        padding: 0.25rem 0.5rem;
+      }
+      .counter-wide {
+        grid-column: 1 / -1;
+      }
+      .counter dt {
+        font-size: 0.75rem;
+      }
+      .counter dd {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: bold;
+      }
+      .inventory-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 32px);
+        gap: 4px;
+      }
+      .slot {
+        display: flex;
+        position: relative;
+        width: 32px;
+        height: 32px;
+        outline: 1px solid #ccc;
+      }
+      .slot-empty > span:first-child {
+        opacity: 0.25;
+      }
+      .slot-count {
+        position: absolute;
+        right: 1px;
+        bottom: 0;
+        font-size: 0.75rem;
+        font-weight: bold;
+        text-shadow:
+          0 0 2px #fff,
+          0 0 2px #fff;
+      }
+      #buttons {
+        display: flex;
+        gap: 0.25rem;
+        margin-top: 0.75rem;
       }
     </style>
   </head>
@@ -20,12 +85,32 @@
     <div id="play">
       <canvas id="game"></canvas>
       <aside id="panel">
-        <h2 id="level-label"></h2>
-        <p id="time-label"></p>
-        <p id="collectibles-label"></p>
-        <ul id="inventory"></ul>
-        <p id="hint" hidden></p>
-        <button id="pause-button" type="button"></button>
+        <div id="stats-block">
+          <dl id="stats">
+            <div class="counter counter-wide">
+              <dt id="level-heading"></dt>
+              <dd id="level-value"></dd>
+            </div>
+            <div class="counter">
+              <dt id="time-heading"></dt>
+              <dd id="time-value"></dd>
+            </div>
+            <div class="counter">
+              <dt id="collectibles-heading"></dt>
+              <dd id="collectibles-value"></dd>
+            </div>
+          </dl>
+          <p id="hint" hidden></p>
+        </div>
+        <h2 id="carried-heading"></h2>
+        <div id="carried" class="inventory-grid"></div>
+        <h2 id="tools-heading"></h2>
+        <div id="tools" class="inventory-grid"></div>
+        <div id="buttons">
+          <button id="pause-button" type="button"></button>
+          <button id="use-button" type="button"></button>
+          <button id="restart-button" type="button"></button>
+        </div>
       </aside>
     </div>
     <section id="settings" hidden>
