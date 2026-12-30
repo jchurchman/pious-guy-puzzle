@@ -1,5 +1,6 @@
-import { DIRECTION, TICKS_PER_MOVE } from 'src/constants';
+import { DIRECTION, TICKS_PER_MOVE, TICKS_PER_SLIDE } from 'src/constants';
 import type { Direction } from 'src/types/direction';
+import type { Position } from 'src/types/position';
 
 /** Ticks after a move, or a blocked try at one, ends before the Guy turns back to the Player. */
 const REST_DELAY_TICKS = 4;
@@ -30,4 +31,26 @@ export function advanceFacing(facing: Facing, direction: Direction | null): Faci
     return { direction: RESTING_DIRECTION, ticksSinceTry };
   }
   return { ...facing, ticksSinceTry };
+}
+
+/** The direction of a one-Tile step. */
+function stepToDirection(from: Position, to: Position): Direction {
+  if (to.x !== from.x) {
+    return to.x > from.x ? DIRECTION.RIGHT : DIRECTION.LEFT;
+  }
+  return to.y > from.y ? DIRECTION.DOWN : DIRECTION.UP;
+}
+
+/**
+ * Call instead of advanceFacing on a Tick that began with the Guy sliding, with where he was and
+ * is: he faces the way the slide takes him, whatever is held, and can turn as soon as he may walk.
+ */
+export function advanceSlidingFacing(facing: Facing, from: Position, to: Position): Facing {
+  if (from.x === to.x && from.y === to.y) {
+    return advanceFacing(facing, null);
+  }
+  return {
+    direction: stepToDirection(from, to),
+    ticksSinceTry: TICKS_PER_MOVE - TICKS_PER_SLIDE,
+  };
 }

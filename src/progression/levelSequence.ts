@@ -6,6 +6,7 @@ import wholeRoadText from 'levels/05-the-whole-road.txt?raw';
 import movingEarthText from 'levels/06-moving-earth.txt?raw';
 import solidGroundText from 'levels/07-solid-ground.txt?raw';
 import breakingThroughText from 'levels/08-breaking-through.txt?raw';
+import slipperySlopeText from 'levels/09-slippery-slope.txt?raw';
 
 /** The Level Sequence: every Level file, in play order. */
 export const LEVEL_SEQUENCE_TEXTS: readonly string[] = [
@@ -17,4 +18,5 @@ export const LEVEL_SEQUENCE_TEXTS: readonly string[] = [
   movingEarthText,
   solidGroundText,
   breakingThroughText,
+  slipperySlopeText,
 ];

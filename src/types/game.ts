@@ -1,6 +1,7 @@
 import type { GAME_STATUS } from 'src/constants';
 
 import type { DeathReason } from './death';
+import type { Direction } from './direction';
 import type { Inventory } from './keys';
 import type { Position } from './position';
 import type { Tile } from './tiles';
@@ -29,6 +30,8 @@ export interface Snapshot {
   readonly levelName: string | undefined;
   /** Countdown mode only: Ticks left of the Time Limit; undefined in Casual mode. */
   readonly remainingTicks: number | undefined;
+  /** The way the Guy is sliding on Ice; undefined while he is not. */
+  readonly slide: Direction | undefined;
   readonly status: GameStatus;
   readonly tiles: readonly (readonly Tile[])[];
   /** Which of the FOG_SIZE × FOG_SIZE positions centered on the Guy are Viewport, Fog or outside. */

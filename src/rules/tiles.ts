@@ -1,11 +1,12 @@
-import { KEY_COLOR, TILE } from 'src/constants';
-import type { KeyColor } from 'src/types/keys';
+import { GEAR, KEY_COLOR, TILE } from 'src/constants';
+import type { Gear, KeyColor } from 'src/types/keys';
 import type { Tile } from 'src/types/tiles';
 
 import { DIRT_BLOCK_CHAR, GUY_START_CHAR, HINT_CHAR_PATTERN } from './constants';
 
 /** The Level-file legend: one character per Tile. The Guy and Dirt Blocks start on Stone Floor. */
 const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
+  '-': TILE.ICE,
   ',': TILE.GRAVEL,
   ':': TILE.DIRT_FLOOR,
   '!': TILE.SLEDGEHAMMER,
@@ -15,6 +16,7 @@ const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
   '^': TILE.WATER_GEAR,
   '=': TILE.GATE,
   '~': TILE.WATER,
+  $: TILE.ICE_GEAR,
   b: TILE.KEY_BLUE,
   B: TILE.DOOR_BLUE,
   [DIRT_BLOCK_CHAR]: TILE.STONE_FLOOR,
@@ -53,4 +55,14 @@ export function keyTileToKeyColor(tile: Tile): KeyColor | undefined {
 
 export function doorTileToKeyColor(tile: Tile): KeyColor | undefined {
   return KEY_COLOR_BY_DOOR_TILE[tile];
+}
+
+const GEAR_BY_TILE: Partial<Record<Tile, Gear>> = {
+  [TILE.ICE_GEAR]: GEAR.ICE,
+  [TILE.WATER_GEAR]: GEAR.WATER,
+};
+
+/** The Gear a Tile holds, if it holds one. */
+export function tileToGear(tile: Tile): Gear | undefined {
+  return GEAR_BY_TILE[tile];
 }

@@ -1,0 +1,13 @@
+code: SLIP
+name: Slippery Slope
+hint 1: This is Ice. Step onto it and you slide until you reach ordinary ground. You can't steer or stop.
+hint 2: Try the Ice to the right. Whatever stops a slide, like a wall, sends you back the way you came.
+hint 3: Beside you are Ice Boots. Wearing them, you walk on Ice as on any floor, and turn where you like.
+
+############
+#@1-----*2-#
+#=#*#####-##
+#E#######-##
+#########-##
+######.$3.##
+############

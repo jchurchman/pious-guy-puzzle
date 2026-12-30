@@ -14,7 +14,7 @@ Built from scratch in plain TypeScript and HTML canvas, with no game engine and 
 ## How to play
 
 Guide the Guy through each Level: gather every Collectible to open the Gate, then reach the Exit.
-Along the way you'll meet Keys and Doors, Water, Sledgehammers and more; Hint Tiles explain new ideas as
+Along the way you'll meet Keys and Doors, Water, Ice, Sledgehammers and more; Hint Tiles explain new ideas as
 they arrive, and the [glossary](GLOSSARY.md) defines them all. You see a 7×7 square around the Guy;
 the ring beyond it is dimmed by Fog.
 

@@ -76,7 +76,7 @@ Plain ground the Guy walks on freely. Picking up an object, opening a Door or th
 _Avoid_: Floor, ground
 
 **Dirt Block**:
-A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, Fractured Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel and the Level's edge stop it; a stopped push is a blocked move. Pushed into Water, it sinks and fills the Water.
+A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, Fractured Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel, Ice and the Level's edge stop it; a stopped push is a blocked move. Pushed into Water, it sinks and fills the Water.
 _Avoid_: Box, crate, boulder
 
 **Dirt Floor**:
@@ -91,6 +91,9 @@ _Avoid_: Rubble, stones
 A cracked wall that blocks the Guy and Dirt Blocks like any wall, until a Sledgehammer turns it to Gravel.
 _Avoid_: Cracked wall, breakable wall, rubble
 
+**Ice**:
+Ground that makes the Guy slide the way he entered it, one Tile every 2 Ticks, until he reaches the first Tile that is not Ice. The Player can't steer or stop him. Anything that would block a walking move sends him sliding back the way he came. Ice Gear lets him walk on it at his usual pace.
+
 **Hazard**:
 A kind of Tile that is deadly or impassable unless the Guy carries the matching Gear. Water is the first.
 _Avoid_: Trap, obstacle
@@ -99,12 +102,16 @@ _Avoid_: Trap, obstacle
 A Hazard that drowns the Guy if he enters it without Water Gear. A Dirt Block pushed into it sinks and fills it, leaving Dirt Floor.
 
 **Gear**:
-An object the Guy picks up that makes one kind of Hazard safe for the rest of the Level. This is a rule name; the skin may show it as something else.
+An object the Guy picks up that lets him walk on one kind of ground for the rest of the Level: it makes a Hazard safe, or stops him sliding on Ice. This is a rule name; the skin may show it as something else.
 _Avoid_: Boots, shoes, equipment, power-up
 
 **Water Gear**:
 The Gear that lets the Guy cross Water.
 _Avoid_: Flippers, boat
+
+**Ice Gear**:
+The Gear that lets the Guy walk on Ice without sliding.
+_Avoid_: Skates
 
 **Tool**:
 An object the Guy picks up and uses on purpose with the Use key, used up by each use (unlike Gear, which works by itself for the rest of the Level). Using a Tool costs no move.

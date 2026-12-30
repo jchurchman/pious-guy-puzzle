@@ -16,6 +16,8 @@ import solidGroundMoves from 'levels/07-solid-ground.moves.txt?raw';
 import solidGroundText from 'levels/07-solid-ground.txt?raw';
 import breakingThroughMoves from 'levels/08-breaking-through.moves.txt?raw';
 import breakingThroughText from 'levels/08-breaking-through.txt?raw';
+import slipperySlopeMoves from 'levels/09-slippery-slope.moves.txt?raw';
+import slipperySlopeText from 'levels/09-slippery-slope.txt?raw';
 import { DIRECTION, GAME_STATUS, TICKS_PER_MOVE, TIMER_MODE } from 'src/constants';
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
 import { advanceGame, createGame, type Game, getSnapshot } from 'src/rules/game';
@@ -33,6 +35,7 @@ const SHIPPED_LEVELS = [
   { levelText: movingEarthText, movesText: movingEarthMoves },
   { levelText: solidGroundText, movesText: solidGroundMoves },
   { levelText: breakingThroughText, movesText: breakingThroughMoves },
+  { levelText: slipperySlopeText, movesText: slipperySlopeMoves },
 ];
 
 /** An input script is one letter per move or Use (see levels/README.md); whitespace is ignored. */
@@ -58,14 +61,30 @@ function moveCharToTicks(char: string): { direction: Direction | null; isUsePres
   return Array.from({ length: TICKS_PER_MOVE }, () => ({ direction, isUsePressed: false }));
 }
 
-/** Holds each move's direction for TICKS_PER_MOVE Ticks, so each letter is one Tile's step. */
+/** Runs Ticks with no input until the Guy is no longer sliding on Ice. */
+function gameToGameAfterSlide(game: Game): Game {
+  let current = game;
+  while (getSnapshot(current).status === GAME_STATUS.PLAYING && getSnapshot(current).slide) {
+    current = advanceGame(current, null);
+  }
+  return current;
+}
+
+/**
+ * Holds each move's direction for TICKS_PER_MOVE Ticks, so each letter is one Tile's step, then
+ * lets any slide it began run out.
+ */
 function replayMoves(levelText: string, movesText: string, timerMode: TimerMode): Game {
-  return [...movesText.replace(/\s/g, '')]
-    .flatMap(moveCharToTicks)
-    .reduce(
-      (game, { direction, isUsePressed }) => advanceGame(game, direction, isUsePressed),
-      createGame(levelText, timerMode)
-    );
+  return [...movesText.replace(/\s/g, '')].reduce(
+    (game, char) =>
+      gameToGameAfterSlide(
+        moveCharToTicks(char).reduce(
+          (current, { direction, isUsePressed }) => advanceGame(current, direction, isUsePressed),
+          game
+        )
+      ),
+    createGame(levelText, timerMode)
+  );
 }
 
 describe('the shipped Level Sequence', () => {
