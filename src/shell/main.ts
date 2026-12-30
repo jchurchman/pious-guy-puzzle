@@ -18,7 +18,7 @@ import type { Snapshot } from 'src/types/game';
 import type { LevelAfter, Progression, SequenceLevel } from 'src/types/progression';
 
 import { advanceFacing, advanceSlidingFacing, createFacing } from './facing';
-import { listenForActionButton, makeKeyboardInput } from './input';
+import { listenForActionButton, listenForPointer, makePlayerInput } from './input';
 import { drawLevelCompleteScreen, listenForContinue } from './levelComplete';
 import { createLocalStorage } from './localStorage';
 import { startLoop } from './loop';
@@ -130,7 +130,8 @@ if (
   };
   continueButton.textContent = MESSAGES.CONTINUE;
   newBestTime.textContent = MESSAGES.NEW_BEST_TIME;
-  const input = makeKeyboardInput(window);
+  const input = makePlayerInput(window);
+  listenForPointer(canvas, input);
   const pause = makePauseControl(
     window,
     document,
@@ -225,10 +226,10 @@ if (
       );
     },
     onTick: () => {
-      const isAnyKeyPressed = input.takeAnyPress();
+      const isAnyPressed = input.takeAnyPress();
       if (getSnapshot(game).status === GAME_STATUS.DEAD) {
-        if (isAnyKeyPressed) {
-          input.forgetKeys();
+        if (isAnyPressed) {
+          input.forgetInput();
           restartLevel();
         } else {
           motion = advanceMotion(motion, getSnapshot(game));

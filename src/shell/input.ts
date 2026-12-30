@@ -1,4 +1,4 @@
-import { DIRECTION } from 'src/constants';
+import { DIRECTION, FOG_SIZE } from 'src/constants';
 import type { Direction } from 'src/types/direction';
 
 const DIRECTION_BY_KEY: Readonly<Record<string, Direction>> = {
@@ -16,16 +16,30 @@ const RESTART_KEY = 'KeyR';
 
 const USE_KEY = 'KeyE';
 
-export interface KeyboardInput {
+/** The held pointer's entry among the held inputs; no key has this code. */
+const POINTER = 'Pointer';
+
+/**
+ * The left button's bit in PointerEvent.buttons; a finger or pen tip sets it too. Letting go of
+ * it while another button is down sends no pointerup, only a pointermove without it.
+ */
+const LEFT_BUTTON_HELD = 1;
+
+export interface PlayerInput {
   /** Forgets key presses not yet taken, e.g. ones made while paused. Held keys stay held. */
   readonly discardPresses: () => void;
-  /** Forgets key presses not yet taken and every held key, until it is pressed again. */
-  readonly forgetKeys: () => void;
+  /** Forgets key presses not yet taken, held keys and a held pointer, until pressed again. */
+  readonly forgetInput: () => void;
+  /** Changes the way the held pointer points; does nothing when no pointer is held. */
+  readonly movePointer: (direction: Direction | null) => void;
+  /** Holds the pointer, like a movement key; null when it points nowhere, on the Guy. */
+  readonly pressPointer: (direction: Direction | null) => void;
   /** Does what pressing R does. */
   readonly pressRestart: () => void;
   /** Does what pressing the Use key does. */
   readonly pressUse: () => void;
-  /** Whether any key, Use or Restart was pressed since the last call; holding counts once. */
+  readonly releasePointer: () => void;
+  /** Whether any key, the pointer, Use or Restart was pressed since the last call; holding counts once. */
   readonly takeAnyPress: () => boolean;
   /** The direction to feed the next Tick, or null. Clears any tap made since the last call. */
   readonly takeDirection: () => Direction | null;
@@ -36,11 +50,13 @@ export interface KeyboardInput {
 }
 
 /**
- * Listens to the keyboard: movement keys, R and the Use key. The most recently pressed held movement key wins; a key pressed and released
- * between two Ticks still counts for the next Tick, so quick taps are never lost.
+ * Listens to the keyboard (movement keys, R and the Use key) and takes pointer presses. The most
+ * recently pressed held movement key or pointer wins; one pressed and released between two Ticks
+ * still counts for the next Tick, so quick taps are never lost.
  */
-export function makeKeyboardInput(target: Window): KeyboardInput {
-  const heldKeys: string[] = [];
+export function makePlayerInput(target: Window): PlayerInput {
+  const heldInputs: string[] = [];
+  let pointerDirection: Direction | null = null;
   let tapped: Direction | null = null;
   let restartPressed = false;
   let usePressed = false;
@@ -63,6 +79,17 @@ export function makeKeyboardInput(target: Window): KeyboardInput {
     usePressed = true;
   }
 
+  function releaseInput(code: string): void {
+    const index = heldInputs.indexOf(code);
+    if (index !== -1) {
+      heldInputs.splice(index, 1);
+    }
+  }
+
+  function getHeldDirection(code: string): Direction | null {
+    return code === POINTER ? pointerDirection : (DIRECTION_BY_KEY[code] ?? null);
+  }
+
   target.addEventListener('keydown', (event) => {
     if (!event.repeat) {
       anyPressed = true;
@@ -80,37 +107,47 @@ export function makeKeyboardInput(target: Window): KeyboardInput {
       return;
     }
     event.preventDefault();
-    if (!event.repeat && !heldKeys.includes(event.code)) {
-      heldKeys.push(event.code);
+    if (!event.repeat && !heldInputs.includes(event.code)) {
+      heldInputs.push(event.code);
       tapped = direction;
     }
   });
   target.addEventListener('keyup', (event) => {
-    const index = heldKeys.indexOf(event.code);
-    if (index !== -1) {
-      heldKeys.splice(index, 1);
-    }
+    releaseInput(event.code);
   });
   target.addEventListener('blur', () => {
-    heldKeys.length = 0;
+    heldInputs.length = 0;
   });
 
   return {
     discardPresses,
-    forgetKeys: () => {
+    forgetInput: () => {
       discardPresses();
-      heldKeys.length = 0;
+      heldInputs.length = 0;
+    },
+    movePointer: (direction) => {
+      pointerDirection = direction;
+    },
+    pressPointer: (direction) => {
+      anyPressed = true;
+      pointerDirection = direction;
+      releaseInput(POINTER);
+      heldInputs.push(POINTER);
+      tapped = direction ?? tapped;
     },
     pressRestart,
     pressUse,
+    releasePointer: () => {
+      releaseInput(POINTER);
+    },
     takeAnyPress: () => {
       const pressed = anyPressed;
       anyPressed = false;
       return pressed;
     },
     takeDirection: () => {
-      const lastHeld = heldKeys.at(-1);
-      const direction = lastHeld === undefined ? tapped : (DIRECTION_BY_KEY[lastHeld] ?? null);
+      const held = [...heldInputs].reverse().find((code) => getHeldDirection(code) !== null);
+      const direction = held === undefined ? tapped : getHeldDirection(held);
       tapped = null;
       return direction;
     },
@@ -132,5 +169,72 @@ export function listenForActionButton(button: HTMLButtonElement, press: () => vo
   button.addEventListener('click', () => {
     press();
     button.blur();
+  });
+}
+
+/**
+ * The way a pointer at that offset from the Guy's center points, or null on his own Tile. The
+ * larger distance wins, and an exact diagonal counts as horizontal.
+ */
+function offsetToDirection(x: number, y: number, tileSize: number): Direction | null {
+  if (Math.max(Math.abs(x), Math.abs(y)) <= tileSize / 2) {
+    return null;
+  }
+  if (Math.abs(x) >= Math.abs(y)) {
+    return x > 0 ? DIRECTION.RIGHT : DIRECTION.LEFT;
+  }
+  return y > 0 ? DIRECTION.DOWN : DIRECTION.UP;
+}
+
+/**
+ * Presses, steers and releases the pointer from mouse, finger or pen on the game area. The view
+ * follows the Guy, so he is always drawn at its center: the direction is measured from there, and
+ * stays right as he walks under a still pointer.
+ */
+export function listenForPointer(canvas: HTMLCanvasElement, input: PlayerInput): void {
+  let heldPointerId: number | undefined;
+
+  function eventToDirection(event: PointerEvent): Direction | null {
+    const { height, left, top, width } = canvas.getBoundingClientRect();
+    return offsetToDirection(
+      event.clientX - (left + width / 2),
+      event.clientY - (top + height / 2),
+      width / FOG_SIZE
+    );
+  }
+
+  function release(event: PointerEvent): void {
+    if (event.pointerId === heldPointerId) {
+      heldPointerId = undefined;
+      input.releasePointer();
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    canvas.setPointerCapture(event.pointerId);
+    heldPointerId = event.pointerId;
+    input.pressPointer(eventToDirection(event));
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== heldPointerId) {
+      return;
+    }
+    if ((event.buttons & LEFT_BUTTON_HELD) === 0) {
+      release(event);
+      return;
+    }
+    input.movePointer(eventToDirection(event));
+  });
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
   });
 }

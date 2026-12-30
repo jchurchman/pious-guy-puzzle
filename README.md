@@ -26,6 +26,9 @@ the ring beyond it is dimmed by Fog.
 | P or Space            | Pause and open settings           |
 | Enter                 | Continue after completing a Level |
 
+With a mouse or a finger, tap or click the game area to move the Guy toward that point, and hold to
+keep him moving.
+
 The side panel also has Pause, Use and Restart buttons, which do what P, E and R do.
 
 Completing a Level shows the next Level's four-letter **Level Code**; enter it from the pause
@@ -38,7 +41,7 @@ Level's Time Limit) as your Timer Mode. Best Times are kept in your browser.
   function of the Level and the inputs per Tick, with no browser dependencies. The same Level and
   the same inputs always produce the same outcome, which makes every rule unit-testable and every
   Level replayable from a stored input script. ([ADR-0002](docs/adr/0002-deterministic-fixed-tick-simulation.md))
-- **A thin shell.** Real-time loop, keyboard input, canvas rendering and DOM screens sit on top of
+- **A thin shell.** Real-time loop, keyboard and pointer input, canvas rendering and DOM screens sit on top of
   the rules and hold no game logic, so the same rules can later ship inside desktop or mobile
   wrappers.
 - **Rules apart from the skin.** Code and Level files use plain functional names (Guy, Key, Door,
