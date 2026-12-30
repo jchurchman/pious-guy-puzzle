@@ -48,7 +48,7 @@ system libraries come through apt (`deb.debian.org`). Nothing new had to be allo
 
 ## Deploying
 
-Every push to `main` runs `.github/workflows/deploy-pages.yml`: it runs the tests, builds, and
+Every push to `main` runs `.github/workflows/deploy-pages.yml`: it lints, runs the tests, builds, and
 publishes `dist/` to GitHub Pages at <https://jchurchman.github.io/pious-guy-puzzle/>. The build
 uses relative asset paths (`base: './'` in `vite.config.ts`) so it works under that sub-path.
 
