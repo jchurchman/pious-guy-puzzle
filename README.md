@@ -18,6 +18,9 @@ Understanding. Along the way you'll meet Guards who each take one kind of paymen
 Gold or Dollar), Water, Ice, Sledgehammers and more; Signposts explain new ideas as they arrive. You
 see a 7×7 square around the Guy; the ring beyond it is the dimly seen Unknown.
 
+The game opens on a title screen with the premise and controls; **Start** takes you to the Chapter
+you had reached.
+
 | Key                   | Action                              |
 | --------------------- | ----------------------------------- |
 | Arrow keys or W A S D | Move                                |

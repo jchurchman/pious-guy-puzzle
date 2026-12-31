@@ -39,6 +39,7 @@ import {
   listenForTimerMode,
   writeSettingsText,
 } from './settings';
+import { createTitleScreen, showTitleScreen } from './title';
 import type { CompletedRun } from './types';
 
 function levelParamToLevel(progression: Progression, search: string): SequenceLevel | undefined {
@@ -53,6 +54,8 @@ function getRunTicks(snapshot: Snapshot): number {
   return snapshot.remainingTicks ?? snapshot.elapsedTicks;
 }
 
+const titleScreen = createTitleScreen(document);
+const play = document.querySelector<HTMLElement>('#play');
 const canvas = document.querySelector<HTMLCanvasElement>('#game');
 const message = document.querySelector<HTMLElement>('#message');
 const panel = createPanel(document);
@@ -82,6 +85,8 @@ const settingsBestTimesMessage = document.querySelector<HTMLElement>(
 );
 
 if (
+  titleScreen !== undefined &&
+  play !== null &&
   canvas !== null &&
   message !== null &&
   panel !== undefined &&
@@ -106,152 +111,170 @@ if (
   settingsClearBestTimes !== null &&
   settingsBestTimesMessage !== null
 ) {
-  const settingsElements = {
-    bestTimesMessage: settingsBestTimesMessage,
-    clearBestTimesButton: settingsClearBestTimes,
-    levelCodeButton,
-    levelCodeForm,
-    levelCodeInput,
-    levelCodeLabel,
-    levelCodeMessage,
-    panel: settingsPanel,
-    timerModeFieldset,
-    timerModeLegend,
-  };
-  writeSettingsText(settingsElements);
-  const levelCompleteElements = {
-    bestTime,
-    continueButton,
-    heading: levelCompleteHeading,
-    newBestTime,
-    nextLevelCode,
-    runTime,
-    screen: levelCompleteScreen,
-  };
-  continueButton.textContent = MESSAGES.CONTINUE;
-  newBestTime.textContent = MESSAGES.NEW_BEST_TIME;
-  const input = makePlayerInput(window);
-  listenForPointer(canvas, input);
-  const pause = makePauseControl(
-    window,
-    document,
-    () => {
-      input.discardPresses();
-      clearSettingsMessages(settingsElements);
-    },
-    () => getSnapshot(game).status === GAME_STATUS.DEAD
-  );
-  listenForPauseButton(pauseButton, pause);
-  useButton.textContent = MESSAGES.USE;
-  listenForActionButton(useButton, input.pressUse);
-  restartButton.textContent = MESSAGES.RESTART;
-  listenForActionButton(restartButton, input.pressRestart);
   const progression = createProgression(LEVEL_SEQUENCE_TEXTS, createLocalStorage(localStorage));
-  let level =
-    levelParamToLevel(progression, window.location.search) ?? loadStartingLevel(progression);
-  let timerMode = loadTimerMode(progression);
-  let game = createGame(level.levelText, timerMode);
-  let motion = createMotion(getSnapshot(game));
-  let facing = createFacing();
-  let levelAfter: LevelAfter | undefined;
-  let completedRun: CompletedRun | undefined;
 
-  function restartLevel(): void {
-    game = createGame(level.levelText, timerMode);
-    motion = createMotion(getSnapshot(game));
-    facing = createFacing();
-    levelAfter = undefined;
-    completedRun = undefined;
-  }
+  /** Wires up the controls and runs the game; nothing listens to the Player before this. */
+  const startGame = (startingLevel: SequenceLevel): void => {
+    play.hidden = false;
+    const settingsElements = {
+      bestTimesMessage: settingsBestTimesMessage,
+      clearBestTimesButton: settingsClearBestTimes,
+      levelCodeButton,
+      levelCodeForm,
+      levelCodeInput,
+      levelCodeLabel,
+      levelCodeMessage,
+      panel: settingsPanel,
+      timerModeFieldset,
+      timerModeLegend,
+    };
+    writeSettingsText(settingsElements);
+    const levelCompleteElements = {
+      bestTime,
+      continueButton,
+      heading: levelCompleteHeading,
+      newBestTime,
+      nextLevelCode,
+      runTime,
+      screen: levelCompleteScreen,
+    };
+    continueButton.textContent = MESSAGES.CONTINUE;
+    newBestTime.textContent = MESSAGES.NEW_BEST_TIME;
+    const input = makePlayerInput(window);
+    listenForPointer(canvas, input);
+    const pause = makePauseControl(
+      window,
+      document,
+      () => {
+        input.discardPresses();
+        clearSettingsMessages(settingsElements);
+      },
+      () => getSnapshot(game).status === GAME_STATUS.DEAD
+    );
+    listenForPauseButton(pauseButton, pause);
+    useButton.textContent = MESSAGES.USE;
+    listenForActionButton(useButton, input.pressUse);
+    restartButton.textContent = MESSAGES.RESTART;
+    listenForActionButton(restartButton, input.pressRestart);
+    let level = startingLevel;
+    let timerMode = loadTimerMode(progression);
+    let game = createGame(level.levelText, timerMode);
+    let motion = createMotion(getSnapshot(game));
+    let facing = createFacing();
+    let levelAfter: LevelAfter | undefined;
+    let completedRun: CompletedRun | undefined;
 
-  function completeLevel(snapshot: Snapshot): void {
-    recordLevelCompleted(progression, level.levelNumber);
-    levelAfter = getLevelAfter(progression, level.levelNumber);
-    const runTicks = getRunTicks(snapshot);
-    const { beaten, bestTicks } = recordBestTime(progression, level.levelCode, timerMode, runTicks);
-    completedRun = { beaten, bestTicks, runTicks };
-  }
-
-  listenForClearBestTimes(settingsElements, () => {
-    clearBestTimes(progression);
-  });
-
-  listenForContinue(window, levelCompleteElements, () => {
-    if (levelAfter?.kind === LEVEL_AFTER.NEXT_LEVEL) {
-      level = levelAfter.level;
-      restartLevel();
+    function restartLevel(): void {
+      game = createGame(level.levelText, timerMode);
+      motion = createMotion(getSnapshot(game));
+      facing = createFacing();
+      levelAfter = undefined;
+      completedRun = undefined;
     }
-  });
 
-  listenForLevelCode(settingsElements, (enteredCode) => {
-    const enteredLevel = enterLevelCode(progression, enteredCode);
-    if (enteredLevel !== undefined) {
-      level = enteredLevel;
-      restartLevel();
-    }
-    return enteredLevel;
-  });
-
-  listenForTimerMode(settingsElements, (chosenMode) => {
-    const { status } = getSnapshot(game);
-    timerMode = chooseTimerMode(progression, chosenMode, status);
-    if (status === GAME_STATUS.NOT_STARTED) {
-      restartLevel();
-    }
-  });
-
-  startLoop({
-    isPaused: pause.isPaused,
-    onFrame: (tickFraction) => {
-      const snapshot = getSnapshot(game);
-      if (pause.isPaused()) {
-        drawPausedOverlay(canvas, MESSAGES.PAUSED);
-      } else {
-        const drawPositions = {
-          dirtBlocks: getDirtBlockDrawPositions(motion, tickFraction),
-          guy: getGuyDrawPosition(motion, tickFraction),
-        };
-        drawSnapshot(canvas, snapshot, drawPositions, facing.direction);
-      }
-      drawPanel(panel, snapshot, level.levelNumber);
-      drawPauseButton(pauseButton, pause);
-      message.textContent =
-        snapshot.deathReason === undefined ? '' : DEATH_MESSAGE[snapshot.deathReason];
-      drawLevelCompleteScreen(levelCompleteElements, levelAfter, completedRun);
-      drawSettingsPanel(
-        settingsElements,
-        pause.isPaused(),
+    function completeLevel(snapshot: Snapshot): void {
+      recordLevelCompleted(progression, level.levelNumber);
+      levelAfter = getLevelAfter(progression, level.levelNumber);
+      const runTicks = getRunTicks(snapshot);
+      const { beaten, bestTicks } = recordBestTime(
+        progression,
+        level.levelCode,
         timerMode,
-        isTimerModeLocked(snapshot.status)
+        runTicks
       );
-    },
-    onTick: () => {
-      const isAnyPressed = input.takeAnyPress();
-      if (getSnapshot(game).status === GAME_STATUS.DEAD) {
-        if (isAnyPressed) {
-          input.forgetInput();
-          restartLevel();
-        } else {
-          motion = advanceMotion(motion, getSnapshot(game));
-          facing = advanceFacing(facing, null);
-        }
-        return;
-      }
-      if (input.takeRestart()) {
+      completedRun = { beaten, bestTicks, runTicks };
+    }
+
+    listenForClearBestTimes(settingsElements, () => {
+      clearBestTimes(progression);
+    });
+
+    listenForContinue(window, levelCompleteElements, () => {
+      if (levelAfter?.kind === LEVEL_AFTER.NEXT_LEVEL) {
+        level = levelAfter.level;
         restartLevel();
       }
-      const before = getSnapshot(game);
-      const direction = input.takeDirection();
-      game = advanceGame(game, direction, input.takeUse());
-      const snapshot = getSnapshot(game);
-      if (snapshot.status === GAME_STATUS.COMPLETE && before.status !== GAME_STATUS.COMPLETE) {
-        completeLevel(snapshot);
+    });
+
+    listenForLevelCode(settingsElements, (enteredCode) => {
+      const enteredLevel = enterLevelCode(progression, enteredCode);
+      if (enteredLevel !== undefined) {
+        level = enteredLevel;
+        restartLevel();
       }
-      motion = advanceMotion(motion, snapshot);
-      facing =
-        before.slide === undefined
-          ? advanceFacing(facing, before.status === GAME_STATUS.COMPLETE ? null : direction)
-          : advanceSlidingFacing(facing, before.guy, snapshot.guy);
-    },
-  });
+      return enteredLevel;
+    });
+
+    listenForTimerMode(settingsElements, (chosenMode) => {
+      const { status } = getSnapshot(game);
+      timerMode = chooseTimerMode(progression, chosenMode, status);
+      if (status === GAME_STATUS.NOT_STARTED) {
+        restartLevel();
+      }
+    });
+
+    startLoop({
+      isPaused: pause.isPaused,
+      onFrame: (tickFraction) => {
+        const snapshot = getSnapshot(game);
+        if (pause.isPaused()) {
+          drawPausedOverlay(canvas, MESSAGES.PAUSED);
+        } else {
+          const drawPositions = {
+            dirtBlocks: getDirtBlockDrawPositions(motion, tickFraction),
+            guy: getGuyDrawPosition(motion, tickFraction),
+          };
+          drawSnapshot(canvas, snapshot, drawPositions, facing.direction);
+        }
+        drawPanel(panel, snapshot, level.levelNumber);
+        drawPauseButton(pauseButton, pause);
+        message.textContent =
+          snapshot.deathReason === undefined ? '' : DEATH_MESSAGE[snapshot.deathReason];
+        drawLevelCompleteScreen(levelCompleteElements, levelAfter, completedRun);
+        drawSettingsPanel(
+          settingsElements,
+          pause.isPaused(),
+          timerMode,
+          isTimerModeLocked(snapshot.status)
+        );
+      },
+      onTick: () => {
+        const isAnyPressed = input.takeAnyPress();
+        if (getSnapshot(game).status === GAME_STATUS.DEAD) {
+          if (isAnyPressed) {
+            input.forgetInput();
+            restartLevel();
+          } else {
+            motion = advanceMotion(motion, getSnapshot(game));
+            facing = advanceFacing(facing, null);
+          }
+          return;
+        }
+        if (input.takeRestart()) {
+          restartLevel();
+        }
+        const before = getSnapshot(game);
+        const direction = input.takeDirection();
+        game = advanceGame(game, direction, input.takeUse());
+        const snapshot = getSnapshot(game);
+        if (snapshot.status === GAME_STATUS.COMPLETE && before.status !== GAME_STATUS.COMPLETE) {
+          completeLevel(snapshot);
+        }
+        motion = advanceMotion(motion, snapshot);
+        facing =
+          before.slide === undefined
+            ? advanceFacing(facing, before.status === GAME_STATUS.COMPLETE ? null : direction)
+            : advanceSlidingFacing(facing, before.guy, snapshot.guy);
+      },
+    });
+  };
+
+  const levelFromUrl = levelParamToLevel(progression, window.location.search);
+  if (levelFromUrl === undefined) {
+    showTitleScreen(titleScreen, () => {
+      startGame(loadStartingLevel(progression));
+    });
+  } else {
+    startGame(levelFromUrl);
+  }
 }

@@ -2,11 +2,14 @@
  * Looks at the game in a headless browser: starts the Vite dev server, opens the page, presses
  * the given keys one at a time, and saves a screenshot before the first key and after each one.
  *
- *   npm run look -- ArrowRight ArrowRight KeyS
+ *   npm run look -- Enter ArrowRight KeyS
  *   npm run look -- --level 8 ArrowRight
- *   npm run look -- --size 390x844 ArrowRight
+ *   npm run look -- --size 390x844 Enter ArrowRight
+ *   npm run look -- --reached ALMS Enter
  *
  * `--level N` opens the page at `?level=N`, so the game starts at Level N of the Level Sequence.
+ * `--reached CODE` opens the page with that Level Code saved as the last Level reached.
+ * The page opens on the title screen unless `--level` is given; Enter presses its Start.
  * `--size WIDTHxHEIGHT` sets the window's size in CSS pixels, e.g. a phone's to see that layout.
  * Keys are Playwright key names (https://playwright.dev/docs/api/class-keyboard#keyboard-press).
  * Screenshots go to SHOTS_FOLDER (gitignored). Exits non-zero if the page throws or logs an error.
@@ -22,23 +25,34 @@ const LOAD_SETTLE_MS = 500;
 /** Longer than one move (TICKS_PER_MOVE / TICKS_PER_SECOND = 200 ms) plus a frame. */
 const KEY_SETTLE_MS = 400;
 const DEFAULT_VIEWPORT = { height: 600, width: 900 };
+/** Must match LAST_LEVEL_REACHED_KEY in src/progression/progression.ts. */
+const LAST_LEVEL_REACHED_KEY = 'lastLevelReached';
 
 function stepToShotPath(step: number, label: string): string {
   return `${SHOTS_FOLDER}/${String(step).padStart(2, '0')}-${label}.png`;
 }
 
 const LEVEL_OPTION = '--level';
+const REACHED_OPTION = '--reached';
 const SIZE_OPTION = '--size';
 
 interface LookArgs {
   readonly keys: string[];
   readonly level: string | undefined;
+  readonly reached: string | undefined;
   readonly viewport: { readonly height: number; readonly width: number };
 }
 
 function parseLevel(value: string | undefined): string {
   if (value === undefined || !/^[1-9]\d*$/.test(value)) {
     throw new Error(`${LEVEL_OPTION} needs a Level number, e.g. ${LEVEL_OPTION} 8`);
+  }
+  return value;
+}
+
+function parseReached(value: string | undefined): string {
+  if (value === undefined || !/^[A-Z]{4}$/.test(value)) {
+    throw new Error(`${REACHED_OPTION} needs a Level Code, e.g. ${REACHED_OPTION} ALMS`);
   }
   return value;
 }
@@ -57,13 +71,16 @@ function argsToLookArgs(args: string[]): LookArgs {
   if (option === LEVEL_OPTION) {
     return { ...argsToLookArgs(rest), level: parseLevel(value) };
   }
+  if (option === REACHED_OPTION) {
+    return { ...argsToLookArgs(rest), reached: parseReached(value) };
+  }
   if (option === SIZE_OPTION) {
     return { ...argsToLookArgs(rest), viewport: parseViewport(value) };
   }
-  return { keys: args, level: undefined, viewport: DEFAULT_VIEWPORT };
+  return { keys: args, level: undefined, reached: undefined, viewport: DEFAULT_VIEWPORT };
 }
 
-const { keys, level, viewport } = argsToLookArgs(process.argv.slice(2));
+const { keys, level, reached, viewport } = argsToLookArgs(process.argv.slice(2));
 const pageErrors: string[] = [];
 
 await rm(SHOTS_FOLDER, { force: true, recursive: true });
@@ -85,6 +102,15 @@ try {
       pageErrors.push(message.text());
     }
   });
+
+  if (reached !== undefined) {
+    await page.addInitScript(
+      ({ key, levelCode }) => {
+        localStorage.setItem(key, levelCode);
+      },
+      { key: LAST_LEVEL_REACHED_KEY, levelCode: reached }
+    );
+  }
 
   await page.goto(level === undefined ? url : `${url}?level=${level}`);
   await page.waitForTimeout(LOAD_SETTLE_MS);
