@@ -36,7 +36,7 @@ export const PREMISE: readonly string[] = [
 
 /** The title screen's list of what the Player presses or taps, and what it does. */
 export const CONTROLS: readonly { readonly action: string; readonly input: string }[] = [
-  { action: 'Move', input: 'Arrow keys or W A S D' },
+  { action: 'Move', input: 'Arrow keys or W\u00a0A\u00a0S\u00a0D' },
   { action: 'Move toward that point; hold to keep moving', input: 'Tap or click the game area' },
   { action: 'Use a Tool', input: 'E' },
   { action: 'Restart the Chapter', input: 'R' },

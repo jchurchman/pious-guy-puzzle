@@ -26,7 +26,7 @@ npm run look -- Enter                          # plus the game, after Start
 npm run look -- --reached ALMS Enter           # as a Player who has reached that Level Code
 npm run look -- Enter ArrowRight KeyS          # plus 01-Enter.png, 02-ArrowRight.png, 03-KeyS.png
 npm run look -- --level 8 ArrowRight           # starts at Level 8, then presses ArrowRight
-npm run look -- --size 390x844 ArrowRight       # in a phone-sized portrait window
+npm run look -- --size 390x844 Enter ArrowRight       # in a phone-sized portrait window
 ```
 
 `--level N`, given before the keys, opens the page at `?level=N`, the development-only parameter

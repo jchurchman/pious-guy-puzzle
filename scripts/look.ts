@@ -2,9 +2,9 @@
  * Looks at the game in a headless browser: starts the Vite dev server, opens the page, presses
  * the given keys one at a time, and saves a screenshot before the first key and after each one.
  *
- *   npm run look -- ArrowRight ArrowRight KeyS
+ *   npm run look -- Enter ArrowRight KeyS
  *   npm run look -- --level 8 ArrowRight
- *   npm run look -- --size 390x844 ArrowRight
+ *   npm run look -- --size 390x844 Enter ArrowRight
  *   npm run look -- --reached ALMS Enter
  *
  * `--level N` opens the page at `?level=N`, so the game starts at Level N of the Level Sequence.

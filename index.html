@@ -8,11 +8,12 @@
       #title-screen {
         max-width: 32rem;
         margin-inline: auto;
+        padding-inline: 0.5rem;
         font-family: sans-serif;
       }
       #title-controls {
         display: grid;
-        grid-template-columns: auto 1fr;
+        grid-template-columns: fit-content(45%) 1fr;
         gap: 0.25rem 1rem;
       }
       #title-controls dt {
@@ -127,7 +128,7 @@
         body {
           margin: 0;
         }
-        body > :not(#play) {
+        body > :not(#play, #title-screen) {
           margin-inline: 0.5rem;
         }
         /*
