@@ -25,6 +25,8 @@ const LOAD_SETTLE_MS = 500;
 /** Longer than one move (TICKS_PER_MOVE / TICKS_PER_SECOND = 200 ms) plus a frame. */
 const KEY_SETTLE_MS = 400;
 const DEFAULT_VIEWPORT = { height: 600, width: 900 };
+/** Must match LAST_LEVEL_REACHED_KEY in src/progression/progression.ts. */
+const LAST_LEVEL_REACHED_KEY = 'lastLevelReached';
 
 function stepToShotPath(step: number, label: string): string {
   return `${SHOTS_FOLDER}/${String(step).padStart(2, '0')}-${label}.png`;
@@ -102,9 +104,12 @@ try {
   });
 
   if (reached !== undefined) {
-    await page.addInitScript((levelCode) => {
-      localStorage.setItem('lastLevelReached', levelCode);
-    }, reached);
+    await page.addInitScript(
+      ({ key, levelCode }) => {
+        localStorage.setItem(key, levelCode);
+      },
+      { key: LAST_LEVEL_REACHED_KEY, levelCode: reached }
+    );
   }
 
   await page.goto(level === undefined ? url : `${url}?level=${level}`);
