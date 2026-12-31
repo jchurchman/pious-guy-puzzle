@@ -38,10 +38,10 @@ export const PREMISE: readonly string[] = [
 export const CONTROLS: readonly { readonly action: string; readonly input: string }[] = [
   { action: 'Move', input: 'Arrow keys or W\u00a0A\u00a0S\u00a0D' },
   { action: 'Move toward that point; hold to keep moving', input: 'Tap or click the game area' },
-  { action: 'Use a Tool', input: 'E' },
-  { action: 'Restart the Chapter', input: 'R' },
-  { action: 'Pause and open settings', input: 'P or Space' },
-  { action: 'Continue after completing a Chapter', input: 'Enter' },
+  { action: 'Use a Tool', input: 'E or the Use button' },
+  { action: 'Restart the Chapter', input: 'R or the Restart button' },
+  { action: 'Pause and open settings', input: 'P, Space or the Pause button' },
+  { action: 'Continue after completing a Chapter', input: 'Enter or the Continue button' },
 ];
 
 /** The settings panel's name for each Timer Mode. */
