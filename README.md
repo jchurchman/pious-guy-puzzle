@@ -29,6 +29,8 @@ the ring beyond it is dimmed by Fog.
 With a mouse or a finger, tap or click the game area to move the Guy toward that point, and hold to
 keep him moving.
 
+On a phone held upright, the game area fills the screen's width, with the panel and buttons beneath.
+
 The side panel also has Pause, Use and Restart buttons, which do what P, E and R do.
 
 Completing a Level shows the next Level's four-letter **Level Code**; enter it from the pause
