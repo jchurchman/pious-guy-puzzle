@@ -20,7 +20,7 @@ import type { LevelAfter, Progression, SequenceLevel } from 'src/types/progressi
 import { advanceFacing, advanceSlidingFacing, createFacing } from './facing';
 import { listenForActionButton, listenForPointer, makePlayerInput } from './input';
 import { drawLevelCompleteScreen, listenForContinue } from './levelComplete';
-import { createLocalStorage } from './localStorage';
+import { createLocalStorage, tryProbeSave } from './localStorage';
 import { startLoop } from './loop';
 import {
   advanceMotion,
@@ -111,7 +111,8 @@ if (
   settingsClearBestTimes !== null &&
   settingsBestTimesMessage !== null
 ) {
-  const progression = createProgression(LEVEL_SEQUENCE_TEXTS, createLocalStorage(localStorage));
+  const openStorage = (): Storage => localStorage;
+  const progression = createProgression(LEVEL_SEQUENCE_TEXTS, createLocalStorage(openStorage));
 
   /** Wires up the controls and runs the game; nothing listens to the Player before this. */
   const startGame = (startingLevel: SequenceLevel): void => {
@@ -271,7 +272,7 @@ if (
 
   const levelFromUrl = levelParamToLevel(progression, window.location.search);
   if (levelFromUrl === undefined) {
-    showTitleScreen(titleScreen, () => {
+    showTitleScreen(titleScreen, tryProbeSave(openStorage), () => {
       startGame(loadStartingLevel(progression));
     });
   } else {

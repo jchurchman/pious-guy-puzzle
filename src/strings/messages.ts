@@ -6,6 +6,7 @@ import type { TimerMode } from 'src/types/timerMode';
 /** Text the Player reads on screen. */
 export const MESSAGES = {
   BEST_TIMES_CLEARED: 'Best Times cleared',
+  CANNOT_SAVE: "Your browser isn't letting the game save, so write down your Passphrases.",
   CARRIED: 'Carried',
   CLEAR_BEST_TIMES: 'Clear Best Times',
   COLLECTIBLES_NEEDED: 'Insights needed',
