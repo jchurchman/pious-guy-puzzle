@@ -52,6 +52,11 @@ Once a Level has shipped, its Level Code never changes: Players' saved progress 
 | `^`       | Water Gear                    |
 | `-`       | Ice                           |
 | `$`       | Ice Gear                      |
+| `A`       | Conveyor, up                  |
+| `v`       | Conveyor, down                |
+| `<`       | Conveyor, left                |
+| `>`       | Conveyor, right               |
+| `w`       | Conveyor Gear                 |
 | `!`       | Sledgehammer                  |
 | `0`–`9`   | Hint Tile (Stone Floor)       |
 | `%`       | Dirt Block (on Stone Floor)   |
@@ -71,7 +76,7 @@ Each Level `NN-name.txt` has a stored input script `NN-name.moves.txt` that comp
 content test (`src/progression/__tests__/levelSequence.test.ts`) replays every script through the
 Game, in both Timer Modes, and fails unless the Level ends complete. A script is one letter per
 move, `U`, `D`, `L` or `R`, each held for one move's worth of Ticks, or `E`, a press of the Use
-key on one Tick with no direction held. A slide on Ice that a letter begins runs out by itself before the next letter. Whitespace is ignored, so group moves however reads best. A Level change that breaks its script must update the script in
+key on one Tick with no direction held. A slide on Ice or a Conveyor ride that a letter begins runs out by itself before the next letter. Whitespace is ignored, so group moves however reads best. A Level change that breaks its script must update the script in
 the same change.
 
 ## Errors
