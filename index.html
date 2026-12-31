@@ -150,11 +150,12 @@
           align-self: center;
           width: 100%;
           /*
-           * Leaves 15.75rem of the screen for the panel and buttons, but never shrinks below 16rem,
-           * where the page scrolls instead. svh is the height with the browser's toolbars showing;
-           * browsers without it keep the full width above.
+           * Leaves room for the panel and buttons, not less than 252px because the Inventory and
+           * buttons don't shrink with a small font. Never shrinks below 256px, where the page
+           * scrolls instead. svh is the height with the browser's toolbars showing; browsers
+           * without it keep the full width above.
            */
-          width: min(100%, max(16rem, 100svh - 15.75rem));
+          width: min(100%, max(256px, 100svh - max(15.75rem, 252px)));
           aspect-ratio: 1;
           image-rendering: pixelated;
         }
