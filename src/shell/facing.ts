@@ -1,5 +1,6 @@
-import { DIRECTION, TICKS_PER_MOVE, TICKS_PER_SLIDE } from 'src/constants';
+import { DIRECTION, GAME_STATUS, TICKS_PER_MOVE, TICKS_PER_SLIDE } from 'src/constants';
 import type { Direction } from 'src/types/direction';
+import type { Snapshot } from 'src/types/game';
 import type { Position } from 'src/types/position';
 
 /** Ticks after a move, or a blocked try at one, ends before the Guy turns back to the Player. */
@@ -42,16 +43,25 @@ function stepToDirection(from: Position, to: Position): Direction {
 }
 
 /**
- * Call instead of advanceFacing on a Tick that began with the Guy sliding or on a Conveyor that
- * was carrying him, with where he was and is: he faces the way he goes, whatever is held, and can
- * turn as soon as he may walk.
+ * Call once per Tick with the Snapshots before and after it and the direction given to the rules.
+ * A Guy who stepped faces the way he went, and can turn as soon as that step lets him move again.
+ * While Ice or a Conveyor carries him, what is held doesn't turn him.
  */
-export function advanceCarriedFacing(facing: Facing, from: Position, to: Position): Facing {
-  if (from.x === to.x && from.y === to.y) {
-    return advanceFacing(facing, null);
+export function advanceFacingAfterTick(
+  facing: Facing,
+  before: Snapshot,
+  after: Snapshot,
+  direction: Direction | null
+): Facing {
+  const isCarried = before.slide !== undefined || before.conveyor !== undefined;
+  if (before.guy.x === after.guy.x && before.guy.y === after.guy.y) {
+    const isIgnored = isCarried || before.status === GAME_STATUS.COMPLETE;
+    return advanceFacing(facing, isIgnored ? null : direction);
   }
+  const step = stepToDirection(before.guy, after.guy);
+  const isCarriedStep = before.slide !== undefined || before.conveyor === step;
   return {
-    direction: stepToDirection(from, to),
-    ticksSinceTry: TICKS_PER_MOVE - TICKS_PER_SLIDE,
+    direction: step,
+    ticksSinceTry: isCarriedStep ? TICKS_PER_MOVE - TICKS_PER_SLIDE : 0,
   };
 }

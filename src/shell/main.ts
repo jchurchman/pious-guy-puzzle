@@ -17,7 +17,7 @@ import { DEATH_MESSAGE, MESSAGES } from 'src/strings/messages';
 import type { Snapshot } from 'src/types/game';
 import type { LevelAfter, Progression, SequenceLevel } from 'src/types/progression';
 
-import { advanceCarriedFacing, advanceFacing, createFacing } from './facing';
+import { advanceFacing, advanceFacingAfterTick, createFacing } from './facing';
 import { listenForActionButton, listenForPointer, makePlayerInput } from './input';
 import { drawLevelCompleteScreen, listenForContinue } from './levelComplete';
 import { createLocalStorage, tryProbeSave } from './localStorage';
@@ -262,10 +262,7 @@ if (
           completeLevel(snapshot);
         }
         motion = advanceMotion(motion, snapshot);
-        const isCarried = before.slide !== undefined || before.conveyor !== undefined;
-        facing = isCarried
-          ? advanceCarriedFacing(facing, before.guy, snapshot.guy)
-          : advanceFacing(facing, before.status === GAME_STATUS.COMPLETE ? null : direction);
+        facing = advanceFacingAfterTick(facing, before, snapshot, direction);
       },
     });
   };
