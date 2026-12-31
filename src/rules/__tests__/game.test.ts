@@ -1140,3 +1140,120 @@ describe('Ice Gear', () => {
     expect(getSnapshot(advanceTicks(onIce, holdFor(RIGHT, 4))).guy).toEqual({ x: 4, y: 1 });
   });
 });
+
+/** Each Ice Corner's Level-file character and the two directions its open sides face. */
+const ICE_CORNERS = [
+  { char: '[', corner: TILE.ICE_CORNER_TOP_LEFT, open: [DOWN, RIGHT] },
+  { char: ']', corner: TILE.ICE_CORNER_TOP_RIGHT, open: [DOWN, LEFT] },
+  { char: '{', corner: TILE.ICE_CORNER_BOTTOM_LEFT, open: [UP, RIGHT] },
+  { char: '}', corner: TILE.ICE_CORNER_BOTTOM_RIGHT, open: [UP, LEFT] },
+];
+
+const OFFSET = {
+  [DOWN]: { x: 0, y: 1 },
+  [LEFT]: { x: -1, y: 0 },
+  [RIGHT]: { x: 1, y: 0 },
+  [UP]: { x: 0, y: -1 },
+};
+
+const BACK = { [DOWN]: UP, [LEFT]: RIGHT, [RIGHT]: LEFT, [UP]: DOWN };
+
+const CORNER_AT = { x: 3, y: 3 };
+
+/** The position this many Tiles from the Corner toward one of its sides. */
+function beside(side: Direction, distance: number) {
+  return {
+    x: CORNER_AT.x + distance * OFFSET[side].x,
+    y: CORNER_AT.y + distance * OFFSET[side].y,
+  };
+}
+
+/** A walled 5×5 floor with the Corner in its middle and the other characters placed around it. */
+function cornerLevel(char: string, placed: readonly [{ x: number; y: number }, string][]): string {
+  const grid = ['#######', ...Array<string>(5).fill('#.....#'), '#######'].map((row) => [...row]);
+  for (const [{ x, y }, placedChar] of [[CORNER_AT, char] as const, ...placed]) {
+    grid[y]?.splice(x, 1, placedChar);
+  }
+  return levelText('code: TEST', '', ...grid.map((row) => row.join('')));
+}
+
+describe.each(ICE_CORNERS)('the Ice Corner $corner', ({ char, corner, open }) => {
+  const [first, second] = open as [Direction, Direction];
+  const braced = [BACK[first], BACK[second]];
+
+  it('is read from the Level file', () => {
+    const game = createGame(cornerLevel(char, [[beside(first, 1), '@']]));
+
+    expect(getSnapshot(game).tiles[CORNER_AT.y]?.[CORNER_AT.x]).toBe(corner);
+  });
+
+  it.each([
+    { from: first, to: second },
+    { from: second, to: first },
+  ])('turns a slide entering from its $from side toward $to', ({ from, to }) => {
+    const entered = advanceGame(
+      createGame(cornerLevel(char, [[beside(from, 1), '@']])),
+      BACK[from]
+    );
+
+    expect(getSnapshot(entered).guy).toEqual(CORNER_AT);
+    expect(getSnapshot(entered).slide).toBe(to);
+    expect(getSnapshot(advanceTicks(entered, holdFor(null, 2))).guy).toEqual(beside(to, 1));
+    expect(getSnapshot(advanceTicks(entered, holdFor(null, 2))).slide).toBeUndefined();
+  });
+
+  it.each([
+    { from: first, out: second },
+    { from: second, out: first },
+  ])('sends the Guy back out its $from side if the way out is blocked', ({ from, out }) => {
+    const text = cornerLevel(char, [
+      [beside(from, 1), '@'],
+      [beside(out, 1), '#'],
+    ]);
+    const entered = advanceGame(createGame(text), BACK[from]);
+
+    expect(getSnapshot(advanceTicks(entered, holdFor(null, 1))).guy).toEqual(CORNER_AT);
+    const left = getSnapshot(advanceTicks(entered, holdFor(null, 2)));
+    expect(left.guy).toEqual(beside(from, 1));
+    expect(left.slide).toBeUndefined();
+  });
+
+  it.each(braced)('blocks a Guy walking into its %s side', (side) => {
+    const game = createGame(cornerLevel(char, [[beside(side, 1), '@']]));
+
+    expect(getSnapshot(advanceGame(game, BACK[side])).guy).toEqual(beside(side, 1));
+  });
+
+  it.each(braced)('sends a slide back off its %s side', (side) => {
+    const text = cornerLevel(char, [
+      [beside(side, 2), '@'],
+      [beside(side, 1), '-'],
+    ]);
+    const entered = advanceGame(createGame(text), BACK[side]);
+
+    expect(getSnapshot(advanceTicks(entered, holdFor(null, 2))).guy).toEqual(beside(side, 2));
+  });
+
+  it.each(braced)('stops a Guy in Ice Gear leaving by its %s side', (side) => {
+    const text = cornerLevel(char, [
+      [beside(first, 2), '@'],
+      [beside(first, 1), '$'],
+    ]);
+    const inCorner = advanceTicks(createGame(text), holdFor(BACK[first], 2 * TICKS_PER_MOVE));
+
+    expect(getSnapshot(inCorner).guy).toEqual(CORNER_AT);
+    expect(getSnapshot(inCorner).slide).toBeUndefined();
+    const tried = advanceTicks(inCorner, holdFor(side, TICKS_PER_MOVE));
+    expect(getSnapshot(tried).guy).toEqual(CORNER_AT);
+  });
+
+  it("can't have a Dirt Block pushed onto it", () => {
+    const text = cornerLevel(char, [
+      [beside(first, 2), '@'],
+      [beside(first, 1), '%'],
+    ]);
+    const snapshot = getSnapshot(advanceGame(createGame(text), BACK[first]));
+
+    expect(snapshot.dirtBlocks).toEqual([beside(first, 1)]);
+  });
+});
