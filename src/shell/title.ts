@@ -55,6 +55,9 @@ function writeTitleText(title: TitleScreen): void {
 export function showTitleScreen(title: TitleScreen, canSave: boolean, onStart: () => void): void {
   writeTitleText(title);
   title.saveWarning.hidden = canSave;
+  if (!canSave) {
+    title.startButton.setAttribute('aria-describedby', title.saveWarning.id);
+  }
   title.screen.hidden = false;
   title.startButton.focus({ preventScroll: true });
   title.startButton.addEventListener(
