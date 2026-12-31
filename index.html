@@ -118,7 +118,10 @@
         gap: 0.25rem;
         margin-top: 0.75rem;
       }
-      /* Phones held upright: the game area across the whole width, the panel compacted beneath. */
+      /*
+       * Phones held upright: the game area across the whole width, or smaller and centred where
+       * the screen is short, with the panel compacted beneath.
+       */
       @media (orientation: portrait) and (max-width: 600px) {
         /*
          * No pinch or double-tap zoom anywhere, though short screens can still scroll. On html,
@@ -147,7 +150,15 @@
           -webkit-touch-callout: none;
         }
         #game {
+          align-self: center;
           width: 100%;
+          /*
+           * Leaves room for the panel and buttons, not less than 252px because the Inventory and
+           * buttons don't shrink with a small font. Never shrinks below 256px, where the page
+           * scrolls instead. svh is the height with the browser's toolbars showing; browsers
+           * without it keep the full width above.
+           */
+          width: min(100%, max(256px, 100svh - max(15.75rem, 252px)));
           aspect-ratio: 1;
           image-rendering: pixelated;
         }
