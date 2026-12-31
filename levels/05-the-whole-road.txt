@@ -1,6 +1,6 @@
 code: PATH
 name: The Whole Road
-hint 1: Everything you have learned, all at once. Collect it all, then find the Exit.
+hint 1: Everything you have learned, all at once. Gather every Insight, then find Understanding.
 
 ###############
 #@1..#*..~~~*.#

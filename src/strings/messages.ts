@@ -8,18 +8,18 @@ export const MESSAGES = {
   BEST_TIMES_CLEARED: 'Best Times cleared',
   CARRIED: 'Carried',
   CLEAR_BEST_TIMES: 'Clear Best Times',
-  COLLECTIBLES_NEEDED: 'Collectibles needed',
+  COLLECTIBLES_NEEDED: 'Insights needed',
   CONTINUE: 'Continue (Enter)',
   GO: 'Go',
-  LEVEL: 'Level',
-  LEVEL_CODE: 'Level Code',
-  LEVEL_COMPLETE: 'Level complete',
+  LEVEL: 'Chapter',
+  LEVEL_CODE: 'Passphrase',
+  LEVEL_COMPLETE: 'Chapter complete',
   NEW_BEST_TIME: 'New Best Time!',
   PAUSE: 'Pause (P)',
   PAUSED: 'Paused',
   RESTART: 'Restart (R)',
   RESUME: 'Resume (P)',
-  SEQUENCE_COMPLETE: 'Level Sequence complete',
+  SEQUENCE_COMPLETE: "You've reached the end, for now.",
   TIME: 'Time',
   TIMER_MODE: 'Timer Mode',
   TOOLS: 'Tools',
@@ -34,14 +34,14 @@ export const TIMER_MODE_LABEL: Readonly<Record<TimerMode, string>> = {
 
 /** What the Player reads after a Death, until the restarted Level is Started. */
 export const DEATH_MESSAGE: Readonly<Record<DeathReason, string>> = {
-  [DEATH_REASON.DROWNED]: 'Drowned',
-  [DEATH_REASON.OUT_OF_TIME]: 'Out of time',
+  [DEATH_REASON.DROWNED]: 'You went under.',
+  [DEATH_REASON.OUT_OF_TIME]: 'Time ran out.',
 };
 
 /** The side panel's name for each Gear. */
 export const GEAR_LABEL: Readonly<Record<Gear, string>> = {
   [GEAR.ICE]: 'Ice Boots',
-  [GEAR.WATER]: 'Water Gear',
+  [GEAR.WATER]: 'Boat',
 };
 
 /** The side panel's Level counter: "1", or "1: <name>" when the Level has a name. */
@@ -57,16 +57,16 @@ export function gearToLabel(gear: Gear, carried: boolean): string {
   return `${GEAR_LABEL[gear]}: ${carried ? 'carried' : 'not carried'}`;
 }
 
-const KEY_COLOR_NAME: Readonly<Record<KeyColor, string>> = {
-  [KEY_COLOR.BLUE]: 'Blue',
-  [KEY_COLOR.GREEN]: 'Green',
-  [KEY_COLOR.RED]: 'Red',
-  [KEY_COLOR.YELLOW]: 'Yellow',
+const KEY_PLURAL_LABEL: Readonly<Record<KeyColor, string>> = {
+  [KEY_COLOR.BLUE]: 'Diamonds',
+  [KEY_COLOR.GREEN]: 'Dollars',
+  [KEY_COLOR.RED]: 'Rubies',
+  [KEY_COLOR.YELLOW]: 'Gold',
 };
 
 /** The accessible name of a Key's Inventory slot, with how many the Guy carries. */
 export function keyCountToLabel(color: KeyColor, keyCount: number): string {
-  return `${KEY_COLOR_NAME[color]} Keys: ${keyCount}`;
+  return `${KEY_PLURAL_LABEL[color]}: ${keyCount}`;
 }
 
 /** The accessible name of the Sledgehammer's Inventory slot, with how many he carries. */
@@ -76,17 +76,17 @@ export function sledgehammerCountToLabel(sledgehammerCount: number): string {
 
 /** The Level-complete screen's line giving the next Level's Level Code. */
 export function nextLevelCodeToLabel(levelCode: string): string {
-  return `Next Level Code: ${levelCode}`;
+  return `Next Passphrase: ${levelCode}`;
 }
 
 /** The settings panel's reply to a Level Code that loaded a Level. */
 export function levelLoadedToLabel(levelNumber: number, levelCode: string): string {
-  return `Level loaded: Level ${levelNumber} (${levelCode})`;
+  return `Chapter loaded: Chapter ${levelNumber} (${levelCode})`;
 }
 
 /** The settings panel's reply to a Level Code no Level has. */
 export function unknownLevelCodeToLabel(enteredCode: string): string {
-  return `Unknown Level Code: ${enteredCode}`;
+  return `Unknown Passphrase: ${enteredCode}`;
 }
 
 const HUNDREDTHS_PER_TICK = 100 / TICKS_PER_SECOND;

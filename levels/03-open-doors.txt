@@ -1,7 +1,7 @@
 code: HOPE
-name: Open Doors
-hint 1: A Key opens a Door of its own color, and is used up doing it.
-hint 2: Each color has its own symbol, shown on its Keys and its Doors.
+name: Paying Your Way
+hint 1: Each Guard takes one kind of payment, and keeps it. Pay him and he leaves.
+hint 2: Each payment has its own color and symbol. Look for the Guard who wears the same ones.
 
 #############
 #r..#...#..E#

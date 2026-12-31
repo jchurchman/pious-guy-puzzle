@@ -1,6 +1,6 @@
 code: ALMS
 name: Gathering
-hint 1: Collect everything scattered here. The Gate above stays shut until none are left.
+hint 1: Gather every Insight scattered here. The Threshold above stays shut until you have them all.
 
 #############
 #*...###...*#
