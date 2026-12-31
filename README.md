@@ -38,7 +38,8 @@ The side panel also has Pause, Use and Restart buttons, which do what P, E and R
 
 Completing a Chapter shows the next Chapter's four-letter **Passphrase**; enter it from the pause
 screen to jump back there later. Choose **Casual** (time counts up) or **Countdown** (beat the
-Chapter's time limit) as your Timer Mode. Best Times are kept in your browser.
+Chapter's time limit) as your Timer Mode. Best Times are kept in your browser. If your browser won't
+let the game save, your progress lasts until you close the page.
 
 ## How it's built
 
