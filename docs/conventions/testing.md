@@ -6,8 +6,8 @@
   write a batch of tests up front.
 - **Test only through the two seams**, never internal data structures:
   - **The Game** (rules): start a game from Level text and a Timer Mode, advance it Tick by Tick
-    with a held direction (or none), and assert on its Snapshot. Write Levels inline as small
-    text grids. Level-file parsing errors are tested through this seam too.
+    with a held direction (or none) and whether Use was pressed, and assert on its Snapshot. Write
+    Levels inline as small text grids. Level-file parsing errors are tested through this seam too.
   - **Progression**: Level Sequence, Level Codes, Timer Mode setting and its lock, Best Times,
     and the last Level reached, using the in-memory storage adapter.
 - **Content check.** Every shipped Level must parse, have a unique Level Code, and be completed

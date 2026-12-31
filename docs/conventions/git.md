@@ -22,5 +22,7 @@ Agent-written and human-written code must stay distinguishable in `git blame`.
   `Co-Authored-By` trailer.
 - Never mix agent and human edits in one commit. Commit agent work before a human edits on top
   of it; the human's changes go in their own commit.
-- `gh` authenticates as the bot account `jc-claude-bot` through `GH_TOKEN` in
-  `.claude/settings.local.json` (gitignored), so agent-opened PRs come from the bot.
+- Agents' `gh` is logged in as the bot account `jc-claude-bot`, so agent-opened PRs come from the
+  bot. In a local session, the login is in the folder `GH_CONFIG_DIR` names, outside the repository.
+- The bot can't push changes to `.github/workflows/`. An agent commits them locally, and a human
+  pushes the branch.

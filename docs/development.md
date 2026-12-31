@@ -55,6 +55,14 @@ npx playwright install --with-deps chromium   # browser into ~/.cache/ms-playwri
 That download comes from `cdn.playwright.dev`, which the sandbox network policy already allowed;
 system libraries come through apt (`deb.debian.org`). Nothing new had to be allowed.
 
+## Redrawing the sprite sheet
+
+```bash
+node scripts/sprites/draw.mjs   # rewrites src/shell/sprites.png
+```
+
+The script keeps the sheet's first six sprites, which are hand-drawn, and draws all the others.
+
 ## Deploying
 
 Every push to `main` runs `.github/workflows/deploy-pages.yml`: it lints, runs the tests, builds, and
