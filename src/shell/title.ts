@@ -44,15 +44,19 @@ function writeTitleText(title: TitleScreen): void {
   title.startButton.textContent = MESSAGES.START;
 }
 
-/** Shows the title screen with Start focused. Pressing Start hides it, then calls onStart. */
+/**
+ * Shows the title screen from its top, with Start focused. Pressing Start hides it, scrolls back to
+ * the top, then calls onStart.
+ */
 export function showTitleScreen(title: TitleScreen, onStart: () => void): void {
   writeTitleText(title);
   title.screen.hidden = false;
-  title.startButton.focus();
+  title.startButton.focus({ preventScroll: true });
   title.startButton.addEventListener(
     'click',
     () => {
       title.screen.hidden = true;
+      window.scrollTo(0, 0);
       onStart();
     },
     { once: true }
