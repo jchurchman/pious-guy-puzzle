@@ -10,6 +10,7 @@ export const MESSAGES = {
   CLEAR_BEST_TIMES: 'Clear Best Times',
   COLLECTIBLES_NEEDED: 'Insights needed',
   CONTINUE: 'Continue (Enter)',
+  GAME_NAME: 'Pious Guy Puzzle',
   GO: 'Go',
   LEVEL: 'Chapter',
   LEVEL_CODE: 'Passphrase',
@@ -20,11 +21,28 @@ export const MESSAGES = {
   RESTART: 'Restart (R)',
   RESUME: 'Resume (P)',
   SEQUENCE_COMPLETE: "You've reached the end, for now.",
+  START: 'Start',
   TIME: 'Time',
   TIMER_MODE: 'Timer Mode',
   TOOLS: 'Tools',
   USE: 'Use (E)',
 } as const;
+
+/** The title screen's premise, one paragraph each. */
+export const PREMISE: readonly string[] = [
+  "Life has knocked him down more times than he can count. Now he's out looking for answers.",
+  'Gather what each place has to teach, pay your way past the guards, and gain understanding.',
+];
+
+/** The title screen's list of what the Player presses or taps, and what it does. */
+export const CONTROLS: readonly { readonly action: string; readonly input: string }[] = [
+  { action: 'Move', input: 'Arrow keys or W A S D' },
+  { action: 'Move toward that point; hold to keep moving', input: 'Tap or click the game area' },
+  { action: 'Use a Tool', input: 'E' },
+  { action: 'Restart the Chapter', input: 'R' },
+  { action: 'Pause and open settings', input: 'P or Space' },
+  { action: 'Continue after completing a Chapter', input: 'Enter' },
+];
 
 /** The settings panel's name for each Timer Mode. */
 export const TIMER_MODE_LABEL: Readonly<Record<TimerMode, string>> = {

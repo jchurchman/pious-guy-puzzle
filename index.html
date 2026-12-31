@@ -5,10 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pious Guy Puzzle</title>
     <style>
+      #title-screen {
+        max-width: 32rem;
+        margin-inline: auto;
+        font-family: sans-serif;
+      }
+      #title-controls {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.25rem 1rem;
+      }
+      #title-controls dt {
+        font-weight: bold;
+      }
+      #title-controls dd {
+        margin: 0;
+      }
+      #start-button {
+        display: block;
+        width: 100%;
+        min-height: 3rem;
+        font-size: 1rem;
+      }
       #play {
         display: flex;
         gap: 1rem;
         align-items: flex-start;
+      }
+      /* The display above and in the phone layout would otherwise show it while hidden. */
+      #play[hidden] {
+        display: none;
       }
       /* A finger held on the game area steers the Guy, rather than scrolling or selecting. */
       #game {
@@ -181,7 +207,13 @@
     </style>
   </head>
   <body>
-    <div id="play">
+    <main id="title-screen" hidden>
+      <h1 id="title-heading"></h1>
+      <div id="title-premise"></div>
+      <dl id="title-controls"></dl>
+      <button id="start-button" type="button"></button>
+    </main>
+    <div id="play" hidden>
       <canvas id="game"></canvas>
       <aside id="panel">
         <div id="stats-block">
