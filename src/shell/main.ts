@@ -76,7 +76,7 @@ function getNextFacing(
   }
   return after.aim === undefined
     ? advanceFacing(facing, direction)
-    : advanceAimingFacing(after.aim);
+    : advanceAimingFacing(facing, after.aim);
 }
 
 const titleScreen = createTitleScreen(document);
