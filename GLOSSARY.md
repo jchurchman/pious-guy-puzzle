@@ -114,15 +114,15 @@ The Gear that lets the Guy walk on Ice without sliding.
 _Avoid_: Skates
 
 **Tool**:
-An object the Guy picks up and uses on purpose with the Use key, used up by each use (unlike Gear, which works by itself for the rest of the Level). Using a Tool costs no move.
+An object the Guy picks up, selects with the Use key and then aims with a direction, using up one each time (unlike Gear, which works by itself for the rest of the Level). While a Tool is selected, a direction aims it that way instead of moving the Guy. Aiming at something it can't affect spends nothing and leaves it selected. After a use no Tool is selected, and the direction that used it does not move him until it is released or a different one is pressed. Using a Tool costs no move.
 _Avoid_: Item, power-up, weapon
 
 **Sledgehammer**:
-A Tool. Each one, used with a Fractured Wall up, down, left or right of the Guy, turns every such Fractured Wall into Gravel. Picking one up leaves Stone Floor behind.
+A Tool. Each one turns the one Fractured Wall it is aimed at, up, down, left or right of the Guy, into Gravel. Picking one up leaves Stone Floor behind.
 _Avoid_: Dynamite, hammer, mallet
 
 **Use key**:
-The key (E) the Player presses to use a Tool; the side panel's Use button does the same. Pressing it when the Tool has nothing to act on, or with none carried, does nothing. It does not Start a Level.
+The key (E) the Player presses to select a Tool; the side panel's Use button does the same. Each press moves to the next kind carried, then back to none; nothing else cancels a selection. Selecting costs no time, and with none carried it does nothing. It does not Start a Level.
 _Avoid_: Action key, fire button
 
 **Collectible**:
