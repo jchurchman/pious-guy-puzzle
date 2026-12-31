@@ -14,10 +14,17 @@ import {
 } from 'src/progression/progression';
 import { advanceGame, createGame, getSnapshot } from 'src/rules/game';
 import { DEATH_MESSAGE, MESSAGES } from 'src/strings/messages';
+import type { Direction } from 'src/types/direction';
 import type { Snapshot } from 'src/types/game';
 import type { LevelAfter, Progression, SequenceLevel } from 'src/types/progression';
 
-import { advanceFacing, advanceSlidingFacing, createFacing } from './facing';
+import {
+  advanceAimingFacing,
+  advanceFacing,
+  advanceSlidingFacing,
+  createFacing,
+  type Facing,
+} from './facing';
 import { listenForActionButton, listenForPointer, makePlayerInput } from './input';
 import { drawLevelCompleteScreen, listenForContinue } from './levelComplete';
 import { createLocalStorage, tryProbeSave } from './localStorage';
@@ -52,6 +59,24 @@ function levelParamToLevel(progression: Progression, search: string): SequenceLe
 
 function getRunTicks(snapshot: Snapshot): number {
   return snapshot.remainingTicks ?? snapshot.elapsedTicks;
+}
+
+/** Which way to draw the Guy after a Tick. A slide on Ice wins over aiming a Tool. */
+function getNextFacing(
+  facing: Facing,
+  before: Snapshot,
+  after: Snapshot,
+  direction: Direction | null
+): Facing {
+  if (before.status === GAME_STATUS.COMPLETE) {
+    return advanceFacing(facing, null);
+  }
+  if (before.slide !== undefined) {
+    return advanceSlidingFacing(facing, before.guy, after.guy);
+  }
+  return after.aim === undefined
+    ? advanceFacing(facing, direction)
+    : advanceAimingFacing(after.aim);
 }
 
 const titleScreen = createTitleScreen(document);
@@ -262,10 +287,7 @@ if (
           completeLevel(snapshot);
         }
         motion = advanceMotion(motion, snapshot);
-        facing =
-          before.slide === undefined
-            ? advanceFacing(facing, before.status === GAME_STATUS.COMPLETE ? null : direction)
-            : advanceSlidingFacing(facing, before.guy, snapshot.guy);
+        facing = getNextFacing(facing, before, snapshot, direction);
       },
     });
   };

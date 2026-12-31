@@ -81,6 +81,11 @@ export const TIMER_MODE = {
   COUNTDOWN: 'countdown',
 } as const;
 
+/** What the Guy uses on purpose, in the order the Use key selects them. */
+export const TOOL = {
+  SLEDGEHAMMER: 'sledgehammer',
+} as const;
+
 export const VISIBILITY = {
   FOG: 'fog',
   OUTSIDE: 'outside',

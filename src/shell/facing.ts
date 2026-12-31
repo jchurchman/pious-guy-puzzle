@@ -10,6 +10,8 @@ const RESTING_DIRECTION = DIRECTION.DOWN;
 /** Which way the Guy is drawn. Only for show: the rules don't know about it. */
 export interface Facing {
   readonly direction: Direction;
+  /** After aiming a Tool, which costs no move, the next try turns him at once. */
+  readonly isFreeToTurn?: boolean;
   /** Whole Ticks run since the Guy last moved or tried to. */
   readonly ticksSinceTry: number;
 }
@@ -24,13 +26,19 @@ export function createFacing(): Facing {
  */
 export function advanceFacing(facing: Facing, direction: Direction | null): Facing {
   const ticksSinceTry = facing.ticksSinceTry + 1;
-  if (direction !== null && ticksSinceTry >= TICKS_PER_MOVE) {
+  const canTurn = facing.isFreeToTurn === true || ticksSinceTry >= TICKS_PER_MOVE;
+  if (direction !== null && canTurn) {
     return { direction, ticksSinceTry: 0 };
   }
   if (ticksSinceTry >= TICKS_PER_MOVE + REST_DELAY_TICKS) {
     return { direction: RESTING_DIRECTION, ticksSinceTry };
   }
   return { ...facing, ticksSinceTry };
+}
+
+/** Call instead of advanceFacing on a Tick when a Tool took the direction: he turns at once. */
+export function advanceAimingFacing(aim: Direction): Facing {
+  return { direction: aim, isFreeToTurn: true, ticksSinceTry: 0 };
 }
 
 /** The direction of a one-Tile step. */
