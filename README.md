@@ -8,8 +8,8 @@ answers, in a universal theme that points to no specific religion.
 
 Built from scratch in plain TypeScript and HTML canvas, with no game engine and no UI framework.
 
-> **Status:** early prototype. The rules and the first Levels are playable; the
-> Tiles have their first real art, but the rest of the skin is still being designed.
+> **Status:** playable prototype, with a first pass of art. Planned features are in the
+> [issues](https://github.com/jchurchman/pious-guy-puzzle/issues).
 
 ## How to play
 

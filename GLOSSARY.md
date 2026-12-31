@@ -122,7 +122,7 @@ A Tool. Each one, used with a Fractured Wall up, down, left or right of the Guy,
 _Avoid_: Dynamite, hammer, mallet
 
 **Use key**:
-The key (E) the Player presses to use a Tool. Pressing it when the Tool has nothing to act on, or with none carried, does nothing. It does not Start a Level.
+The key (E) the Player presses to use a Tool; the side panel's Use button does the same. Pressing it when the Tool has nothing to act on, or with none carried, does nothing. It does not Start a Level.
 _Avoid_: Action key, fire button
 
 **Collectible**:
@@ -146,5 +146,28 @@ The Keys (with counts), Gear and Sledgehammers (with a count) the Guy is carryin
 _Avoid_: Items, bag
 
 **Death**:
-The Guy's failure in a Level (drowning in Water, or running out of Time Limit). The game holds on the Death, with a message saying why and no time passing, until the Player presses any key or taps the game area; that press restarts the Level and does nothing else.
+The Guy's failure in a Level (drowning in Water, or running out of Time Limit). The game holds on the Death, with a message saying why and no time passing, until the Player presses any key, taps the game area, or presses the Use or Restart button; that press restarts the Level and does nothing else.
 _Avoid_: Game over, loss
+
+## On-screen names
+
+What the Player sees and reads uses the skin's names (ADR-0001). Code, issues and docs use the rule names above, even where an _Avoid_ list rules out the on-screen name. The README's "How to play" is written for Players, so it uses the on-screen names.
+
+| Rule name        | On screen      |
+| ---------------- | -------------- |
+| Level            | Chapter        |
+| Level Code       | Passphrase     |
+| Collectible      | Insight        |
+| Gate             | Threshold      |
+| Exit             | Understanding  |
+| Red Key          | Ruby           |
+| Blue Key         | Diamond        |
+| Yellow Key       | Gold           |
+| Green Key        | Dollar         |
+| Keys, as a group | payment        |
+| Door             | Guard          |
+| Fractured Wall   | Crumbling Wall |
+| Water Gear       | Boat           |
+| Ice Gear         | Ice Boots      |
+| Hint Tile        | Signpost       |
+| Fog              | the Unknown    |
