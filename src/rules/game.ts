@@ -27,7 +27,12 @@ import {
   inventoryToInventoryWithSledgehammerChange,
 } from './inventory';
 import { levelTextToLevel } from './level';
-import { doorTileToKeyColor, keyTileToKeyColor, tileToGear } from './tiles';
+import {
+  conveyorTileToDirection,
+  doorTileToKeyColor,
+  keyTileToKeyColor,
+  tileToGear,
+} from './tiles';
 import { getVision } from './vision';
 import type { Hint } from './types';
 
@@ -160,12 +165,22 @@ function getSlideAfterEntering(
   return tile === TILE.ICE && !hasGear(inventory, GEAR.ICE) ? direction : undefined;
 }
 
+/** The way a Tile's Conveyor moves the Guy, unless he carries Conveyor Gear. */
+function getConveyorPush(inventory: Inventory, tile: Tile): Direction | undefined {
+  return hasGear(inventory, GEAR.CONVEYOR) ? undefined : conveyorTileToDirection(tile);
+}
+
 /**
  * The game after the Guy steps one Tile, or undefined if a wall, a locked Door, the closed Gate, a
- * stopped Dirt Block or the Level's edge is in the way. A step onto Ice, or one made while
- * sliding, takes TICKS_PER_SLIDE; any other takes TICKS_PER_MOVE.
+ * stopped Dirt Block or the Level's edge is in the way. A step that the ground carries him
+ * through, or one onto ground that will carry him, takes TICKS_PER_SLIDE; any other takes
+ * TICKS_PER_MOVE.
  */
-function gameToGameAfterStep(game: Game, direction: Direction): Game | undefined {
+function gameToGameAfterStep(
+  game: Game,
+  direction: Direction,
+  isCarried: boolean
+): Game | undefined {
   const target = positionToNeighbour(game.guy, direction);
   const targetTile = getTileAt(game, target);
   if (targetTile === undefined || !isEnterable(game, targetTile)) {
@@ -178,8 +193,9 @@ function gameToGameAfterStep(game: Game, direction: Direction): Game | undefined
   const tiles = replaceTileAt(pushed.tiles, target, tileToTileAfterEntering(targetTile));
   const inventory = inventoryToInventoryAfterEntering(game.inventory, targetTile);
   const slide = getSlideAfterEntering(inventory, targetTile, direction);
-  const isSlideStep = slide !== undefined || game.slide !== undefined;
-  const moveCooldown = (isSlideStep ? TICKS_PER_SLIDE : TICKS_PER_MOVE) - 1;
+  const isFast =
+    isCarried || slide !== undefined || getConveyorPush(inventory, targetTile) !== undefined;
+  const moveCooldown = (isFast ? TICKS_PER_SLIDE : TICKS_PER_MOVE) - 1;
   return gameToGameAfterEntering(
     { ...pushed, guy: target, inventory, moveCooldown, slide, tiles },
     targetTile
@@ -188,14 +204,16 @@ function gameToGameAfterStep(game: Game, direction: Direction): Game | undefined
 
 /** Walks the Guy one Tile. A blocked move is still spent: he waits before he can try again. */
 function moveGuy(game: Game, direction: Direction): Game {
-  return gameToGameAfterStep(game, direction) ?? { ...game, moveCooldown: TICKS_PER_MOVE - 1 };
+  return (
+    gameToGameAfterStep(game, direction, false) ?? { ...game, moveCooldown: TICKS_PER_MOVE - 1 }
+  );
 }
 
 /** Slides the Guy one Tile on, or back the way he came if he is blocked. */
 function slideGuy(game: Game, direction: Direction): Game {
   return (
-    gameToGameAfterStep(game, direction) ??
-    gameToGameAfterStep(game, directionToOpposite(direction)) ?? {
+    gameToGameAfterStep(game, direction, true) ??
+    gameToGameAfterStep(game, directionToOpposite(direction), true) ?? {
       ...game,
       moveCooldown: TICKS_PER_SLIDE - 1,
     }
@@ -203,8 +221,24 @@ function slideGuy(game: Game, direction: Direction): Game {
 }
 
 /**
- * The game after the Guy's part of a Tick: he waits out his last move, slides, or walks the way
- * held. A slide ignores the held direction.
+ * Carries the Guy one Tile along the Conveyor under him, unless he steps off it sideways. He
+ * can't walk against it, and stays on it while the way ahead is blocked.
+ */
+function rideConveyor(game: Game, push: Direction, held: Direction | null): Game {
+  const isSideways = held !== null && held !== push && held !== directionToOpposite(push);
+  const steppedOff = isSideways ? gameToGameAfterStep(game, held, false) : undefined;
+  return steppedOff ?? gameToGameAfterStep(game, push, true) ?? game;
+}
+
+/** The way the Conveyor under the Guy moves him, if one does. */
+function getConveyorPushUnderGuy(game: Game): Direction | undefined {
+  const tile = getTileAt(game, game.guy);
+  return tile === undefined ? undefined : getConveyorPush(game.inventory, tile);
+}
+
+/**
+ * The game after the Guy's part of a Tick: he waits out his last move, slides, rides a Conveyor,
+ * or walks the way held. A slide ignores the held direction.
  */
 function gameToGameAfterMovement(game: Game, direction: Direction | null): Game {
   if (game.moveCooldown > 0) {
@@ -212,6 +246,10 @@ function gameToGameAfterMovement(game: Game, direction: Direction | null): Game 
   }
   if (game.slide !== undefined) {
     return slideGuy(game, game.slide);
+  }
+  const push = getConveyorPushUnderGuy(game);
+  if (push !== undefined) {
+    return rideConveyor(game, push, direction);
   }
   return direction === null ? game : moveGuy(game, direction);
 }
@@ -350,9 +388,18 @@ function getTilesSeen(game: Game): Game['tiles'] {
   );
 }
 
+/** The way the Conveyor under the Guy is carrying him, unless he is stopped on it. */
+function getConveyorCarrying(game: Game): Direction | undefined {
+  const push = getConveyorPushUnderGuy(game);
+  return push !== undefined && gameToGameAfterStep(game, push, true) !== undefined
+    ? push
+    : undefined;
+}
+
 export function getSnapshot(game: Game): Snapshot {
   return {
     collectiblesRemaining: countCollectibles(game.tiles),
+    conveyor: getConveyorCarrying(game),
     deathReason: game.deathReason,
     dirtBlocks: game.dirtBlocks,
     elapsedTicks: game.elapsedTicks,

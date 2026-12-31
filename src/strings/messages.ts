@@ -59,6 +59,7 @@ export const DEATH_MESSAGE: Readonly<Record<DeathReason, string>> = {
 
 /** The side panel's name for each Gear. */
 export const GEAR_LABEL: Readonly<Record<Gear, string>> = {
+  [GEAR.CONVEYOR]: 'Work Boots',
   [GEAR.ICE]: 'Ice Boots',
   [GEAR.WATER]: 'Boat',
 };

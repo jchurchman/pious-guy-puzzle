@@ -1140,3 +1140,170 @@ describe('Ice Gear', () => {
     expect(getSnapshot(advanceTicks(onIce, holdFor(RIGHT, 4))).guy).toEqual({ x: 4, y: 1 });
   });
 });
+
+describe('Conveyors', () => {
+  const text = levelText('code: TEST', '', '########', '#@>>>.E#', '########');
+
+  function onBelt(): Game {
+    return advanceGame(createGame(text), RIGHT);
+  }
+
+  it('carries the Guy one Tile its own way every 2 Ticks, until he is off it', () => {
+    const guyAfter = (ticks: number) =>
+      getSnapshot(advanceTicks(onBelt(), holdFor(null, ticks))).guy;
+
+    expect(guyAfter(1)).toEqual({ x: 2, y: 1 });
+    expect(guyAfter(2)).toEqual({ x: 3, y: 1 });
+    expect(guyAfter(4)).toEqual({ x: 4, y: 1 });
+    expect(guyAfter(6)).toEqual({ x: 5, y: 1 });
+    expect(guyAfter(20)).toEqual({ x: 5, y: 1 });
+  });
+
+  it.each([
+    ['up', ['###', '#.#', '#A#', '#@#', '###'], UP, { x: 1, y: 1 }],
+    ['down', ['###', '#@#', '#v#', '#.#', '###'], DOWN, { x: 1, y: 3 }],
+    ['left', ['#####', '#.<@#', '#####'], LEFT, { x: 1, y: 1 }],
+  ])('carries him %s', (_, grid, direction, end) => {
+    const game = advanceGame(createGame(levelText('code: TEST', '', ...grid)), direction);
+
+    expect(getSnapshot(advanceTicks(game, holdFor(null, 2))).guy).toEqual(end);
+  });
+
+  describe('while on one', () => {
+    const open = levelText('code: TEST', '', '#######', '#.....#', '#@>>>.#', '#.....#', '#######');
+    const guyAfter = (held: Direction, ticks: number) =>
+      getSnapshot(advanceTicks(advanceGame(createGame(open), RIGHT), holdFor(held, ticks))).guy;
+
+    it.each([
+      [UP, { x: 2, y: 1 }],
+      [DOWN, { x: 2, y: 3 }],
+    ])('lets the Guy step off sideways, %s', (held, end) => {
+      expect(guyAfter(held, 2)).toEqual(end);
+    });
+
+    it('takes him at walking pace once he has stepped off', () => {
+      const tall = levelText('code: TEST', '', '######', '#..#.#', '#..#.#', '#@>>.#', '######');
+      const offAt = advanceTicks(createGame(tall), [RIGHT, ...holdFor(UP, 2)]);
+      const guyLater = (ticks: number) => getSnapshot(advanceTicks(offAt, holdFor(UP, ticks))).guy;
+
+      expect(guyLater(TICKS_PER_MOVE - 1)).toEqual({ x: 2, y: 2 });
+      expect(guyLater(TICKS_PER_MOVE)).toEqual({ x: 2, y: 1 });
+    });
+
+    it('does not let him walk against it', () => {
+      expect(guyAfter(LEFT, 2)).toEqual({ x: 3, y: 2 });
+      expect(guyAfter(LEFT, 6)).toEqual({ x: 5, y: 2 });
+    });
+
+    it('goes no faster when he walks along it', () => {
+      expect(guyAfter(RIGHT, 1)).toEqual({ x: 2, y: 2 });
+      expect(guyAfter(RIGHT, 2)).toEqual({ x: 3, y: 2 });
+    });
+
+    it('carries him on when the way to the side is blocked', () => {
+      const corridor = levelText('code: TEST', '', '######', '#@>>.#', '######');
+      const game = advanceGame(createGame(corridor), RIGHT);
+
+      expect(getSnapshot(advanceTicks(game, holdFor(UP, 2))).guy).toEqual({ x: 3, y: 1 });
+    });
+
+    it('reports the way it is carrying him', () => {
+      expect(getSnapshot(createGame(open)).conveyor).toBeUndefined();
+      expect(getSnapshot(advanceGame(createGame(open), RIGHT)).conveyor).toBe(RIGHT);
+    });
+  });
+
+  describe('with the way ahead blocked', () => {
+    const text = levelText('code: TEST', '', '#####', '#...#', '#@>##', '#####');
+    const stopped = () => advanceTicks(createGame(text), [RIGHT, ...holdFor(null, 20)]);
+
+    it('keeps the Guy on it, carrying him nowhere', () => {
+      expect(getSnapshot(stopped()).guy).toEqual({ x: 2, y: 2 });
+      expect(getSnapshot(stopped()).conveyor).toBeUndefined();
+    });
+
+    it('still lets him step off sideways at once', () => {
+      expect(getSnapshot(advanceGame(stopped(), UP)).guy).toEqual({ x: 2, y: 1 });
+    });
+
+    it('still does not let him walk against it', () => {
+      expect(getSnapshot(advanceTicks(stopped(), holdFor(LEFT, 8))).guy).toEqual({ x: 2, y: 2 });
+    });
+  });
+
+  it('carries the Guy from one Conveyor onto the next, turning with it', () => {
+    const text = levelText('code: TEST', '', '#####', '#.###', '#A###', '#A<@#', '#####');
+    const game = advanceTicks(createGame(text), [LEFT, ...holdFor(null, 6)]);
+
+    expect(getSnapshot(game).guy).toEqual({ x: 1, y: 1 });
+  });
+
+  it('carries the Guy onto Ice, which slides him on', () => {
+    const text = levelText('code: TEST', '', '#######', '#@>--.#', '#######');
+    const game = advanceTicks(createGame(text), [RIGHT, ...holdFor(null, 2)]);
+
+    expect(getSnapshot(game).slide).toBe(RIGHT);
+    expect(getSnapshot(advanceTicks(game, holdFor(null, 4))).guy).toEqual({ x: 5, y: 1 });
+  });
+
+  it('takes over from a slide that ends on it', () => {
+    const text = levelText('code: TEST', '', '######', '#...##', '#@-v##', '###.##', '######');
+    const game = advanceTicks(createGame(text), [RIGHT, ...holdFor(null, 2)]);
+
+    expect(getSnapshot(game).slide).toBeUndefined();
+    expect(getSnapshot(game).conveyor).toBe(DOWN);
+    expect(getSnapshot(advanceTicks(game, holdFor(null, 2))).guy).toEqual({ x: 3, y: 3 });
+  });
+
+  it('drowns a Guy without Water Gear that it carries into Water', () => {
+    const text = levelText('code: TEST', '', '#####', '#@>~#', '#####');
+    const game = advanceTicks(createGame(text), [RIGHT, ...holdFor(null, 2)]);
+
+    expect(getSnapshot(game).deathReason).toBe(DEATH_REASON.DROWNED);
+  });
+
+  it('has the Guy push a Dirt Block ahead of him, as walking into it would', () => {
+    const text = levelText('code: TEST', '', '######', '#@>%.#', '######');
+    const game = advanceTicks(createGame(text), [RIGHT, ...holdFor(null, 2)]);
+
+    expect(getSnapshot(game).guy).toEqual({ x: 3, y: 1 });
+    expect(getSnapshot(game).dirtBlocks).toEqual([{ x: 4, y: 1 }]);
+  });
+
+  it('stops a Dirt Block pushed at it', () => {
+    const text = levelText('code: TEST', '', '######', '#@%>.#', '######');
+    const game = advanceGame(createGame(text), RIGHT);
+
+    expect(getSnapshot(game).guy).toEqual({ x: 1, y: 1 });
+    expect(getSnapshot(game).dirtBlocks).toEqual([{ x: 2, y: 1 }]);
+  });
+});
+
+describe('Conveyor Gear', () => {
+  const text = levelText('code: TEST', '', '########', '#@w>>.##', '########');
+  const onBelt = () => advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+  it('is picked up, leaving Stone Floor', () => {
+    const snapshot = getSnapshot(onBelt());
+
+    expect(snapshot.inventory.gear[GEAR.CONVEYOR]).toBe(true);
+    expect(snapshot.tiles[1]?.[2]).toBe(STONE_FLOOR);
+  });
+
+  it('keeps the Guy where he is on a Conveyor', () => {
+    const waited = advanceTicks(onBelt(), holdFor(null, 20));
+
+    expect(getSnapshot(waited).guy).toEqual({ x: 3, y: 1 });
+    expect(getSnapshot(waited).conveyor).toBeUndefined();
+  });
+
+  it.each([
+    [RIGHT, { x: 4, y: 1 }],
+    [LEFT, { x: 2, y: 1 }],
+  ])('lets him walk %s on it at his usual pace', (held, end) => {
+    const ready = advanceTicks(onBelt(), holdFor(null, TICKS_PER_MOVE));
+    const walked = advanceTicks(ready, holdFor(held, TICKS_PER_MOVE));
+
+    expect(getSnapshot(walked).guy).toEqual(end);
+  });
+});

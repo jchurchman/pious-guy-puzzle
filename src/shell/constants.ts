@@ -22,6 +22,7 @@ export const KEY_SPRITE: Readonly<Record<KeyColor, Sprite>> = {
 
 /** Shown on the Tile and in the panel. */
 export const GEAR_SPRITE: Readonly<Record<Gear, Sprite>> = {
+  [GEAR.CONVEYOR]: { column: 0, row: 6 },
   [GEAR.ICE]: { column: 1, row: 6 },
   [GEAR.WATER]: { column: 4, row: 2 },
 };
@@ -29,6 +30,11 @@ export const GEAR_SPRITE: Readonly<Record<Gear, Sprite>> = {
 /** Objects and Doors have see-through backgrounds, to be drawn over Stone Floor. */
 export const TILE_SPRITE: Readonly<Record<Tile, Sprite>> = {
   [TILE.COLLECTIBLE]: { column: 4, row: 1 },
+  [TILE.CONVEYOR_DOWN]: { column: 1, row: 5 },
+  [TILE.CONVEYOR_GEAR]: GEAR_SPRITE.conveyor,
+  [TILE.CONVEYOR_LEFT]: { column: 2, row: 5 },
+  [TILE.CONVEYOR_RIGHT]: { column: 3, row: 5 },
+  [TILE.CONVEYOR_UP]: { column: 0, row: 5 },
   [TILE.DIRT_FLOOR]: { column: 2, row: 0 },
   [TILE.DOOR_BLUE]: { column: 1, row: 3 },
   [TILE.DOOR_GREEN]: { column: 3, row: 3 },
