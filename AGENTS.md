@@ -69,9 +69,11 @@ These apply to every task.
   instead of jumping to them. Stop only when the queue is empty.
 - You Aren't Gonna Need It. Never expand scope without permission. Suggest scope improvements
   when they make sense, but do not act on them unasked. Every change must be justifiable.
-- This project is an early prototype: favor simple, working code over production hardening,
-  except for the determinism of the rules (ADR-0002). The same Level and the same inputs must
-  always produce the same outcome.
+- Real players use this game, and every merge to `main` goes live. Handle the failures they can
+  hit (blocked storage, small screens, touch, different browsers) and never lose their saved
+  progress (ADR-0004). Hardening isn't a license for extra features or abstractions.
+- The rules stay deterministic (ADR-0002): the same Level and the same inputs must always produce
+  the same outcome.
 - Keep changes as narrow as the request. If you find tangential issues (e.g. code that breaks
   conventions), list them in your summary and offer to add TODO comments at those spots.
 - If a change makes something in [README.md](README.md) wrong (controls, mechanics, project

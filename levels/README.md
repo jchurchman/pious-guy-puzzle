@@ -24,6 +24,9 @@ name: An optional name
 The Level's number is its position in the Level Sequence (`src/progression/levelSequence.ts`),
 not set in the file.
 
+Once a Level has shipped, its Level Code never changes: Players' saved progress depends on it
+([ADR-0004](../docs/adr/0004-saved-progress-is-tied-to-level-codes.md)).
+
 ## Legend
 
 | Character | Tile                          |
