@@ -85,4 +85,8 @@ More in [docs/development.md](docs/development.md) and [CONTRIBUTING.md](CONTRIB
 
 ## License
 
-[MIT](LICENSE) © 2026 Joe Churchman
+© 2026 Joe Churchman, under the [PolyForm Noncommercial License 1.0.0](LICENSE). You can play, read,
+change and share the game for any noncommercial purpose.
+
+Want to use it commercially? [Message me on LinkedIn](https://linkedin.com/in/joe-churchman) about a
+license.
