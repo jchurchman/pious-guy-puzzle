@@ -86,8 +86,9 @@ function gameToGameAfterCarry(game: Game): Game {
 }
 
 /**
- * Holds each move's direction for TICKS_PER_MOVE Ticks, so each letter is one Tile's step, then
- * lets any slide or Conveyor ride it began run out.
+ * Holds each move's direction for TICKS_PER_MOVE Ticks, then lets any slide or Conveyor ride it
+ * began run out. A letter can take the Guy more than one Tile: a step onto a Conveyor is quicker
+ * than a walked one, so a letter held across it can step him on and then off sideways.
  */
 function replayMoves(levelText: string, movesText: string, timerMode: TimerMode): Game {
   return [...movesText.replace(/\s/g, '')].reduce(
