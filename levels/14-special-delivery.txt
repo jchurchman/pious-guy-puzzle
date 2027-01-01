@@ -1,0 +1,15 @@
+code: SEND
+name: Special Delivery
+hint 1: Push the block onto the Ice and it slides on by itself. If it reaches the Water, it fills it.
+hint 2: A sliding block that hits you crushes you. It bounces off walls, so don't stand where it will come back.
+
+###########
+#@1%----~.#
+#########2#
+#########%#
+#########-#
+#########-#
+#########~#
+#########.#
+#########E#
+###########
