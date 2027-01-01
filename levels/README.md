@@ -21,8 +21,10 @@ name: An optional name
 | `time limit`   | no                            | Countdown mode's Time Limit in whole seconds above zero; 999 when absent |
 | `hint <digit>` | for each Hint Tile digit used | The message Hint Tile `<digit>` shows                                    |
 
-The Level's number is its position in the Level Sequence (`src/progression/levelSequence.ts`),
-not set in the file.
+The Level's number comes from its file name: `14-some-name.txt` is Level 14, and its input script is
+`14-some-name.moves.txt`. The Level Sequence (`src/progression/levelSequence.ts`) picks up every
+Level file by itself. Numbers are two digits and run from 01 with no repeats or gaps; the tests fail
+otherwise.
 
 Once a Level has shipped, its Level Code never changes: Players' saved progress depends on it
 ([ADR-0004](../docs/adr/0004-saved-progress-is-tied-to-level-codes.md)).
