@@ -76,7 +76,7 @@ Plain ground the Guy walks on freely. Picking up an object, opening a Door or th
 _Avoid_: Floor, ground
 
 **Dirt Block**:
-A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, Fractured Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel, Ice, Ice Corners, Conveyors and the Level's edge stop it; a stopped push is a blocked move. Pushed into Water, it sinks and fills the Water; pushed into Lava, it burns up; pushed into the Void, it is gone and the Void stays.
+A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, Fractured Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel, Conveyors, the braced side of an Ice Corner and the Level's edge stop it; a stopped push is a blocked move. Pushed onto Ice, it slides by itself as the Guy would: one Tile every 2 Ticks, turning at Ice Corners and bouncing back off whatever stops it, until it reaches the first Tile off the Ice that it may rest on. A sliding Dirt Block that runs into the Guy is a Death, wherever he stands. Walking into its side or from behind pushes it like any Dirt Block. Pushed into Water, it sinks and fills the Water; pushed into Lava, it burns up; pushed into the Void, it is gone and the Void stays.
 _Avoid_: Box, crate, boulder
 
 **Dirt Floor**:
@@ -166,7 +166,7 @@ The Keys (with counts), Gear and Sledgehammers (with a count) the Guy is carryin
 _Avoid_: Items, bag
 
 **Death**:
-The Guy's failure in a Level (drowning in Water, burning in Lava, falling into the Void, or running out of Time Limit). The game holds on the Death, with a message saying why and no time passing, until the Player presses any key, taps the game area, or presses the Use or Restart button; that press restarts the Level and does nothing else.
+The Guy's failure in a Level (drowning in Water, burning in Lava, falling into the Void, being crushed by a sliding Dirt Block, or running out of Time Limit). The game holds on the Death, with a message saying why and no time passing, until the Player presses any key, taps the game area, or presses the Use or Restart button; that press restarts the Level and does nothing else.
 _Avoid_: Game over, loss
 
 ## On-screen names
