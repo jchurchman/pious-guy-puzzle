@@ -36,7 +36,7 @@ export interface Game {
   /** The way a Tool held the Guy's direction on the last Tick, instead of moving him. */
   readonly aim: Direction | undefined;
   readonly deathReason: DeathReason | undefined;
-  /** Each Dirt Block's position, in grid order at the start; a block sunk in Water drops out. */
+  /** Each Dirt Block's position, in grid order at the start; a block sunk in Water or burned in Lava drops out. */
   readonly dirtBlocks: readonly Position[];
   /** Ticks that have passed since the Level was Started, counting the Tick that Started it. */
   readonly elapsedTicks: number;

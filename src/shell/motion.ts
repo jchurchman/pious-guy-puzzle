@@ -68,7 +68,7 @@ function isSamePosition(a: Position, b: Position): boolean {
 /**
  * Where to draw each Dirt Block, in Tiles, in the Snapshot's order. A block that was not already
  * where it is now was pushed out of the Tile the Guy moved into, so it slides from there. (Blocks
- * are matched by position, not index: a block sunk in Water drops out of the list.)
+ * are matched by position, not index: a block sunk in Water or burned in Lava drops out of the list.)
  */
 export function getDirtBlockDrawPositions(motion: Motion, tickFraction: number): Position[] {
   const progress = getProgress(motion, tickFraction);
