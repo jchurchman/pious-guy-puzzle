@@ -1,4 +1,5 @@
-import { GEAR, KEY_COLOR, TILE } from 'src/constants';
+import { DIRECTION, GEAR, KEY_COLOR, TILE } from 'src/constants';
+import type { Direction } from 'src/types/direction';
 import type { Gear, KeyColor } from 'src/types/keys';
 import type { Tile } from 'src/types/tiles';
 
@@ -11,6 +12,10 @@ const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
   ':': TILE.DIRT_FLOOR,
   '!': TILE.SLEDGEHAMMER,
   '.': TILE.STONE_FLOOR,
+  '[': TILE.ICE_CORNER_TOP_LEFT,
+  ']': TILE.ICE_CORNER_TOP_RIGHT,
+  '{': TILE.ICE_CORNER_BOTTOM_LEFT,
+  '}': TILE.ICE_CORNER_BOTTOM_RIGHT,
   '*': TILE.COLLECTIBLE,
   '#': TILE.WALL,
   '^': TILE.WATER_GEAR,
@@ -65,4 +70,17 @@ const GEAR_BY_TILE: Partial<Record<Tile, Gear>> = {
 /** The Gear a Tile holds, if it holds one. */
 export function tileToGear(tile: Tile): Gear | undefined {
   return GEAR_BY_TILE[tile];
+}
+
+/** An Ice Corner's two open sides, named by the way they face; its other two are braced. */
+const OPEN_SIDES_BY_ICE_CORNER: Partial<Record<Tile, readonly [Direction, Direction]>> = {
+  [TILE.ICE_CORNER_BOTTOM_LEFT]: [DIRECTION.UP, DIRECTION.RIGHT],
+  [TILE.ICE_CORNER_BOTTOM_RIGHT]: [DIRECTION.UP, DIRECTION.LEFT],
+  [TILE.ICE_CORNER_TOP_LEFT]: [DIRECTION.DOWN, DIRECTION.RIGHT],
+  [TILE.ICE_CORNER_TOP_RIGHT]: [DIRECTION.DOWN, DIRECTION.LEFT],
+};
+
+/** The open sides of an Ice Corner, or undefined for any other Tile. */
+export function iceCornerToOpenSides(tile: Tile): readonly [Direction, Direction] | undefined {
+  return OPEN_SIDES_BY_ICE_CORNER[tile];
 }

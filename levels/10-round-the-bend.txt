@@ -1,0 +1,13 @@
+code: BEND
+name: Round the Bend
+hint 1: A stone Corner on the Ice turns your slide. Its stone sides are solid, and if the way out is blocked you go back. Try the Ice to the right.
+
+#########
+#[--1--]#
+#-##@##-#
+#-##=##-#
+#*##E##*#
+#-#####-#
+#-#####-#
+#{--*--}#
+#########

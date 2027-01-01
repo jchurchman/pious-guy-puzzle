@@ -76,7 +76,7 @@ Plain ground the Guy walks on freely. Picking up an object, opening a Door or th
 _Avoid_: Floor, ground
 
 **Dirt Block**:
-A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, Fractured Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel, Ice and the Level's edge stop it; a stopped push is a blocked move. Pushed into Water, it sinks and fills the Water.
+A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, Fractured Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel, Ice, Ice Corners and the Level's edge stop it; a stopped push is a blocked move. Pushed into Water, it sinks and fills the Water.
 _Avoid_: Box, crate, boulder
 
 **Dirt Floor**:
@@ -93,6 +93,9 @@ _Avoid_: Cracked wall, breakable wall, rubble
 
 **Ice**:
 Ground that makes the Guy slide the way he entered it, one Tile every 2 Ticks, until he reaches the first Tile that is not Ice. The Player can't steer or stop him. Anything that would block a walking move sends him sliding back the way he came. Ice Gear lets him walk on it at his usual pace.
+
+**Ice Corner**:
+Ice with two sides braced with stone, one of four turns. It turns a slide 90 degrees, out of its other open side; if that way is blocked, the Guy goes back the way he came. The braced sides block like a wall, from outside and from inside.
 
 **Hazard**:
 A kind of Tile that is deadly or impassable unless the Guy carries the matching Gear. Water is the first.

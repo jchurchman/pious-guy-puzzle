@@ -28,7 +28,7 @@ import {
   inventoryToInventoryWithToolChange,
 } from './inventory';
 import { levelTextToLevel } from './level';
-import { doorTileToKeyColor, keyTileToKeyColor, tileToGear } from './tiles';
+import { doorTileToKeyColor, iceCornerToOpenSides, keyTileToKeyColor, tileToGear } from './tiles';
 import { getVision } from './vision';
 import type { Hint } from './types';
 
@@ -161,24 +161,68 @@ function countCollectibles(tiles: Game['tiles']): number {
   return tiles.flat().filter((tile) => tile === TILE.COLLECTIBLE).length;
 }
 
+/** Whether a Tile has a side facing that way open to pass: any Tile but a braced Ice Corner side. */
+function isSideOpen(tile: Tile, side: Direction): boolean {
+  return iceCornerToOpenSides(tile)?.includes(side) ?? true;
+}
+
+/** Whether no Ice Corner's brace stands between a Tile and its neighbour that way. */
+function canCrossBetween(from: Tile, to: Tile, direction: Direction): boolean {
+  return isSideOpen(from, direction) && isSideOpen(to, directionToOpposite(direction));
+}
+
+/**
+ * The way a slide goes on from a Tile it reached heading that way: out of an Ice Corner by its
+ * other open side, or straight on across anything else.
+ */
+function getSlideDirectionFrom(tile: Tile, heading: Direction): Direction {
+  const openSides = iceCornerToOpenSides(tile);
+  if (openSides === undefined) {
+    return heading;
+  }
+  const [first, second] = openSides;
+  return first === directionToOpposite(heading) ? second : first;
+}
+
+/**
+ * The way back for a sliding Guy whose way ahead is blocked: the way he came, which out of an Ice
+ * Corner is its other open side.
+ */
+function getSlideDirectionBack(tile: Tile, direction: Direction): Direction {
+  return iceCornerToOpenSides(tile) === undefined
+    ? directionToOpposite(direction)
+    : getSlideDirectionFrom(tile, directionToOpposite(direction));
+}
+
+function isIce(tile: Tile): boolean {
+  return tile === TILE.ICE || iceCornerToOpenSides(tile) !== undefined;
+}
+
 /** The way the Guy goes on sliding after a step onto a Tile; undefined if he stops there. */
 function getSlideAfterEntering(
   inventory: Inventory,
   tile: Tile,
   direction: Direction
 ): Direction | undefined {
-  return tile === TILE.ICE && !hasGear(inventory, GEAR.ICE) ? direction : undefined;
+  return isIce(tile) && !hasGear(inventory, GEAR.ICE)
+    ? getSlideDirectionFrom(tile, direction)
+    : undefined;
 }
 
 /**
- * The game after the Guy steps one Tile, or undefined if a wall, a locked Door, the closed Gate, a
- * stopped Dirt Block or the Level's edge is in the way. A step onto Ice, or one made while
- * sliding, takes TICKS_PER_SLIDE; any other takes TICKS_PER_MOVE.
+ * The game after the Guy steps one Tile, or undefined if a wall, a braced Ice Corner side, a locked
+ * Door, the closed Gate, a stopped Dirt Block or the Level's edge is in the way. A step onto Ice,
+ * or one made while sliding, takes TICKS_PER_SLIDE; any other takes TICKS_PER_MOVE.
  */
 function gameToGameAfterStep(game: Game, direction: Direction): Game | undefined {
   const target = positionToNeighbour(game.guy, direction);
   const targetTile = getTileAt(game, target);
-  if (targetTile === undefined || !isEnterable(game, targetTile)) {
+  const guyTile = getTileAt(game, game.guy) ?? TILE.STONE_FLOOR;
+  if (
+    targetTile === undefined ||
+    !isEnterable(game, targetTile) ||
+    !canCrossBetween(guyTile, targetTile, direction)
+  ) {
     return undefined;
   }
   const pushed = gameToGameAfterPush(game, target, direction);
@@ -203,9 +247,10 @@ function moveGuy(game: Game, direction: Direction): Game {
 
 /** Slides the Guy one Tile on, or back the way he came if he is blocked. */
 function slideGuy(game: Game, direction: Direction): Game {
+  const guyTile = getTileAt(game, game.guy) ?? TILE.STONE_FLOOR;
   return (
     gameToGameAfterStep(game, direction) ??
-    gameToGameAfterStep(game, directionToOpposite(direction)) ?? {
+    gameToGameAfterStep(game, getSlideDirectionBack(guyTile, direction)) ?? {
       ...game,
       moveCooldown: TICKS_PER_SLIDE - 1,
     }
