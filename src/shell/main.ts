@@ -279,6 +279,9 @@ if (
         const direction = input.takeDirection();
         game = advanceGame(game, direction, input.takeUse());
         const snapshot = getSnapshot(game);
+        if (snapshot.aim !== undefined && snapshot.selectedTool === undefined) {
+          input.fixPointer();
+        }
         if (snapshot.status === GAME_STATUS.COMPLETE && before.status !== GAME_STATUS.COMPLETE) {
           completeLevel(snapshot);
         }
