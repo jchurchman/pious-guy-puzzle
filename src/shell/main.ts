@@ -14,10 +14,17 @@ import {
 } from 'src/progression/progression';
 import { advanceGame, createGame, getSnapshot } from 'src/rules/game';
 import { DEATH_MESSAGE, MESSAGES } from 'src/strings/messages';
+import type { Direction } from 'src/types/direction';
 import type { Snapshot } from 'src/types/game';
 import type { LevelAfter, Progression, SequenceLevel } from 'src/types/progression';
 
-import { advanceFacing, advanceFacingAfterTick, createFacing } from './facing';
+import {
+  advanceAimingFacing,
+  advanceFacing,
+  advanceFacingAfterTick,
+  createFacing,
+  type Facing,
+} from './facing';
 import { listenForActionButton, listenForPointer, makePlayerInput } from './input';
 import { drawLevelCompleteScreen, listenForContinue } from './levelComplete';
 import { createLocalStorage, tryProbeSave } from './localStorage';
@@ -52,6 +59,20 @@ function levelParamToLevel(progression: Progression, search: string): SequenceLe
 
 function getRunTicks(snapshot: Snapshot): number {
   return snapshot.remainingTicks ?? snapshot.elapsedTicks;
+}
+
+/** Which way to draw the Guy after a Tick. Being carried wins over aiming a Tool. */
+function getNextFacing(
+  facing: Facing,
+  before: Snapshot,
+  after: Snapshot,
+  direction: Direction | null
+): Facing {
+  const isCarried = before.slide !== undefined || before.conveyor !== undefined;
+  if (isCarried || after.aim === undefined) {
+    return advanceFacingAfterTick(facing, before, after, direction);
+  }
+  return advanceAimingFacing(facing, after.aim);
 }
 
 const titleScreen = createTitleScreen(document);
@@ -262,7 +283,7 @@ if (
           completeLevel(snapshot);
         }
         motion = advanceMotion(motion, snapshot);
-        facing = advanceFacingAfterTick(facing, before, snapshot, direction);
+        facing = getNextFacing(facing, before, snapshot, direction);
       },
     });
   };

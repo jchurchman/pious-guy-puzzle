@@ -52,10 +52,16 @@ const DIRECTION_BY_MOVE_CHAR: Readonly<Record<string, Direction>> = {
 /** Presses the Use key on one Tick with no direction held. */
 const USE_CHAR = 'E';
 
+/** One Tick with nothing held, which releases the direction. */
+const RELEASE_CHAR = '.';
+
 /** The Ticks one script letter stands for: each Tick's held direction and Use press. */
 function moveCharToTicks(char: string): { direction: Direction | null; isUsePressed: boolean }[] {
   if (char === USE_CHAR) {
     return [{ direction: null, isUsePressed: true }];
+  }
+  if (char === RELEASE_CHAR) {
+    return [{ direction: null, isUsePressed: false }];
   }
   const direction = DIRECTION_BY_MOVE_CHAR[char];
   if (direction === undefined) {

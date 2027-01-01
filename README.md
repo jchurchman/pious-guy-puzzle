@@ -24,10 +24,13 @@ you had reached.
 | Key                   | Action                              |
 | --------------------- | ----------------------------------- |
 | Arrow keys or W A S D | Move                                |
-| E                     | Use a Tool (e.g. a Sledgehammer)    |
+| E                     | Ready a Tool (e.g. a Sledgehammer)  |
 | R                     | Restart the Chapter                 |
 | P or Space            | Pause and open settings             |
 | Enter                 | Continue after completing a Chapter |
+
+Pressing E readies a Tool: your next direction aims it, instead of moving the Guy. Press E again
+to put it away.
 
 With a mouse or a finger, tap or click the game area to move the Guy toward that point, and hold to
 keep him moving.

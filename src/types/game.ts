@@ -2,7 +2,7 @@ import type { GAME_STATUS } from 'src/constants';
 
 import type { DeathReason } from './death';
 import type { Direction } from './direction';
-import type { Inventory } from './keys';
+import type { Inventory, Tool } from './keys';
 import type { Position } from './position';
 import type { Tile } from './tiles';
 import type { ValueOf } from './utility';
@@ -12,6 +12,11 @@ export type GameStatus = ValueOf<typeof GAME_STATUS>;
 
 /** A read-only view of a game, for the shell to draw and tests to assert on. */
 export interface Snapshot {
+  /**
+   * The way the held direction went to a Tool on the last Tick instead of moving the Guy: aiming
+   * a selected one, or still held after using one. Undefined otherwise.
+   */
+  readonly aim: Direction | undefined;
   /** How many Collectibles are left in the Level for the Guy to collect. */
   readonly collectiblesRemaining: number;
   /**
@@ -35,6 +40,8 @@ export interface Snapshot {
   readonly levelName: string | undefined;
   /** Countdown mode only: Ticks left of the Time Limit; undefined in Casual mode. */
   readonly remainingTicks: number | undefined;
+  /** The Tool the next direction will use; undefined while none is selected. */
+  readonly selectedTool: Tool | undefined;
   /** The way the Guy is sliding on Ice; undefined while he is not. */
   readonly slide: Direction | undefined;
   readonly status: GameStatus;

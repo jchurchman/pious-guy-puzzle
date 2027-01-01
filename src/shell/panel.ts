@@ -1,16 +1,16 @@
-import { GEAR, KEY_COLOR, TICKS_PER_SECOND, TILE } from 'src/constants';
+import { GEAR, KEY_COLOR, TICKS_PER_SECOND, TOOL } from 'src/constants';
 import { getKeyCount, hasGear } from 'src/rules/inventory';
 import {
   gearToLabel,
   keyCountToLabel,
   levelNumberToCounterText,
   MESSAGES,
-  sledgehammerCountToLabel,
+  toolCountToLabel,
 } from 'src/strings/messages';
 import type { Snapshot } from 'src/types/game';
-import type { Gear, KeyColor } from 'src/types/keys';
+import type { Gear, KeyColor, Tool } from 'src/types/keys';
 
-import { GEAR_SPRITE, KEY_SPRITE, TILE_SPRITE } from './constants';
+import { GEAR_SPRITE, KEY_SPRITE, TOOL_SPRITE } from './constants';
 import { createSpriteElement } from './sprites';
 import type { Sprite } from './constants';
 
@@ -19,6 +19,9 @@ const KEY_COLORS: readonly KeyColor[] = Object.values(KEY_COLOR);
 
 /** Gear in the order the panel lists it. */
 const GEARS: readonly Gear[] = Object.values(GEAR);
+
+/** Tools in the order the panel lists them. */
+const TOOLS: readonly Tool[] = Object.values(TOOL);
 
 /** An Inventory slot: one Tile-sized place for one kind of object. */
 interface Slot {
@@ -33,9 +36,9 @@ export interface Panel {
   readonly hint: HTMLElement;
   readonly keySlots: Readonly<Record<KeyColor, Slot>>;
   readonly level: HTMLElement;
-  readonly sledgehammerSlot: Slot;
   readonly stats: HTMLElement;
   readonly time: HTMLElement;
+  readonly toolSlots: Readonly<Record<Tool, Slot>>;
 }
 
 function createSlot(sprite: Sprite): Slot {
@@ -97,13 +100,13 @@ export function createPanel(root: ParentNode): Panel | undefined {
   writePanelHeadings(root);
   const keySlots = createSlots(KEY_COLORS, KEY_SPRITE);
   const gearSlots = createSlots(GEARS, GEAR_SPRITE);
-  const sledgehammerSlot = createSlot(TILE_SPRITE[TILE.SLEDGEHAMMER]);
+  const toolSlots = createSlots(TOOLS, TOOL_SPRITE);
   carried.append(
     ...KEY_COLORS.map((color) => keySlots[color].element),
     ...GEARS.map((gear) => gearSlots[gear].element)
   );
-  tools.append(sledgehammerSlot.element);
-  return { collectibles, gearSlots, hint, keySlots, level, sledgehammerSlot, stats, time };
+  tools.append(...TOOLS.map((tool) => toolSlots[tool].element));
+  return { collectibles, gearSlots, hint, keySlots, level, stats, time, toolSlots };
 }
 
 /** Touches the DOM only when the text changes. */
@@ -121,7 +124,7 @@ function drawSlot({ count, element }: Slot, heldCount: number, label: string): v
   }
 }
 
-function drawInventory(panel: Panel, { inventory }: Snapshot): void {
+function drawInventory(panel: Panel, { inventory, selectedTool }: Snapshot): void {
   for (const color of KEY_COLORS) {
     const keyCount = getKeyCount(inventory, color);
     drawSlot(panel.keySlots[color], keyCount, keyCountToLabel(color, keyCount));
@@ -130,8 +133,12 @@ function drawInventory(panel: Panel, { inventory }: Snapshot): void {
     const carried = hasGear(inventory, gear);
     drawSlot(panel.gearSlots[gear], Number(carried), gearToLabel(gear, carried));
   }
-  const { sledgehammers } = inventory;
-  drawSlot(panel.sledgehammerSlot, sledgehammers, sledgehammerCountToLabel(sledgehammers));
+  for (const tool of TOOLS) {
+    const count = inventory.tools[tool];
+    const isSelected = tool === selectedTool;
+    panel.toolSlots[tool].element.classList.toggle('slot-selected', isSelected);
+    drawSlot(panel.toolSlots[tool], count, toolCountToLabel(tool, count, isSelected));
+  }
 }
 
 /** While the Guy stands on a Hint Tile, the Hint takes the stats block's place. */
