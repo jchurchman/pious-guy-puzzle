@@ -1,0 +1,16 @@
+code: RACE
+name: The Rat Race
+hint 1: This is the Rat Race. It hurries you along and you can't walk back against it, but you can step off its side.
+hint 2: Here are Work Boots. Wearing them, the Rat Race no longer carries you, and you walk it whichever way you like.
+
+###########
+#@1>>>>>v##
+########v##
+##<<<<<<.##
+##*########
+##2.w######
+###=#######
+###A#######
+###A#######
+###E#######
+###########

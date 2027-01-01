@@ -1,6 +1,7 @@
 export const DEATH_REASON = {
   BURNED: 'burned',
   DROWNED: 'drowned',
+  FELL: 'fell',
   OUT_OF_TIME: 'out-of-time',
 } as const;
 
@@ -25,6 +26,7 @@ export const GAME_STATUS = {
 
 /** Each Gear lets the Guy walk on one kind of ground for the rest of the Level. */
 export const GEAR = {
+  CONVEYOR: 'conveyor',
   ICE: 'ice',
   LAVA: 'lava',
   WATER: 'water',
@@ -47,13 +49,18 @@ export const LEVEL_AFTER = {
 /** Holding a direction moves the Guy at most one Tile per this many Ticks. */
 export const TICKS_PER_MOVE = 4;
 
-/** A Guy sliding on Ice moves one Tile per this many Ticks. */
+/** A Guy sliding on Ice or carried by a Conveyor moves one Tile per this many Ticks. */
 export const TICKS_PER_SLIDE = 2;
 
 export const TICKS_PER_SECOND = 20;
 
 export const TILE = {
   COLLECTIBLE: 'collectible',
+  CONVEYOR_DOWN: 'conveyor-down',
+  CONVEYOR_GEAR: 'conveyor-gear',
+  CONVEYOR_LEFT: 'conveyor-left',
+  CONVEYOR_RIGHT: 'conveyor-right',
+  CONVEYOR_UP: 'conveyor-up',
   DIRT_FLOOR: 'dirt-floor',
   DOOR_BLUE: 'door-blue',
   DOOR_GREEN: 'door-green',
@@ -65,6 +72,10 @@ export const TILE = {
   GRAVEL: 'gravel',
   HINT: 'hint',
   ICE: 'ice',
+  ICE_CORNER_BOTTOM_LEFT: 'ice-corner-bottom-left',
+  ICE_CORNER_BOTTOM_RIGHT: 'ice-corner-bottom-right',
+  ICE_CORNER_TOP_LEFT: 'ice-corner-top-left',
+  ICE_CORNER_TOP_RIGHT: 'ice-corner-top-right',
   ICE_GEAR: 'ice-gear',
   KEY_BLUE: 'key-blue',
   KEY_GREEN: 'key-green',
@@ -74,6 +85,7 @@ export const TILE = {
   LAVA_GEAR: 'lava-gear',
   SLEDGEHAMMER: 'sledgehammer',
   STONE_FLOOR: 'stone-floor',
+  VOID: 'void',
   WALL: 'wall',
   WATER: 'water',
   WATER_GEAR: 'water-gear',

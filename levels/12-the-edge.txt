@@ -1,0 +1,12 @@
+code: VOID
+name: The Edge
+hint 1: This black is the Void. Step into it and you are gone. Nothing you carry can save you.
+hint 2: That block is in your way. Push it off the edge: it vanishes, and the Void stays.
+
+########
+#@1.___#
+#...___#
+#.2%.._#
+#____*_#
+#____=E#
+########

@@ -18,8 +18,14 @@ import breakingThroughMoves from 'levels/08-breaking-through.moves.txt?raw';
 import breakingThroughText from 'levels/08-breaking-through.txt?raw';
 import slipperySlopeMoves from 'levels/09-slippery-slope.moves.txt?raw';
 import slipperySlopeText from 'levels/09-slippery-slope.txt?raw';
-import trialByFireMoves from 'levels/10-trial-by-fire.moves.txt?raw';
-import trialByFireText from 'levels/10-trial-by-fire.txt?raw';
+import roundTheBendMoves from 'levels/10-round-the-bend.moves.txt?raw';
+import roundTheBendText from 'levels/10-round-the-bend.txt?raw';
+import ratRaceMoves from 'levels/11-the-rat-race.moves.txt?raw';
+import ratRaceText from 'levels/11-the-rat-race.txt?raw';
+import theEdgeMoves from 'levels/12-the-edge.moves.txt?raw';
+import theEdgeText from 'levels/12-the-edge.txt?raw';
+import trialByFireMoves from 'levels/13-trial-by-fire.moves.txt?raw';
+import trialByFireText from 'levels/13-trial-by-fire.txt?raw';
 import { DIRECTION, GAME_STATUS, TICKS_PER_MOVE, TIMER_MODE } from 'src/constants';
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
 import { advanceGame, createGame, type Game, getSnapshot } from 'src/rules/game';
@@ -38,6 +44,9 @@ const SHIPPED_LEVELS = [
   { levelText: solidGroundText, movesText: solidGroundMoves },
   { levelText: breakingThroughText, movesText: breakingThroughMoves },
   { levelText: slipperySlopeText, movesText: slipperySlopeMoves },
+  { levelText: roundTheBendText, movesText: roundTheBendMoves },
+  { levelText: ratRaceText, movesText: ratRaceMoves },
+  { levelText: theEdgeText, movesText: theEdgeMoves },
   { levelText: trialByFireText, movesText: trialByFireMoves },
 ];
 
@@ -70,23 +79,30 @@ function moveCharToTicks(char: string): { direction: Direction | null; isUsePres
   return Array.from({ length: TICKS_PER_MOVE }, () => ({ direction, isUsePressed: false }));
 }
 
-/** Runs Ticks with no input until the Guy is no longer sliding on Ice. */
-function gameToGameAfterSlide(game: Game): Game {
+/** Whether the ground is taking the Guy somewhere: a slide on Ice, or a Conveyor. */
+function isCarried(game: Game): boolean {
+  const { conveyor, slide, status } = getSnapshot(game);
+  return status === GAME_STATUS.PLAYING && (slide ?? conveyor) !== undefined;
+}
+
+/** Runs Ticks with no input until the ground is no longer carrying the Guy. */
+function gameToGameAfterCarry(game: Game): Game {
   let current = game;
-  while (getSnapshot(current).status === GAME_STATUS.PLAYING && getSnapshot(current).slide) {
+  while (isCarried(current)) {
     current = advanceGame(current, null);
   }
   return current;
 }
 
 /**
- * Holds each move's direction for TICKS_PER_MOVE Ticks, so each letter is one Tile's step, then
- * lets any slide it began run out.
+ * Holds each move's direction for TICKS_PER_MOVE Ticks, then lets any slide or Conveyor ride it
+ * began run out. A letter can take the Guy more than one Tile: a step onto a Conveyor is quicker
+ * than a walked one, so a letter held across it can step him on and then off sideways.
  */
 function replayMoves(levelText: string, movesText: string, timerMode: TimerMode): Game {
   return [...movesText.replace(/\s/g, '')].reduce(
     (game, char) =>
-      gameToGameAfterSlide(
+      gameToGameAfterCarry(
         moveCharToTicks(char).reduce(
           (current, { direction, isUsePressed }) => advanceGame(current, direction, isUsePressed),
           game

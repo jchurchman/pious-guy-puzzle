@@ -22,6 +22,7 @@ export const KEY_SPRITE: Readonly<Record<KeyColor, Sprite>> = {
 
 /** Shown on the Tile and in the panel. */
 export const GEAR_SPRITE: Readonly<Record<Gear, Sprite>> = {
+  [GEAR.CONVEYOR]: { column: 0, row: 6 },
   [GEAR.ICE]: { column: 1, row: 6 },
   [GEAR.LAVA]: { column: 5, row: 9 },
   [GEAR.WATER]: { column: 4, row: 2 },
@@ -35,6 +36,11 @@ export const TOOL_SPRITE: Readonly<Record<Tool, Sprite>> = {
 /** Objects and Doors have see-through backgrounds, to be drawn over Stone Floor. */
 export const TILE_SPRITE: Readonly<Record<Tile, Sprite>> = {
   [TILE.COLLECTIBLE]: { column: 4, row: 1 },
+  [TILE.CONVEYOR_DOWN]: { column: 1, row: 5 },
+  [TILE.CONVEYOR_GEAR]: GEAR_SPRITE.conveyor,
+  [TILE.CONVEYOR_LEFT]: { column: 2, row: 5 },
+  [TILE.CONVEYOR_RIGHT]: { column: 3, row: 5 },
+  [TILE.CONVEYOR_UP]: { column: 0, row: 5 },
   [TILE.DIRT_FLOOR]: { column: 2, row: 0 },
   [TILE.DOOR_BLUE]: { column: 1, row: 3 },
   [TILE.DOOR_GREEN]: { column: 3, row: 3 },
@@ -46,6 +52,10 @@ export const TILE_SPRITE: Readonly<Record<Tile, Sprite>> = {
   [TILE.GRAVEL]: { column: 4, row: 0 },
   [TILE.HINT]: { column: 5, row: 1 },
   [TILE.ICE]: { column: 4, row: 5 },
+  [TILE.ICE_CORNER_BOTTOM_LEFT]: { column: 3, row: 9 },
+  [TILE.ICE_CORNER_BOTTOM_RIGHT]: { column: 4, row: 9 },
+  [TILE.ICE_CORNER_TOP_LEFT]: { column: 1, row: 9 },
+  [TILE.ICE_CORNER_TOP_RIGHT]: { column: 2, row: 9 },
   [TILE.ICE_GEAR]: GEAR_SPRITE.ice,
   [TILE.KEY_BLUE]: KEY_SPRITE.blue,
   [TILE.KEY_GREEN]: KEY_SPRITE.green,
@@ -55,6 +65,7 @@ export const TILE_SPRITE: Readonly<Record<Tile, Sprite>> = {
   [TILE.LAVA_GEAR]: GEAR_SPRITE.lava,
   [TILE.SLEDGEHAMMER]: TOOL_SPRITE.sledgehammer,
   [TILE.STONE_FLOOR]: { column: 0, row: 0 },
+  [TILE.VOID]: { column: 5, row: 5 },
   [TILE.WALL]: { column: 1, row: 0 },
   [TILE.WATER]: { column: 0, row: 1 },
   [TILE.WATER_GEAR]: GEAR_SPRITE.water,

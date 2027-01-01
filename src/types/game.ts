@@ -19,10 +19,15 @@ export interface Snapshot {
   readonly aim: Direction | undefined;
   /** How many Collectibles are left in the Level for the Guy to collect. */
   readonly collectiblesRemaining: number;
+  /**
+   * The way the Conveyor under the Guy is carrying him; undefined while none is, including when
+   * the way ahead is blocked.
+   */
+  readonly conveyor: Direction | undefined;
   /** Why the Guy died, while status is DEAD; undefined otherwise. */
   readonly deathReason: DeathReason | undefined;
   /**
-   * Each Dirt Block's position; a block sunk in Water or burned in Lava drops out. The Tiles under a
+   * Each Dirt Block's position; a block lost in a Hazard drops out. The Tiles under a
    * block read as Stone Floor: any object there is hidden until the block is pushed off.
    */
   readonly dirtBlocks: readonly Position[];
