@@ -1169,13 +1169,6 @@ describe('bouncing on Ice', () => {
     expect(snapshot.slide).toBeUndefined();
   });
 
-  it("can't push a Dirt Block onto Ice", () => {
-    const snapshot = afterMovingRight('#@%-.#', 0);
-
-    expect(snapshot.guy).toEqual({ x: 1, y: 1 });
-    expect(snapshot.dirtBlocks).toEqual([{ x: 2, y: 1 }]);
-  });
-
   it('drowns a Guy who slides into Water', () => {
     expect(afterMovingRight('#@-~#', 2).deathReason).toBe(DEATH_REASON.DROWNED);
   });
@@ -1316,14 +1309,17 @@ describe.each(ICE_CORNERS)('the Ice Corner $corner', ({ char, corner, open }) =>
     expect(getSnapshot(tried).guy).toEqual(CORNER_AT);
   });
 
-  it("can't have a Dirt Block pushed onto it", () => {
+  it('takes a pushed Dirt Block, which slides out its other side', () => {
     const text = cornerLevel(char, [
       [beside(first, 2), '@'],
       [beside(first, 1), '%'],
     ]);
-    const snapshot = getSnapshot(advanceGame(createGame(text), BACK[first]));
+    const pushed = advanceGame(createGame(text), BACK[first]);
 
-    expect(snapshot.dirtBlocks).toEqual([beside(first, 1)]);
+    expect(getSnapshot(pushed).dirtBlocks).toEqual([CORNER_AT]);
+    expect(getSnapshot(advanceTicks(pushed, holdFor(null, 2))).dirtBlocks).toEqual([
+      beside(second, 1),
+    ]);
   });
 });
 
@@ -1613,5 +1609,128 @@ describe('Lava', () => {
     const game = advanceTicks(createGame(belt), [RIGHT, ...holdFor(null, 2)]);
 
     expect(getSnapshot(game).deathReason).toBe(DEATH_REASON.BURNED);
+  });
+});
+
+describe('a Dirt Block on Ice', () => {
+  /** A one-row walled Level one push to the right, then run this many Ticks with no input. */
+  function afterPushingRight(row: string, ticks: number) {
+    const wall = '#'.repeat(row.length);
+    const game = advanceGame(createGame(levelText('code: TEST', '', wall, row, wall)), RIGHT);
+    return getSnapshot(advanceTicks(game, holdFor(null, ticks)));
+  }
+
+  it('slides on by itself, one Tile every 2 Ticks', () => {
+    expect(afterPushingRight('#@%---..#', 0).dirtBlocks).toEqual([{ x: 3, y: 1 }]);
+    expect(afterPushingRight('#@%---..#', 1).dirtBlocks).toEqual([{ x: 3, y: 1 }]);
+    expect(afterPushingRight('#@%---..#', 2).dirtBlocks).toEqual([{ x: 4, y: 1 }]);
+    expect(afterPushingRight('#@%---..#', 20).dirtBlocks).toEqual([{ x: 6, y: 1 }]);
+    expect(afterPushingRight('#@%---..#', 20).guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it('leaves the Ice showing under it', () => {
+    expect(afterPushingRight('#@%--.#', 0).tiles[1]?.[3]).toBe(TILE.ICE);
+  });
+
+  it('reports the move it made on the last Tick', () => {
+    expect(afterPushingRight('#@%--.#', 2).dirtBlockMoves).toEqual([
+      { from: { x: 3, y: 1 }, to: { x: 4, y: 1 } },
+    ]);
+    expect(afterPushingRight('#@%--.#', 1).dirtBlockMoves).toEqual([]);
+  });
+
+  it('sinks in Water, filling it with Dirt Floor', () => {
+    const snapshot = afterPushingRight('#@%--~#', 20);
+
+    expect(snapshot.dirtBlocks).toEqual([]);
+    expect(snapshot.tiles[1]?.[5]).toBe(TILE.DIRT_FLOOR);
+  });
+
+  it.each([
+    ['Lava', '&', TILE.LAVA],
+    ['the Void', '_', TILE.VOID],
+  ])('is lost in %s, which stays', (_, char, tile) => {
+    const snapshot = afterPushingRight(`#@%--${char}#`, 20);
+
+    expect(snapshot.dirtBlocks).toEqual([]);
+    expect(snapshot.tiles[1]?.[5]).toBe(tile);
+  });
+
+  it.each([
+    ['a Wall', '#.@%--#'],
+    ['another Dirt Block', '#.@%--%#'],
+    ['Gravel', '#.@%--,#'],
+    ['a Conveyor', '#.@%-->#'],
+  ])('bounces back off %s', (_, row) => {
+    const wall = '#'.repeat(row.length);
+    const game = advanceGame(createGame(levelText('code: TEST', '', wall, row, wall)), RIGHT);
+    const walkedAway = advanceTicks(game, holdFor(null, 4));
+
+    expect(getSnapshot(walkedAway).dirtBlocks[0]).toEqual({ x: 4, y: 1 });
+  });
+
+  it('crushes a Guy standing still off the Ice when it bounces back into him', () => {
+    const snapshot = afterPushingRight('#@%--#', 20);
+
+    expect(snapshot.deathReason).toBe(DEATH_REASON.CRUSHED);
+    expect(snapshot.status).toBe(GAME_STATUS.DEAD);
+    expect(snapshot.dirtBlocks).toEqual([snapshot.guy]);
+  });
+
+  it('crushes a Guy who meets it head-on', () => {
+    const text = levelText('code: TEST', '', '#########', '#@%----.#', '#########');
+    const game = advanceTicks(createGame(text), [RIGHT, ...holdFor(null, 20)]);
+    const atEnd = getSnapshot(game);
+    expect(atEnd.dirtBlocks).toEqual([{ x: 7, y: 1 }]);
+
+    const bounced = levelText('code: TEST', '', '########', '#@%----#', '########');
+    const meeting = advanceTicks(createGame(bounced), [
+      RIGHT,
+      ...holdFor(null, 8),
+      ...holdFor(RIGHT, 12),
+    ]);
+
+    expect(getSnapshot(meeting).deathReason).toBe(DEATH_REASON.CRUSHED);
+  });
+
+  it('turns at an Ice Corner', () => {
+    const text = levelText('code: TEST', '', '#@%-]', '####-', '####.');
+    const game = advanceTicks(createGame(text), [RIGHT, ...holdFor(null, 20)]);
+
+    expect(getSnapshot(game).dirtBlocks).toEqual([{ x: 4, y: 2 }]);
+  });
+
+  it("can't be pushed into an Ice Corner's braced side", () => {
+    const snapshot = afterPushingRight('#@%{.#', 0);
+
+    expect(snapshot.dirtBlocks).toEqual([{ x: 2, y: 1 }]);
+    expect(snapshot.guy).toEqual({ x: 1, y: 1 });
+  });
+});
+
+describe('walking into the side of a sliding Dirt Block', () => {
+  it('pushes it that way, as any Dirt Block', () => {
+    const text = levelText(
+      'code: TEST',
+      '',
+      '#########',
+      '#@%---]##',
+      '#.....-##',
+      '#.----}##',
+      '#.....###',
+      '#########'
+    );
+    const passing = advanceTicks(createGame(text), [
+      RIGHT,
+      ...holdFor(null, TICKS_PER_MOVE - 1),
+      DOWN,
+      ...holdFor(null, 14),
+    ]);
+    expect(getSnapshot(passing).dirtBlocks).toEqual([{ x: 2, y: 3 }]);
+
+    const snapshot = getSnapshot(advanceGame(passing, DOWN));
+
+    expect(snapshot.dirtBlocks).toEqual([{ x: 2, y: 4 }]);
+    expect(snapshot.guy).toEqual({ x: 2, y: 3 });
   });
 });

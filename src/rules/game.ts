@@ -13,7 +13,7 @@ import type { DeathReason } from 'src/types/death';
 import type { Direction } from 'src/types/direction';
 import type { GameStatus, Snapshot } from 'src/types/game';
 import type { Gear, Inventory, Tool } from 'src/types/keys';
-import type { Position } from 'src/types/position';
+import type { Move, Position } from 'src/types/position';
 import type { Tile } from 'src/types/tiles';
 import type { TimerMode } from 'src/types/timerMode';
 
@@ -38,12 +38,21 @@ import {
 import { getVision } from './vision';
 import type { Hint } from './types';
 
+interface DirtBlock {
+  /** The elapsedTicks on which a sliding block next moves. */
+  readonly nextSlideTick: number;
+  readonly position: Position;
+  /** The way it is sliding on Ice; undefined while it is at rest. */
+  readonly slide: Direction | undefined;
+}
+
 export interface Game {
   /** The way a Tool held the Guy's direction on the last Tick, instead of moving him. */
   readonly aim: Direction | undefined;
   readonly deathReason: DeathReason | undefined;
-  /** Each Dirt Block's position, in grid order at the start; a block lost in a Hazard drops out. */
-  readonly dirtBlocks: readonly Position[];
+  readonly dirtBlockMoves: readonly Move[];
+  /** In grid order at the start; a block lost in a Hazard drops out. */
+  readonly dirtBlocks: readonly DirtBlock[];
   /** Ticks that have passed since the Level was Started, counting the Tick that Started it. */
   readonly elapsedTicks: number;
   readonly guy: Position;
@@ -70,7 +79,12 @@ export function createGame(levelText: string, timerMode: TimerMode = TIMER_MODE.
   return {
     aim: undefined,
     deathReason: undefined,
-    dirtBlocks: level.dirtBlocks,
+    dirtBlockMoves: [],
+    dirtBlocks: level.dirtBlocks.map((position) => ({
+      nextSlideTick: 0,
+      position,
+      slide: undefined,
+    })),
     elapsedTicks: 0,
     guy: level.guyStart,
     hints: level.hints,
@@ -221,6 +235,15 @@ function getConveyorPush(inventory: Inventory, tile: Tile): Direction | undefine
 }
 
 /**
+ * Whether the Tiles let the Guy step from where he is onto a Tile that way: one he may enter, with
+ * no Ice Corner brace between.
+ */
+function canGuyStep(game: Game, targetTile: Tile, direction: Direction): boolean {
+  const guyTile = getTileAt(game, game.guy) ?? TILE.STONE_FLOOR;
+  return isEnterable(game, targetTile) && canCrossBetween(guyTile, targetTile, direction);
+}
+
+/**
  * The game after the Guy steps one Tile, or undefined if a wall, a braced Ice Corner side, a locked
  * Door, the closed Gate, a stopped Dirt Block or the Level's edge is in the way. A step that the
  * ground carries him through, or one onto ground that will carry him, takes TICKS_PER_SLIDE; any
@@ -233,13 +256,12 @@ function gameToGameAfterStep(
 ): Game | undefined {
   const target = positionToNeighbour(game.guy, direction);
   const targetTile = getTileAt(game, target);
-  const guyTile = getTileAt(game, game.guy) ?? TILE.STONE_FLOOR;
-  if (
-    targetTile === undefined ||
-    !isEnterable(game, targetTile) ||
-    !canCrossBetween(guyTile, targetTile, direction)
-  ) {
+  if (targetTile === undefined || !canGuyStep(game, targetTile, direction)) {
     return undefined;
+  }
+  const oncoming = getDirtBlockAt(game, target);
+  if (oncoming?.slide === directionToOpposite(direction)) {
+    return gameToGameAfterCrush(game, oncoming);
   }
   const pushed = gameToGameAfterPush(game, target, direction);
   if (pushed === undefined) {
@@ -314,20 +336,20 @@ function isSamePosition(a: Position, b: Position): boolean {
   return a.x === b.x && a.y === b.y;
 }
 
-function hasDirtBlockAt(game: Game, position: Position): boolean {
-  return game.dirtBlocks.some((block) => isSamePosition(block, position));
+function getDirtBlockAt(game: Game, position: Position): DirtBlock | undefined {
+  return game.dirtBlocks.find((block) => isSamePosition(block.position, position));
 }
 
 /**
- * Whether a Dirt Block may be pushed onto a position: Stone Floor, or Stone Floor holding an
+ * Whether a Dirt Block may move onto a position: Ice, Stone Floor, or Stone Floor holding an
  * object, with no other Dirt Block on it.
  */
 function canDirtBlockEnter(game: Game, position: Position): boolean {
   const tile = getTileAt(game, position);
   return (
     tile !== undefined &&
-    (tile === TILE.STONE_FLOOR || isObjectOnStoneFloor(tile)) &&
-    !hasDirtBlockAt(game, position)
+    (tile === TILE.STONE_FLOOR || isIce(tile) || isObjectOnStoneFloor(tile)) &&
+    getDirtBlockAt(game, position) === undefined
   );
 }
 
@@ -338,37 +360,95 @@ const TILE_AFTER_LOSING_DIRT_BLOCK: Partial<Record<Tile, Tile>> = {
   [TILE.WATER]: TILE.DIRT_FLOOR,
 };
 
+/** The game with a Dirt Block replaced by another state of it, which is reported as a move. */
+function gameToGameWithDirtBlockMoved(game: Game, block: DirtBlock, moved: DirtBlock): Game {
+  return {
+    ...game,
+    dirtBlockMoves: [...game.dirtBlockMoves, { from: block.position, to: moved.position }],
+    dirtBlocks: game.dirtBlocks.map((current) => (current === block ? moved : current)),
+  };
+}
+
+/** A sliding Dirt Block that runs into the Guy is a Death. */
+function gameToGameAfterCrush(game: Game, block: DirtBlock): Game {
+  return {
+    ...gameToGameWithDirtBlockMoved(game, block, { ...block, position: game.guy }),
+    deathReason: DEATH_REASON.CRUSHED,
+    status: GAME_STATUS.DEAD,
+  };
+}
+
+/**
+ * The game after a Dirt Block moves one Tile, pushed or sliding; undefined if it is stopped. A
+ * block moving into Water sinks, filling it with Dirt Floor; one moving into Lava or the Void is
+ * gone, and the Hazard stays. One moving onto Ice slides on.
+ */
+function gameToGameAfterDirtBlockStep(
+  game: Game,
+  block: DirtBlock,
+  direction: Direction
+): Game | undefined {
+  const target = positionToNeighbour(block.position, direction);
+  const targetTile = getTileAt(game, target);
+  const blockTile = getTileAt(game, block.position) ?? TILE.STONE_FLOOR;
+  if (targetTile === undefined || !canCrossBetween(blockTile, targetTile, direction)) {
+    return undefined;
+  }
+  if (isSamePosition(target, game.guy)) {
+    return gameToGameAfterCrush(game, block);
+  }
+  const tileAfterLosingBlock = TILE_AFTER_LOSING_DIRT_BLOCK[targetTile];
+  if (tileAfterLosingBlock !== undefined) {
+    return {
+      ...game,
+      dirtBlocks: game.dirtBlocks.filter((current) => current !== block),
+      tiles: replaceTileAt(game.tiles, target, tileAfterLosingBlock),
+    };
+  }
+  if (!canDirtBlockEnter(game, target)) {
+    return undefined;
+  }
+  return gameToGameWithDirtBlockMoved(game, block, {
+    nextSlideTick: game.elapsedTicks + TICKS_PER_SLIDE,
+    position: target,
+    slide: isIce(targetTile) ? getSlideDirectionFrom(targetTile, direction) : undefined,
+  });
+}
+
 /**
  * The game after the Guy pushes whatever Dirt Block is at a position one Tile on: unchanged if
- * there is none, undefined if the block is stopped. A block pushed into Water sinks, filling it
- * with Dirt Floor; one pushed into Lava or the Void is gone, and the Hazard stays.
+ * there is none, undefined if the block is stopped.
  */
 function gameToGameAfterPush(
   game: Game,
   position: Position,
   direction: Direction
 ): Game | undefined {
-  if (!hasDirtBlockAt(game, position)) {
-    return game;
-  }
-  const beyond = positionToNeighbour(position, direction);
-  const beyondTile = getTileAt(game, beyond);
-  const tileAfterLosingBlock =
-    beyondTile === undefined ? undefined : TILE_AFTER_LOSING_DIRT_BLOCK[beyondTile];
-  if (tileAfterLosingBlock !== undefined) {
-    return {
-      ...game,
-      dirtBlocks: game.dirtBlocks.filter((block) => !isSamePosition(block, position)),
-      tiles: replaceTileAt(game.tiles, beyond, tileAfterLosingBlock),
-    };
-  }
-  if (!canDirtBlockEnter(game, beyond)) {
-    return undefined;
-  }
-  const dirtBlocks = game.dirtBlocks.map((block) =>
-    isSamePosition(block, position) ? beyond : block
+  const block = getDirtBlockAt(game, position);
+  return block === undefined ? game : gameToGameAfterDirtBlockStep(game, block, direction);
+}
+
+/**
+ * The game after a sliding Dirt Block moves on, or back the way it came if it is blocked. Blocked
+ * both ways, it stays and tries again.
+ */
+function gameToGameAfterDirtBlockSlide(game: Game, block: DirtBlock, heading: Direction): Game {
+  const tile = getTileAt(game, block.position) ?? TILE.STONE_FLOOR;
+  return (
+    gameToGameAfterDirtBlockStep(game, block, heading) ??
+    gameToGameAfterDirtBlockStep(game, block, getSlideDirectionBack(tile, heading)) ??
+    game
   );
-  return { ...game, dirtBlocks };
+}
+
+/** The game after each Dirt Block due to slide on this Tick has, until one crushes the Guy. */
+function gameToGameAfterDirtBlocksSlide(game: Game): Game {
+  return game.dirtBlocks.reduce((current, block) => {
+    const isDue = block.slide !== undefined && game.elapsedTicks >= block.nextSlideTick;
+    return isDue && current.status === GAME_STATUS.PLAYING
+      ? gameToGameAfterDirtBlockSlide(current, block, block.slide)
+      : current;
+  }, game);
 }
 
 interface Hazard {
@@ -455,11 +535,16 @@ export function advanceGame(
   if (game.status === GAME_STATUS.NOT_STARTED && direction === null) {
     return game;
   }
-  const playing = { ...game, elapsedTicks: game.elapsedTicks + 1, status: GAME_STATUS.PLAYING };
+  const playing = {
+    ...game,
+    dirtBlockMoves: [],
+    elapsedTicks: game.elapsedTicks + 1,
+    status: GAME_STATUS.PLAYING,
+  };
   const selecting = isUsePressed ? gameToGameAfterSelecting(playing) : playing;
   const aimed = gameToGameAfterAiming(selecting, direction);
   const moved = gameToGameAfterMovement(aimed, aimed.aim === undefined ? direction : null);
-  return gameToGameAfterTimeCheck(moved);
+  return gameToGameAfterTimeCheck(gameToGameAfterDirtBlocksSlide(moved));
 }
 
 function gameToGameAfterSelecting(game: Game): Game {
@@ -484,12 +569,14 @@ function getHintAt(game: Game, position: Position): string | undefined {
   return game.hints.find((hint) => isSamePosition(hint.position, position))?.message;
 }
 
-/** The Tiles as the Player sees them: Stone Floor under every Dirt Block, hiding any object. */
+/** The Tiles as the Player sees them: a Dirt Block off the Ice hides any object under it. */
 function getTilesSeen(game: Game): Game['tiles'] {
-  return game.dirtBlocks.reduce(
-    (tiles, block) => replaceTileAt(tiles, block, TILE.STONE_FLOOR),
-    game.tiles
-  );
+  return game.dirtBlocks.reduce((tiles, { position }) => {
+    const tile = getTileAt(game, position);
+    return tile !== undefined && isIce(tile)
+      ? tiles
+      : replaceTileAt(tiles, position, TILE.STONE_FLOOR);
+  }, game.tiles);
 }
 
 /** The way the Conveyor under the Guy is carrying him, unless he is stopped on it. */
@@ -506,7 +593,8 @@ export function getSnapshot(game: Game): Snapshot {
     collectiblesRemaining: countCollectibles(game.tiles),
     conveyor: getConveyorCarrying(game),
     deathReason: game.deathReason,
-    dirtBlocks: game.dirtBlocks,
+    dirtBlockMoves: game.dirtBlockMoves,
+    dirtBlocks: game.dirtBlocks.map((block) => block.position),
     elapsedTicks: game.elapsedTicks,
     guy: game.guy,
     hint: getHintAt(game, game.guy),
