@@ -30,8 +30,8 @@ you had reached.
 | P or Space            | Pause and open settings             |
 | Enter                 | Continue after completing a Chapter |
 
-Pressing E readies a Tool: your next direction aims it, instead of moving the Guy. Press E again
-to put it away.
+Pressing E readies a Tool: your next direction, from a key or a tap, aims it instead of moving the
+Guy. Press E again to put it away.
 
 With a mouse or a finger, tap or click the game area to move the Guy toward that point, and hold to
 keep him moving.

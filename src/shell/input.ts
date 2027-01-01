@@ -28,9 +28,14 @@ const LEFT_BUTTON_HELD = 1;
 export interface PlayerInput {
   /** Forgets key presses not yet taken, e.g. ones made while paused. Held keys stay held. */
   readonly discardPresses: () => void;
+  /**
+   * Call on the Tick a direction uses up a Tool. If the pointer gave that direction, it keeps
+   * pointing that way until lifted, however it moves, as a held key would.
+   */
+  readonly fixPointer: (direction: Direction) => void;
   /** Forgets key presses not yet taken, held keys and a held pointer, until pressed again. */
   readonly forgetInput: () => void;
-  /** Changes the way the held pointer points; does nothing when no pointer is held. */
+  /** Changes the way the held pointer points; does nothing when no pointer is held or it is fixed. */
   readonly movePointer: (direction: Direction | null) => void;
   /** Holds the pointer, like a movement key; null when it points nowhere, on the Guy. */
   readonly pressPointer: (direction: Direction | null) => void;
@@ -57,7 +62,10 @@ export interface PlayerInput {
 export function makePlayerInput(target: Window): PlayerInput {
   const heldInputs: string[] = [];
   let pointerDirection: Direction | null = null;
+  let isPointerFixed = false;
   let tapped: Direction | null = null;
+  let tappedInput: string | undefined;
+  let isPointerDirectionTaken = false;
   let restartPressed = false;
   let usePressed = false;
   let anyPressed = false;
@@ -110,6 +118,7 @@ export function makePlayerInput(target: Window): PlayerInput {
     if (!event.repeat && !heldInputs.includes(event.code)) {
       heldInputs.push(event.code);
       tapped = direction;
+      tappedInput = event.code;
     }
   });
   target.addEventListener('keyup', (event) => {
@@ -121,19 +130,31 @@ export function makePlayerInput(target: Window): PlayerInput {
 
   return {
     discardPresses,
+    fixPointer: (direction) => {
+      if (isPointerDirectionTaken) {
+        pointerDirection = direction;
+        isPointerFixed = true;
+      }
+    },
     forgetInput: () => {
       discardPresses();
       heldInputs.length = 0;
     },
     movePointer: (direction) => {
-      pointerDirection = direction;
+      if (!isPointerFixed) {
+        pointerDirection = direction;
+      }
     },
     pressPointer: (direction) => {
       anyPressed = true;
+      isPointerFixed = false;
       pointerDirection = direction;
       releaseInput(POINTER);
       heldInputs.push(POINTER);
-      tapped = direction ?? tapped;
+      if (direction !== null) {
+        tapped = direction;
+        tappedInput = POINTER;
+      }
     },
     pressRestart,
     pressUse,
@@ -148,6 +169,7 @@ export function makePlayerInput(target: Window): PlayerInput {
     takeDirection: () => {
       const held = [...heldInputs].reverse().find((code) => getHeldDirection(code) !== null);
       const direction = held === undefined ? tapped : getHeldDirection(held);
+      isPointerDirectionTaken = (held ?? (tapped === null ? undefined : tappedInput)) === POINTER;
       tapped = null;
       return direction;
     },
