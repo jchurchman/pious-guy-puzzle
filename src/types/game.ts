@@ -3,7 +3,7 @@ import type { GAME_STATUS } from 'src/constants';
 import type { DeathReason } from './death';
 import type { Direction } from './direction';
 import type { Inventory, Tool } from './keys';
-import type { Position } from './position';
+import type { Move, Position } from './position';
 import type { Tile } from './tiles';
 import type { ValueOf } from './utility';
 import type { Visibility } from './vision';
@@ -26,9 +26,12 @@ export interface Snapshot {
   readonly conveyor: Direction | undefined;
   /** Why the Guy died, while status is DEAD; undefined otherwise. */
   readonly deathReason: DeathReason | undefined;
+  /** The Dirt Block moves made on the last Tick, pushed or sliding. */
+  readonly dirtBlockMoves: readonly Move[];
   /**
    * Each Dirt Block's position; a block lost in a Hazard drops out. The Tiles under a
-   * block read as Stone Floor: any object there is hidden until the block is pushed off.
+   * block read as Stone Floor, except Ice and the ground under a crushed Guy: any object there is
+   * hidden until the block is pushed off.
    */
   readonly dirtBlocks: readonly Position[];
   /** Ticks that have passed since the Level was Started; 0 before then. */

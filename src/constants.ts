@@ -1,5 +1,6 @@
 export const DEATH_REASON = {
   BURNED: 'burned',
+  CRUSHED: 'crushed',
   DROWNED: 'drowned',
   FELL: 'fell',
   OUT_OF_TIME: 'out-of-time',
