@@ -76,7 +76,7 @@ Plain ground the Guy walks on freely. Picking up an object, opening a Door or th
 _Avoid_: Floor, ground
 
 **Dirt Block**:
-A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, Fractured Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel, Ice, Ice Corners and the Level's edge stop it; a stopped push is a blocked move. Pushed into Water, it sinks and fills the Water.
+A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, Fractured Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel, Ice, Ice Corners, Conveyors and the Level's edge stop it; a stopped push is a blocked move. Pushed into Water, it sinks and fills the Water.
 _Avoid_: Box, crate, boulder
 
 **Dirt Floor**:
@@ -97,6 +97,9 @@ Ground that makes the Guy slide the way he entered it, one Tile every 2 Ticks, u
 **Ice Corner**:
 Ice with two sides braced with stone, one of four turns. It turns a slide 90 degrees, out of its other open side; if that way is blocked, the Guy goes back the way he came. The braced sides block like a wall, from outside and from inside.
 
+**Conveyor**:
+Ground that carries the Guy its own way, one Tile every 2 Ticks. He can step off it sideways but can't walk against it, and stays on it while the way ahead is blocked. Conveyor Gear lets him walk on it at his usual pace.
+
 **Hazard**:
 A kind of Tile that is deadly or impassable unless the Guy carries the matching Gear. Water is the first.
 _Avoid_: Trap, obstacle
@@ -105,7 +108,7 @@ _Avoid_: Trap, obstacle
 A Hazard that drowns the Guy if he enters it without Water Gear. A Dirt Block pushed into it sinks and fills it, leaving Dirt Floor.
 
 **Gear**:
-An object the Guy picks up that lets him walk on one kind of ground for the rest of the Level: it makes a Hazard safe, or stops him sliding on Ice. This is a rule name; the skin may show it as something else.
+An object the Guy picks up that lets him walk on one kind of ground for the rest of the Level: it makes a Hazard safe, stops him sliding on Ice, or stops a Conveyor carrying him. This is a rule name; the skin may show it as something else.
 _Avoid_: Boots, shoes, equipment, power-up
 
 **Water Gear**:
@@ -115,6 +118,9 @@ _Avoid_: Flippers, boat
 **Ice Gear**:
 The Gear that lets the Guy walk on Ice without sliding.
 _Avoid_: Skates
+
+**Conveyor Gear**:
+The Gear that stops Conveyors carrying the Guy.
 
 **Tool**:
 An object the Guy picks up, selects with the Use key and then aims with a direction, using up one each time (unlike Gear, which works by itself for the rest of the Level). While a Tool is selected, a direction aims it that way instead of moving the Guy. Aiming at something it can't affect spends nothing and leaves it selected. After a use no Tool is selected, and the direction that used it does not move him until it is released or a different one is pressed. Using a Tool costs no move.
@@ -171,6 +177,8 @@ What the Player sees and reads uses the skin's names (ADR-0001). Code, issues an
 | Door             | Guard          |
 | Fractured Wall   | Crumbling Wall |
 | Water Gear       | Boat           |
+| Conveyor         | the Rat Race   |
+| Conveyor Gear    | Work Boots     |
 | Ice Gear         | Ice Boots      |
 | Hint Tile        | Signpost       |
 | Fog              | the Unknown    |

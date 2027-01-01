@@ -21,7 +21,7 @@ import type { LevelAfter, Progression, SequenceLevel } from 'src/types/progressi
 import {
   advanceAimingFacing,
   advanceFacing,
-  advanceSlidingFacing,
+  advanceFacingAfterTick,
   createFacing,
   type Facing,
 } from './facing';
@@ -61,22 +61,18 @@ function getRunTicks(snapshot: Snapshot): number {
   return snapshot.remainingTicks ?? snapshot.elapsedTicks;
 }
 
-/** Which way to draw the Guy after a Tick. A slide on Ice wins over aiming a Tool. */
+/** Which way to draw the Guy after a Tick. Being carried wins over aiming a Tool. */
 function getNextFacing(
   facing: Facing,
   before: Snapshot,
   after: Snapshot,
   direction: Direction | null
 ): Facing {
-  if (before.status === GAME_STATUS.COMPLETE) {
-    return advanceFacing(facing, null);
+  const isCarried = before.slide !== undefined || before.conveyor !== undefined;
+  if (isCarried || after.aim === undefined) {
+    return advanceFacingAfterTick(facing, before, after, direction);
   }
-  if (before.slide !== undefined) {
-    return advanceSlidingFacing(facing, before.guy, after.guy);
-  }
-  return after.aim === undefined
-    ? advanceFacing(facing, direction)
-    : advanceAimingFacing(facing, after.aim);
+  return advanceAimingFacing(facing, after.aim);
 }
 
 const titleScreen = createTitleScreen(document);

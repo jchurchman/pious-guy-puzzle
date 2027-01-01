@@ -19,6 +19,11 @@ export interface Snapshot {
   readonly aim: Direction | undefined;
   /** How many Collectibles are left in the Level for the Guy to collect. */
   readonly collectiblesRemaining: number;
+  /**
+   * The way the Conveyor under the Guy is carrying him; undefined while none is, including when
+   * the way ahead is blocked.
+   */
+  readonly conveyor: Direction | undefined;
   /** Why the Guy died, while status is DEAD; undefined otherwise. */
   readonly deathReason: DeathReason | undefined;
   /**
