@@ -369,6 +369,15 @@ function gameToGameWithDirtBlockMoved(game: Game, block: DirtBlock, moved: DirtB
   };
 }
 
+/** The game with a stuck Dirt Block due to try again a slide later. */
+function gameToGameWithDirtBlockWaiting(game: Game, block: DirtBlock): Game {
+  const waiting = { ...block, nextSlideTick: game.elapsedTicks + TICKS_PER_SLIDE };
+  return {
+    ...game,
+    dirtBlocks: game.dirtBlocks.map((current) => (current === block ? waiting : current)),
+  };
+}
+
 /** A sliding Dirt Block that runs into the Guy is a Death. */
 function gameToGameAfterCrush(game: Game, block: DirtBlock): Game {
   return {
@@ -437,7 +446,7 @@ function gameToGameAfterDirtBlockSlide(game: Game, block: DirtBlock, heading: Di
   return (
     gameToGameAfterDirtBlockStep(game, block, heading) ??
     gameToGameAfterDirtBlockStep(game, block, getSlideDirectionBack(tile, heading)) ??
-    game
+    gameToGameWithDirtBlockWaiting(game, block)
   );
 }
 
