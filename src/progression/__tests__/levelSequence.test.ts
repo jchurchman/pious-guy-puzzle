@@ -18,6 +18,8 @@ import breakingThroughMoves from 'levels/08-breaking-through.moves.txt?raw';
 import breakingThroughText from 'levels/08-breaking-through.txt?raw';
 import slipperySlopeMoves from 'levels/09-slippery-slope.moves.txt?raw';
 import slipperySlopeText from 'levels/09-slippery-slope.txt?raw';
+import trialByFireMoves from 'levels/10-trial-by-fire.moves.txt?raw';
+import trialByFireText from 'levels/10-trial-by-fire.txt?raw';
 import { DIRECTION, GAME_STATUS, TICKS_PER_MOVE, TIMER_MODE } from 'src/constants';
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
 import { advanceGame, createGame, type Game, getSnapshot } from 'src/rules/game';
@@ -36,6 +38,7 @@ const SHIPPED_LEVELS = [
   { levelText: solidGroundText, movesText: solidGroundMoves },
   { levelText: breakingThroughText, movesText: breakingThroughMoves },
   { levelText: slipperySlopeText, movesText: slipperySlopeMoves },
+  { levelText: trialByFireText, movesText: trialByFireMoves },
 ];
 
 /** An input script is one letter per move or Use (see levels/README.md); whitespace is ignored. */

@@ -50,6 +50,8 @@ Once a Level has shipped, its Level Code never changes: Players' saved progress 
 | `G`       | Green Door                    |
 | `~`       | Water                         |
 | `^`       | Water Gear                    |
+| `&`       | Lava                          |
+| `h`       | Lava Gear                     |
 | `-`       | Ice                           |
 | `$`       | Ice Gear                      |
 | `!`       | Sledgehammer                  |

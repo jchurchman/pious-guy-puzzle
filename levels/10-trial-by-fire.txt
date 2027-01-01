@@ -1,0 +1,10 @@
+code: EMBR
+name: Trial by Fire
+hint 1: Lava burns you up. Find the Hovercraft before you try to cross.
+hint 2: The Hovercraft rides over Lava, and only Lava. It is no use on Water.
+
+###########
+#@.1.&&&..#
+#h2..&*&#=#
+#....&&&#E#
+###########
