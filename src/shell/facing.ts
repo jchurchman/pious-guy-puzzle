@@ -80,7 +80,7 @@ export function advanceFacingAfterTick(
   }
   const step = stepToDirection(before.guy, after.guy);
   const isCarriedStep =
-    before.pull !== undefined || before.slide !== undefined || before.conveyor === step;
+    after.pull !== undefined || before.slide !== undefined || before.conveyor === step;
   return {
     direction: step,
     ticksSinceTry: isCarriedStep ? TICKS_PER_MOVE - TICKS_PER_SLIDE : 0,

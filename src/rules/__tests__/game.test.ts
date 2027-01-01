@@ -1810,3 +1810,17 @@ describe('the Grappling Hook', () => {
     expect(snapshot.inventory.tools[TOOL.GRAPPLING_HOOK]).toBe(1);
   });
 });
+
+describe('a direction still held after using a Tool', () => {
+  it('does not aim the next Tool selected', () => {
+    const game = createGame(levelText('code: TEST', '', '#########', '#@!JX..##', '#########'));
+    const carrying = advanceTicks(game, holdFor(RIGHT, TICKS_PER_MOVE * 2));
+    const ready = advanceTicks(carrying, holdFor(null, TICKS_PER_MOVE));
+    const swung = advanceGame(ready, RIGHT, true);
+    const held = getSnapshot(advanceGame(swung, RIGHT, true));
+
+    expect(held.selectedTool).toBe(TOOL.GRAPPLING_HOOK);
+    expect(held.guy).toEqual({ x: 3, y: 1 });
+    expect(held.inventory.tools[TOOL.GRAPPLING_HOOK]).toBe(1);
+  });
+});

@@ -480,12 +480,14 @@ const GET_GAME_AFTER_USE: Readonly<
 /**
  * The game after the held direction meets the Tools. A selected Tool takes it, and is used up
  * along with one of its kind if it can affect something that way. The direction that used a Tool
- * stays taken until it is released or changed. No Tool can be used during a pull.
+ * stays taken, and aims no other Tool, until it is released or changed. No Tool can be used
+ * during a pull.
  */
 function gameToGameAfterAiming(game: Game, direction: Direction | null): Game {
   const spentDirection = direction === game.spentDirection ? game.spentDirection : undefined;
   const { selectedTool } = game;
-  if (direction === null || selectedTool === undefined || game.pull !== undefined) {
+  const isFree = direction !== spentDirection && game.pull === undefined;
+  if (direction === null || selectedTool === undefined || !isFree) {
     return { ...game, aim: spentDirection, spentDirection };
   }
   const used = GET_GAME_AFTER_USE[selectedTool](game, direction);

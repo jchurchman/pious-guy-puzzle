@@ -62,14 +62,15 @@ function getRunTicks(snapshot: Snapshot): number {
   return snapshot.remainingTicks ?? snapshot.elapsedTicks;
 }
 
-/** Which way to draw the Guy after a Tick. Being carried wins over aiming a Tool. */
+/** Which way to draw the Guy after a Tick. A step, or being carried, wins over aiming a Tool. */
 function getNextFacing(
   facing: Facing,
   before: Snapshot,
   after: Snapshot,
   direction: Direction | null
 ): Facing {
-  if (isBeingCarried(before) || after.aim === undefined) {
+  const hasStepped = before.guy.x !== after.guy.x || before.guy.y !== after.guy.y;
+  if (hasStepped || isBeingCarried(before) || after.aim === undefined) {
     return advanceFacingAfterTick(facing, before, after, direction);
   }
   return advanceAimingFacing(facing, after.aim);

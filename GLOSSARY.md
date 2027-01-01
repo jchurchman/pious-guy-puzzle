@@ -134,7 +134,7 @@ _Avoid_: Skates
 The Gear that stops Conveyors carrying the Guy.
 
 **Tool**:
-An object the Guy picks up, selects with the Use key and then aims with a direction, using up one each time (unlike Gear, which works by itself for the rest of the Level). While a Tool is selected, a direction aims it that way instead of moving the Guy. Aiming at something it can't affect spends nothing and leaves it selected. After a use no Tool is selected, and the direction that used it does not move him until it is released or a different one is pressed. Using a Tool costs no move.
+An object the Guy picks up, selects with the Use key and then aims with a direction, using up one each time (unlike Gear, which works by itself for the rest of the Level). While a Tool is selected, a direction aims it that way instead of moving the Guy. Aiming at something it can't affect spends nothing and leaves it selected. After a use no Tool is selected, and the direction that used it does not move him, or aim another Tool, until it is released or a different one is pressed. Using a Tool costs no move.
 _Avoid_: Item, power-up, weapon
 
 **Sledgehammer**:
