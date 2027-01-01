@@ -29,10 +29,10 @@ export interface PlayerInput {
   /** Forgets key presses not yet taken, e.g. ones made while paused. Held keys stay held. */
   readonly discardPresses: () => void;
   /**
-   * Call when the direction last taken used a Tool. A held pointer that gave it then keeps
+   * Call on the Tick a direction uses up a Tool. If the held pointer is the latest input, it keeps
    * pointing that way until lifted, however it moves, as a held key would.
    */
-  readonly fixPointer: () => void;
+  readonly fixPointer: (direction: Direction) => void;
   /** Forgets key presses not yet taken, held keys and a held pointer, until pressed again. */
   readonly forgetInput: () => void;
   /** Changes the way the held pointer points; does nothing when no pointer is held or it is fixed. */
@@ -63,7 +63,6 @@ export function makePlayerInput(target: Window): PlayerInput {
   const heldInputs: string[] = [];
   let pointerDirection: Direction | null = null;
   let isPointerFixed = false;
-  let isPointerLastTaken = false;
   let tapped: Direction | null = null;
   let restartPressed = false;
   let usePressed = false;
@@ -128,8 +127,11 @@ export function makePlayerInput(target: Window): PlayerInput {
 
   return {
     discardPresses,
-    fixPointer: () => {
-      isPointerFixed ||= isPointerLastTaken;
+    fixPointer: (direction) => {
+      if (heldInputs.at(-1) === POINTER) {
+        pointerDirection = direction;
+        isPointerFixed = true;
+      }
     },
     forgetInput: () => {
       discardPresses();
@@ -162,7 +164,6 @@ export function makePlayerInput(target: Window): PlayerInput {
       const held = [...heldInputs].reverse().find((code) => getHeldDirection(code) !== null);
       const direction = held === undefined ? tapped : getHeldDirection(held);
       tapped = null;
-      isPointerLastTaken = held === POINTER;
       return direction;
     },
     takeRestart: () => {

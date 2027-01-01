@@ -1,4 +1,4 @@
-import { GAME_STATUS, LEVEL_AFTER } from 'src/constants';
+import { GAME_STATUS, LEVEL_AFTER, TOOL } from 'src/constants';
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
 import {
   chooseTimerMode,
@@ -59,6 +59,12 @@ function levelParamToLevel(progression: Progression, search: string): SequenceLe
 
 function getRunTicks(snapshot: Snapshot): number {
   return snapshot.remainingTicks ?? snapshot.elapsedTicks;
+}
+
+function isToolSpent(before: Snapshot, after: Snapshot): boolean {
+  return Object.values(TOOL).some(
+    (tool) => after.inventory.tools[tool] < before.inventory.tools[tool]
+  );
 }
 
 /** Which way to draw the Guy after a Tick. Being carried wins over aiming a Tool. */
@@ -279,8 +285,8 @@ if (
         const direction = input.takeDirection();
         game = advanceGame(game, direction, input.takeUse());
         const snapshot = getSnapshot(game);
-        if (snapshot.aim !== undefined && snapshot.selectedTool === undefined) {
-          input.fixPointer();
+        if (snapshot.aim !== undefined && isToolSpent(before, snapshot)) {
+          input.fixPointer(snapshot.aim);
         }
         if (snapshot.status === GAME_STATUS.COMPLETE && before.status !== GAME_STATUS.COMPLETE) {
           completeLevel(snapshot);
