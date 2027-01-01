@@ -141,6 +141,10 @@ _Avoid_: Item, power-up, weapon
 A Tool. Each one turns the one Fractured Wall it is aimed at, up, down, left or right of the Guy, into Gravel. Picking one up leaves Stone Floor behind.
 _Avoid_: Dynamite, hammer, mallet
 
+**Grappling Hook**:
+A Tool. It flies the way it is aimed until something stops it, however far: a Wall, Fractured Wall, Door, the Gate, the Exit, a Dirt Block, a braced side of an Ice Corner or the Level's edge. It then pulls the Guy to the Tile beside what stopped it, one Tile every Tick, and the Player can't interrupt it. He collects nothing and no Hazard harms him on the way; the Tile he lands on acts as if he had stepped on it. If he is already beside what would stop it, nothing is spent. Picking one up leaves Stone Floor behind.
+_Avoid_: Hookshot, rope
+
 **Use key**:
 The key (E) the Player presses to select a Tool; the side panel's Use button does the same. Each press moves to the next kind carried, then back to none; nothing else cancels a selection. Selecting costs no time, and with none carried it does nothing. It does not Start a Level.
 _Avoid_: Action key, fire button
@@ -162,7 +166,7 @@ A Tile that shows a short authored message while the Guy stands on it, used to t
 _Avoid_: Sign, tip, clue
 
 **Inventory**:
-The Keys (with counts), Gear and Sledgehammers (with a count) the Guy is carrying in the current Level.
+The Keys (with counts), Gear and Tools (with counts) the Guy is carrying in the current Level.
 _Avoid_: Items, bag
 
 **Death**:

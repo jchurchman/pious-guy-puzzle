@@ -1,0 +1,10 @@
+code: HOOK
+name: A Long Reach
+hint 1: Use (E), then a direction: the Grappling Hook flies until it catches, and pulls you to it, over anything.
+hint 2: The Hook stops short of whatever it catches, even Understanding. That last step you walk yourself.
+
+###########
+#@1J.___..#
+#########2#
+#E..&&&..J#
+###########

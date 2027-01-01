@@ -15,8 +15,8 @@ Built from scratch in plain TypeScript and HTML canvas, with no game engine and 
 
 Guide the Guy through each Chapter: gather every Insight to open the Threshold, then reach
 Understanding. Along the way you'll meet Guards who each take one kind of payment (Ruby, Diamond,
-Gold or Dollar), Water, Lava, the Void, Ice, the Rat Race, Sledgehammers and more; Signposts explain
-new ideas as they arrive. You see a 7×7 square around the Guy; the ring beyond it is the dimly seen
+Gold or Dollar), Water, Lava, the Void, Ice, the Rat Race, Sledgehammers, Grappling Hooks
+and more; Signposts explain new ideas as they arrive. You see a 7×7 square around the Guy; the ring beyond it is the dimly seen
 Unknown.
 
 The game opens on a title screen with the premise and controls; **Start** takes you to the Chapter
@@ -31,7 +31,7 @@ you had reached.
 | Enter                 | Continue after completing a Chapter |
 
 Pressing E readies a Tool: your next direction aims it, instead of moving the Guy. Press E again
-to put it away.
+for the next kind of Tool you carry, or to put it away.
 
 With a mouse or a finger, tap or click the game area to move the Guy toward that point, and hold to
 keep him moving.
