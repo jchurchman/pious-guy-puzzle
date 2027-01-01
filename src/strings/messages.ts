@@ -93,6 +93,7 @@ export function keyCountToLabel(color: KeyColor, keyCount: number): string {
 }
 
 const TOOL_PLURAL_LABEL: Readonly<Record<Tool, string>> = {
+  [TOOL.GRAPPLING_HOOK]: 'Grappling Hooks',
   [TOOL.SLEDGEHAMMER]: 'Sledgehammers',
 };
 

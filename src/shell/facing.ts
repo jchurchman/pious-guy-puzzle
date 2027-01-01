@@ -49,6 +49,11 @@ export function advanceAimingFacing(facing: Facing, aim: Direction): Facing {
   return { direction: aim, ticksSinceTry: facing.ticksSinceTry + 1, ticksSinceTurn: 0 };
 }
 
+/** Whether the Grappling Hook, Ice or a Conveyor is taking the Guy somewhere. */
+export function isBeingCarried({ conveyor, pull, slide }: Snapshot): boolean {
+  return (pull ?? slide ?? conveyor) !== undefined;
+}
+
 /** The direction of a one-Tile step. */
 function stepToDirection(from: Position, to: Position): Direction {
   if (to.x !== from.x) {
@@ -60,7 +65,7 @@ function stepToDirection(from: Position, to: Position): Direction {
 /**
  * Call once per Tick with the Snapshots before and after it and the direction given to the rules.
  * A Guy who stepped faces the way he went, and can turn as soon as that step lets him move again.
- * While Ice or a Conveyor carries him, what is held doesn't turn him.
+ * While the Grappling Hook, Ice or a Conveyor carries him, what is held doesn't turn him.
  */
 export function advanceFacingAfterTick(
   facing: Facing,
@@ -68,13 +73,14 @@ export function advanceFacingAfterTick(
   after: Snapshot,
   direction: Direction | null
 ): Facing {
-  const isCarried = before.slide !== undefined || before.conveyor !== undefined;
+  const isCarried = isBeingCarried(before);
   if (before.guy.x === after.guy.x && before.guy.y === after.guy.y) {
     const isIgnored = isCarried || before.status === GAME_STATUS.COMPLETE;
     return advanceFacing(facing, isIgnored ? null : direction);
   }
   const step = stepToDirection(before.guy, after.guy);
-  const isCarriedStep = before.slide !== undefined || before.conveyor === step;
+  const isCarriedStep =
+    before.pull !== undefined || before.slide !== undefined || before.conveyor === step;
   return {
     direction: step,
     ticksSinceTry: isCarriedStep ? TICKS_PER_MOVE - TICKS_PER_SLIDE : 0,

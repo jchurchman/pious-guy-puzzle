@@ -69,6 +69,7 @@ export const TILE = {
   EXIT: 'exit',
   FRACTURED_WALL: 'fractured-wall',
   GATE: 'gate',
+  GRAPPLING_HOOK: 'grappling-hook',
   GRAVEL: 'gravel',
   HINT: 'hint',
   ICE: 'ice',
@@ -98,9 +99,12 @@ export const TIMER_MODE = {
 } as const;
 
 /** What the Guy uses on purpose, in the order the Use key selects them. */
+/* eslint-disable perfectionist/sort-objects */
 export const TOOL = {
   SLEDGEHAMMER: 'sledgehammer',
+  GRAPPLING_HOOK: 'grappling-hook',
 } as const;
+/* eslint-enable perfectionist/sort-objects */
 
 export const VISIBILITY = {
   FOG: 'fog',

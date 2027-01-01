@@ -15,7 +15,7 @@ export function createInventory(): Inventory {
       [KEY_COLOR.RED]: 0,
       [KEY_COLOR.YELLOW]: 0,
     },
-    tools: { [TOOL.SLEDGEHAMMER]: 0 },
+    tools: { [TOOL.GRAPPLING_HOOK]: 0, [TOOL.SLEDGEHAMMER]: 0 },
   };
 }
 

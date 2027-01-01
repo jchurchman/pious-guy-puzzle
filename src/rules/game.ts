@@ -14,6 +14,7 @@ import type { Direction } from 'src/types/direction';
 import type { GameStatus, Snapshot } from 'src/types/game';
 import type { Gear, Inventory, Tool } from 'src/types/keys';
 import type { Position } from 'src/types/position';
+import type { Pull } from 'src/types/pull';
 import type { Tile } from 'src/types/tiles';
 import type { TimerMode } from 'src/types/timerMode';
 
@@ -34,6 +35,7 @@ import {
   iceCornerToOpenSides,
   keyTileToKeyColor,
   tileToGear,
+  tileToTool,
 } from './tiles';
 import { getVision } from './vision';
 import type { Hint } from './types';
@@ -52,6 +54,8 @@ export interface Game {
   readonly levelName: string | undefined;
   /** Ticks left before the Guy may move again; 0 means he may move this Tick. */
   readonly moveCooldown: number;
+  /** The Grappling Hook's pull on the Guy; undefined while he is not being pulled. */
+  readonly pull: Pull | undefined;
   /** The Tool the next direction will use; undefined while none is selected. */
   readonly selectedTool: Tool | undefined;
   /** The way the Guy is sliding on Ice; undefined while he is not. */
@@ -77,6 +81,7 @@ export function createGame(levelText: string, timerMode: TimerMode = TIMER_MODE.
     inventory: createInventory(),
     levelName: level.name,
     moveCooldown: 0,
+    pull: undefined,
     selectedTool: undefined,
     slide: undefined,
     spentDirection: undefined,
@@ -107,12 +112,15 @@ function isEnterable(game: Game, tile: Tile): boolean {
   return tile !== TILE.GATE || countCollectibles(game.tiles) === 0;
 }
 
-/** An object lying on Stone Floor: a Collectible, Key, Gear, Sledgehammer or Hint Tile. */
+/** What stops the Grappling Hook, along with any Door. */
+const TILES_STOPPING_HOOK: readonly Tile[] = [TILE.EXIT, TILE.FRACTURED_WALL, TILE.GATE, TILE.WALL];
+
+/** An object lying on Stone Floor: a Collectible, Key, Gear, Tool or Hint Tile. */
 function isObjectOnStoneFloor(tile: Tile): boolean {
   return (
     tile === TILE.COLLECTIBLE ||
     tileToGear(tile) !== undefined ||
-    tile === TILE.SLEDGEHAMMER ||
+    tileToTool(tile) !== undefined ||
     tile === TILE.HINT ||
     keyTileToKeyColor(tile) !== undefined
   );
@@ -128,7 +136,7 @@ function tileToTileAfterEntering(tile: Tile): Tile {
     tile === TILE.COLLECTIBLE ||
     tile === TILE.GATE ||
     tileToGear(tile) !== undefined ||
-    tile === TILE.SLEDGEHAMMER ||
+    tileToTool(tile) !== undefined ||
     keyTileToKeyColor(tile) !== undefined ||
     doorTileToKeyColor(tile) !== undefined;
   return becomesStoneFloor ? TILE.STONE_FLOOR : tile;
@@ -136,15 +144,16 @@ function tileToTileAfterEntering(tile: Tile): Tile {
 
 /**
  * The Inventory after the Guy enters a Tile: one Key more for a Key, one fewer for a Door, the
- * Gear for a Gear Tile, and one Sledgehammer more for a Sledgehammer.
+ * Gear for a Gear Tile, and one Tool more for a Tool.
  */
 function inventoryToInventoryAfterEntering(inventory: Inventory, tile: Tile): Inventory {
   const gear = tileToGear(tile);
   if (gear !== undefined) {
     return inventoryToInventoryWithGear(inventory, gear);
   }
-  if (tile === TILE.SLEDGEHAMMER) {
-    return inventoryToInventoryWithToolChange(inventory, TOOL.SLEDGEHAMMER, 1);
+  const tool = tileToTool(tile);
+  if (tool !== undefined) {
+    return inventoryToInventoryWithToolChange(inventory, tool, 1);
   }
   const keyColor = keyTileToKeyColor(tile);
   if (keyColor !== undefined) {
@@ -242,17 +251,30 @@ function gameToGameAfterStep(
     return undefined;
   }
   const pushed = gameToGameAfterPush(game, target, direction);
-  if (pushed === undefined) {
-    return undefined;
-  }
-  const tiles = replaceTileAt(pushed.tiles, target, tileToTileAfterEntering(targetTile));
+  return pushed === undefined
+    ? undefined
+    : gameToGameAfterArriving(pushed, target, direction, isCarried);
+}
+
+/**
+ * The game once the Guy is on a Tile, having reached it heading that way: he takes what is there,
+ * and the ground acts on him.
+ */
+function gameToGameAfterArriving(
+  game: Game,
+  target: Position,
+  direction: Direction,
+  isCarried: boolean
+): Game {
+  const targetTile = getTileAt(game, target) ?? TILE.STONE_FLOOR;
+  const tiles = replaceTileAt(game.tiles, target, tileToTileAfterEntering(targetTile));
   const inventory = inventoryToInventoryAfterEntering(game.inventory, targetTile);
   const slide = getSlideAfterEntering(inventory, targetTile, direction);
   const isFast =
     isCarried || slide !== undefined || getConveyorPush(inventory, targetTile) !== undefined;
   const moveCooldown = (isFast ? TICKS_PER_SLIDE : TICKS_PER_MOVE) - 1;
   return gameToGameAfterEntering(
-    { ...pushed, guy: target, inventory, moveCooldown, slide, tiles },
+    { ...game, guy: target, inventory, moveCooldown, slide, tiles },
     targetTile
   );
 }
@@ -292,11 +314,23 @@ function getConveyorPushUnderGuy(game: Game): Direction | undefined {
   return tile === undefined ? undefined : getConveyorPush(game.inventory, tile);
 }
 
+/** Pulls the Guy one Tile on. Only the Tile the pull ends on acts on him. */
+function pullGuy(game: Game, { direction, to }: Pull): Game {
+  const target = positionToNeighbour(game.guy, direction);
+  return isSamePosition(target, to)
+    ? gameToGameAfterArriving({ ...game, pull: undefined }, target, direction, false)
+    : { ...game, guy: target };
+}
+
 /**
- * The game after the Guy's part of a Tick: he waits out his last move, slides, rides a Conveyor,
- * or walks the way held. A slide ignores the held direction.
+ * The game after the Guy's part of a Tick: the Grappling Hook pulls him, or he waits out his last
+ * move, slides, rides a Conveyor, or walks the way held. A pull or a slide ignores the held
+ * direction.
  */
 function gameToGameAfterMovement(game: Game, direction: Direction | null): Game {
+  if (game.pull !== undefined) {
+    return pullGuy(game, game.pull);
+  }
   if (game.moveCooldown > 0) {
     return { ...game, moveCooldown: game.moveCooldown - 1 };
   }
@@ -399,43 +433,71 @@ function gameToGameAfterEntering(game: Game, tile: Tile): Game {
   return deathReason === undefined ? game : { ...game, deathReason, status: GAME_STATUS.DEAD };
 }
 
-/** The Tiles after a Sledgehammer swung that way; undefined if no Fractured Wall is there. */
-function getTilesAfterSledgehammer(game: Game, direction: Direction): Game['tiles'] | undefined {
+/** The game after a Sledgehammer swung that way; undefined if no Fractured Wall is there. */
+function gameToGameAfterSledgehammer(game: Game, direction: Direction): Game | undefined {
   const target = positionToNeighbour(game.guy, direction);
   return getTileAt(game, target) === TILE.FRACTURED_WALL
-    ? replaceTileAt(game.tiles, target, TILE.GRAVEL)
+    ? { ...game, tiles: replaceTileAt(game.tiles, target, TILE.GRAVEL) }
     : undefined;
 }
 
-/** What each Tool does to the Tiles when used a way; undefined if it can't affect anything. */
-const GET_TILES_AFTER_USE: Readonly<
-  Record<Tool, (game: Game, direction: Direction) => Game['tiles'] | undefined>
+/**
+ * Whether the Grappling Hook flies from one position on to its neighbour: not into a Dirt Block,
+ * the Level's edge, a brace or a Tile that stops it. A Door stops it even if the Guy has its Key.
+ */
+function canHookFly(game: Game, from: Position, direction: Direction): boolean {
+  const to = positionToNeighbour(from, direction);
+  const fromTile = getTileAt(game, from) ?? TILE.STONE_FLOOR;
+  const toTile = getTileAt(game, to);
+  return (
+    toTile !== undefined &&
+    !TILES_STOPPING_HOOK.includes(toTile) &&
+    doorTileToKeyColor(toTile) === undefined &&
+    !hasDirtBlockAt(game, to) &&
+    canCrossBetween(fromTile, toTile, direction)
+  );
+}
+
+/** The game with the Guy pulled that way; undefined if he is already beside what stops the Hook. */
+function gameToGameAfterGrapplingHook(game: Game, direction: Direction): Game | undefined {
+  let to = game.guy;
+  while (canHookFly(game, to, direction)) {
+    to = positionToNeighbour(to, direction);
+  }
+  return isSamePosition(to, game.guy)
+    ? undefined
+    : { ...game, pull: { direction, to }, slide: undefined };
+}
+
+/** What each Tool does when used a way; undefined if it can't affect anything. */
+const GET_GAME_AFTER_USE: Readonly<
+  Record<Tool, (game: Game, direction: Direction) => Game | undefined>
 > = {
-  [TOOL.SLEDGEHAMMER]: getTilesAfterSledgehammer,
+  [TOOL.GRAPPLING_HOOK]: gameToGameAfterGrapplingHook,
+  [TOOL.SLEDGEHAMMER]: gameToGameAfterSledgehammer,
 };
 
 /**
  * The game after the held direction meets the Tools. A selected Tool takes it, and is used up
  * along with one of its kind if it can affect something that way. The direction that used a Tool
- * stays taken until it is released or changed.
+ * stays taken until it is released or changed. No Tool can be used during a pull.
  */
 function gameToGameAfterAiming(game: Game, direction: Direction | null): Game {
   const spentDirection = direction === game.spentDirection ? game.spentDirection : undefined;
   const { selectedTool } = game;
-  if (direction === null || selectedTool === undefined) {
+  if (direction === null || selectedTool === undefined || game.pull !== undefined) {
     return { ...game, aim: spentDirection, spentDirection };
   }
-  const tiles = GET_TILES_AFTER_USE[selectedTool](game, direction);
-  if (tiles === undefined) {
+  const used = GET_GAME_AFTER_USE[selectedTool](game, direction);
+  if (used === undefined) {
     return { ...game, aim: direction, spentDirection };
   }
   return {
-    ...game,
+    ...used,
     aim: direction,
     inventory: inventoryToInventoryWithToolChange(game.inventory, selectedTool, -1),
     selectedTool: undefined,
     spentDirection: direction,
-    tiles,
   };
 }
 
@@ -494,7 +556,7 @@ function getTilesSeen(game: Game): Game['tiles'] {
 
 /** The way the Conveyor under the Guy is carrying him, unless he is stopped on it. */
 function getConveyorCarrying(game: Game): Direction | undefined {
-  const push = getConveyorPushUnderGuy(game);
+  const push = game.pull === undefined ? getConveyorPushUnderGuy(game) : undefined;
   return push !== undefined && gameToGameAfterStep(game, push, true) !== undefined
     ? push
     : undefined;
@@ -509,9 +571,10 @@ export function getSnapshot(game: Game): Snapshot {
     dirtBlocks: game.dirtBlocks,
     elapsedTicks: game.elapsedTicks,
     guy: game.guy,
-    hint: getHintAt(game, game.guy),
+    hint: game.pull === undefined ? getHintAt(game, game.guy) : undefined,
     inventory: game.inventory,
     levelName: game.levelName,
+    pull: game.pull,
     remainingTicks:
       game.timerMode === TIMER_MODE.COUNTDOWN ? game.timeLimitTicks - game.elapsedTicks : undefined,
     selectedTool: game.selectedTool,

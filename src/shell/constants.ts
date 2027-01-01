@@ -30,6 +30,7 @@ export const GEAR_SPRITE: Readonly<Record<Gear, Sprite>> = {
 
 /** Shown on the Tile and in the panel. */
 export const TOOL_SPRITE: Readonly<Record<Tool, Sprite>> = {
+  [TOOL.GRAPPLING_HOOK]: { column: 2, row: 6 },
   [TOOL.SLEDGEHAMMER]: { column: 5, row: 2 },
 };
 
@@ -49,6 +50,7 @@ export const TILE_SPRITE: Readonly<Record<Tile, Sprite>> = {
   [TILE.EXIT]: { column: 2, row: 1 },
   [TILE.FRACTURED_WALL]: { column: 5, row: 0 },
   [TILE.GATE]: { column: 3, row: 1 },
+  [TILE.GRAPPLING_HOOK]: TOOL_SPRITE['grappling-hook'],
   [TILE.GRAVEL]: { column: 4, row: 0 },
   [TILE.HINT]: { column: 5, row: 1 },
   [TILE.ICE]: { column: 4, row: 5 },

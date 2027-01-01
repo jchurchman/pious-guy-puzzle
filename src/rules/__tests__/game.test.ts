@@ -1615,3 +1615,198 @@ describe('Lava', () => {
     expect(getSnapshot(game).deathReason).toBe(DEATH_REASON.BURNED);
   });
 });
+
+describe('picking up Grappling Hooks', () => {
+  it('counts each one and leaves Stone Floor behind', () => {
+    const game = createGame(levelText('code: TEST', '', '######', '#@JJ.#', '######'));
+    const snapshot = getSnapshot(advanceTicks(game, holdFor(RIGHT, TICKS_PER_MOVE * 2)));
+
+    expect(snapshot.inventory.tools[TOOL.GRAPPLING_HOOK]).toBe(2);
+    expect(snapshot.tiles[1]).toEqual([WALL, ...Array(4).fill(STONE_FLOOR), WALL]);
+  });
+
+  it('is selected by the Use key after the Sledgehammer', () => {
+    const game = createGame(levelText('code: TEST', '', '######', '#@!J.#', '######'));
+    const carrying = advanceTicks(game, holdFor(RIGHT, TICKS_PER_MOVE * 2));
+    const first = advanceGame(carrying, null, true);
+    const second = advanceGame(first, null, true);
+
+    expect(getSnapshot(first).selectedTool).toBe(TOOL.SLEDGEHAMMER);
+    expect(getSnapshot(second).selectedTool).toBe(TOOL.GRAPPLING_HOOK);
+  });
+});
+
+/** The Guy picks up a Grappling Hook by walking right, selects it, and aims it. */
+function afterHooking(rows: readonly string[], aim: Direction, ticks: number = 20): Game {
+  const game = createGame(levelText('code: TEST', '', ...rows));
+  const carrying = advanceTicks(game, holdFor(RIGHT, TICKS_PER_MOVE));
+  const ready = advanceTicks(carrying, holdFor(null, TICKS_PER_MOVE));
+  const used = advanceGame(ready, aim, true);
+  return advanceTicks(used, holdFor(null, ticks));
+}
+
+describe('the Grappling Hook', () => {
+  it('pulls the Guy one Tile every Tick, starting on the Tick it is used', () => {
+    const rows = ['########', '#@J...##', '########'];
+
+    expect(getSnapshot(afterHooking(rows, RIGHT, 0)).guy).toEqual({ x: 3, y: 1 });
+    expect(getSnapshot(afterHooking(rows, RIGHT, 1)).guy).toEqual({ x: 4, y: 1 });
+    expect(getSnapshot(afterHooking(rows, RIGHT)).guy).toEqual({ x: 5, y: 1 });
+  });
+
+  it('spends one and selects no Tool', () => {
+    const snapshot = getSnapshot(afterHooking(['########', '#@J...##', '########'], RIGHT));
+
+    expect(snapshot.inventory.tools[TOOL.GRAPPLING_HOOK]).toBe(0);
+    expect(snapshot.selectedTool).toBeUndefined();
+  });
+
+  it.each([
+    ['a Wall', '#@J..#.#'],
+    ['a Fractured Wall', '#@J..X.#'],
+    ['a Door', '#@J..R.#'],
+    ['the Gate', '#@J..=*#'],
+    ['the Exit', '#@J..E.#'],
+    ['a Dirt Block', '#@J..%.#'],
+    ["the Level's edge", '#@J..'],
+  ])('is stopped by %s, and lands the Guy beside it', (_, row) => {
+    const wall = '#'.repeat(row.length);
+    const snapshot = getSnapshot(afterHooking([wall, row, wall], RIGHT));
+
+    expect(snapshot.guy).toEqual({ x: 4, y: 1 });
+    expect(snapshot.status).toBe(GAME_STATUS.PLAYING);
+  });
+
+  it('is stopped by a Door he has the Key to, which stays shut', () => {
+    const game = createGame(levelText('code: TEST', '', '########', '#@rJ.R.#', '########'));
+    const carrying = advanceTicks(game, holdFor(RIGHT, TICKS_PER_MOVE * 2));
+    const used = advanceGame(advanceTicks(carrying, holdFor(null, TICKS_PER_MOVE)), RIGHT, true);
+
+    expect(getSnapshot(used).guy).toEqual({ x: 4, y: 1 });
+    expect(getSnapshot(used).tiles[1]?.[5]).toBe(TILE.DOOR_RED);
+  });
+
+  it.each([
+    ['a Wall', '#@J#..#'],
+    ['a Dirt Block', '#@J%..#'],
+  ])('spends nothing beside %s, and stays selected', (_, row) => {
+    const wall = '#'.repeat(row.length);
+    const snapshot = getSnapshot(afterHooking([wall, row, wall], RIGHT));
+
+    expect(snapshot.guy).toEqual({ x: 2, y: 1 });
+    expect(snapshot.inventory.tools[TOOL.GRAPPLING_HOOK]).toBe(1);
+    expect(snapshot.selectedTool).toBe(TOOL.GRAPPLING_HOOK);
+  });
+
+  it.each([
+    ['Water', '~'],
+    ['Lava', '&'],
+    ['the Void', '_'],
+    ['Ice', '-'],
+  ])('carries him over %s', (_, char) => {
+    const row = `#@J${char}${char}.#`;
+    const snapshot = getSnapshot(afterHooking(['#######', row, '#######'], RIGHT));
+
+    expect(snapshot.guy).toEqual({ x: 5, y: 1 });
+    expect(snapshot.status).toBe(GAME_STATUS.PLAYING);
+  });
+
+  it('collects nothing he is pulled over, and passes over Dirt Floor without changing it', () => {
+    const rows = ['########', '#@J*r:.#', '########'];
+    const snapshot = getSnapshot(afterHooking(rows, RIGHT));
+
+    expect(snapshot.tiles[1]?.slice(3, 6)).toEqual([
+      TILE.COLLECTIBLE,
+      TILE.KEY_RED,
+      TILE.DIRT_FLOOR,
+    ]);
+    expect(snapshot.collectiblesRemaining).toBe(1);
+  });
+
+  it('shows no Hint while passing over a Hint Tile', () => {
+    const rows = ['hint 1: Hello.', '', '#######', '#@J1..#', '#######'];
+    const game = createGame(levelText('code: TEST', ...rows));
+    const carrying = advanceTicks(game, holdFor(RIGHT, TICKS_PER_MOVE));
+    const used = advanceGame(advanceTicks(carrying, holdFor(null, 4)), RIGHT, true);
+
+    expect(getSnapshot(used).guy).toEqual({ x: 3, y: 1 });
+    expect(getSnapshot(used).hint).toBeUndefined();
+  });
+
+  it('acts on the object he lands on', () => {
+    const snapshot = getSnapshot(afterHooking(['######', '#@J.*#', '######'], RIGHT));
+
+    expect(snapshot.collectiblesRemaining).toBe(0);
+  });
+
+  it.each([
+    ['Water', '~', DEATH_REASON.DROWNED],
+    ['Lava', '&', DEATH_REASON.BURNED],
+    ['the Void', '_', DEATH_REASON.FELL],
+  ])('is a Death if he lands on %s', (_, char, reason) => {
+    const snapshot = getSnapshot(afterHooking(['######', `#@J.${char}#`, '######'], RIGHT));
+
+    expect(snapshot.deathReason).toBe(reason);
+  });
+
+  it("can't be interrupted, even by another Grappling Hook", () => {
+    const game = createGame(levelText('code: TEST', '', '#########', '#@JJ...##', '#########'));
+    const carrying = advanceTicks(game, holdFor(RIGHT, TICKS_PER_MOVE * 2));
+    const used = advanceGame(advanceTicks(carrying, holdFor(null, 4)), RIGHT, true);
+    const interrupted = advanceGame(used, LEFT, true);
+
+    expect(getSnapshot(interrupted).guy).toEqual({ x: 5, y: 1 });
+    expect(getSnapshot(interrupted).inventory.tools[TOOL.GRAPPLING_HOOK]).toBe(1);
+  });
+
+  it('does not walk him on while the direction that used it is held', () => {
+    const rows = ['########', '#@J...##', '#....###', '########'];
+    const landed = afterHooking(rows, RIGHT, 0);
+    const held = advanceTicks(landed, holdFor(RIGHT, 20));
+
+    expect(getSnapshot(held).guy).toEqual({ x: 5, y: 1 });
+  });
+
+  it('lets him move a move after landing', () => {
+    const rows = ['########', '#@J...##', '########'];
+
+    expect(getSnapshot(advanceTicks(afterHooking(rows, RIGHT, 2), holdFor(LEFT, 3))).guy.x).toBe(5);
+    expect(getSnapshot(advanceTicks(afterHooking(rows, RIGHT, 2), holdFor(LEFT, 4))).guy.x).toBe(4);
+  });
+
+  it('reports where it is pulling him while it does', () => {
+    const rows = ['########', '#@J...##', '########'];
+
+    expect(getSnapshot(afterHooking(rows, RIGHT, 0)).pull).toEqual({
+      direction: RIGHT,
+      to: { x: 5, y: 1 },
+    });
+    expect(getSnapshot(afterHooking(rows, RIGHT, 2)).pull).toBeUndefined();
+  });
+
+  it('starts sliding him if he lands on Ice', () => {
+    const rows = ['#######', '#@J.-##', '#....##', '#######'];
+    const snapshot = getSnapshot(afterHooking(rows, RIGHT, 1));
+
+    expect(snapshot.slide).toBe(RIGHT);
+  });
+
+  it.each([
+    ['the braced side from outside', '#@J..[.#', 4],
+    ['the brace across, landing on the Corner', '#@J..].#', 5],
+  ])('meets %s', (_, row, x) => {
+    const snapshot = getSnapshot(afterHooking(['########', row, '#....#.#'], RIGHT, 2));
+
+    expect(snapshot.guy).toEqual({ x, y: 1 });
+  });
+
+  it('spends nothing when the Guy stands on a Corner with its brace that way', () => {
+    const game = createGame(levelText('code: TEST', '', '#######', '#@$J].#', '#######'));
+    const onCorner = advanceTicks(game, holdFor(RIGHT, TICKS_PER_MOVE * 3));
+    const ready = advanceTicks(onCorner, holdFor(null, TICKS_PER_MOVE));
+    const snapshot = getSnapshot(advanceGame(ready, RIGHT, true));
+
+    expect(snapshot.guy).toEqual({ x: 4, y: 1 });
+    expect(snapshot.inventory.tools[TOOL.GRAPPLING_HOOK]).toBe(1);
+  });
+});

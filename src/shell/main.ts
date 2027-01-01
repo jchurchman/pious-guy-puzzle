@@ -24,6 +24,7 @@ import {
   advanceFacingAfterTick,
   createFacing,
   type Facing,
+  isBeingCarried,
 } from './facing';
 import { listenForActionButton, listenForPointer, makePlayerInput } from './input';
 import { drawLevelCompleteScreen, listenForContinue } from './levelComplete';
@@ -68,8 +69,7 @@ function getNextFacing(
   after: Snapshot,
   direction: Direction | null
 ): Facing {
-  const isCarried = before.slide !== undefined || before.conveyor !== undefined;
-  if (isCarried || after.aim === undefined) {
+  if (isBeingCarried(before) || after.aim === undefined) {
     return advanceFacingAfterTick(facing, before, after, direction);
   }
   return advanceAimingFacing(facing, after.aim);

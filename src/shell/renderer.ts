@@ -1,4 +1,5 @@
 import { FOG_SIZE, GEAR, TILE } from 'src/constants';
+import { positionToNeighbour } from 'src/rules/direction';
 import { hasGear } from 'src/rules/inventory';
 import { VIEWPORT_SIZE } from 'src/rules/vision';
 import type { Direction } from 'src/types/direction';
@@ -43,6 +44,8 @@ const TILES_SEEN_IN_FOG: readonly Tile[] = [
   TILE.WALL,
   TILE.WATER,
 ];
+const ROPE_COLOR = '#c9a46a';
+const ROPE_WIDTH_PX = 3;
 const PAUSED_COLOR = '#16171a';
 const PAUSED_TEXT_COLOR = '#f4f1ea';
 const PAUSED_FONT = 'bold 28px sans-serif';
@@ -122,12 +125,15 @@ function drawVision(
 
 /**
  * The Guy's sprites for the Tile he is drawn mostly on, so they change mid-slide: in his boat or
- * hovercraft on a Hazard he can cross, otherwise on foot.
+ * hovercraft on a Hazard he can cross, otherwise on foot, as he is while pulled over one.
  */
 function getGuySprites(
   snapshot: Snapshot,
   guyDrawPosition: Position
 ): Readonly<Record<Direction, Sprite>> {
+  if (snapshot.pull !== undefined) {
+    return GUY_SPRITE;
+  }
   const tile = snapshot.tiles[Math.round(guyDrawPosition.y)]?.[Math.round(guyDrawPosition.x)];
   if (tile === TILE.WATER && hasGear(snapshot.inventory, GEAR.WATER)) {
     return GUY_ON_WATER_SPRITE;
@@ -136,6 +142,33 @@ function getGuySprites(
     return GUY_ON_LAVA_SPRITE;
   }
   return GUY_SPRITE;
+}
+
+/**
+ * During a pull, a line from the Guy to the far side of the Tile it ends on, where the Hook has
+ * caught. Both are measured from where the Guy is drawn.
+ */
+function drawRope(
+  context: CanvasRenderingContext2D,
+  snapshot: Snapshot,
+  guyDrawPosition: Position
+): void {
+  const { pull } = snapshot;
+  if (pull === undefined) {
+    return;
+  }
+  const beyond = positionToNeighbour(pull.to, pull.direction);
+  const hook = { x: (pull.to.x + beyond.x) / 2, y: (pull.to.y + beyond.y) / 2 };
+  const halfTile = TILE_SIZE_PX / 2;
+  context.strokeStyle = ROPE_COLOR;
+  context.lineWidth = ROPE_WIDTH_PX;
+  context.beginPath();
+  context.moveTo(tilesFromGuyToPx(0) + halfTile, tilesFromGuyToPx(0) + halfTile);
+  context.lineTo(
+    tilesFromGuyToPx(hook.x - guyDrawPosition.x) + halfTile,
+    tilesFromGuyToPx(hook.y - guyDrawPosition.y) + halfTile
+  );
+  context.stroke();
 }
 
 /** The view follows the Guy, so he is always drawn in the central Tile. */
@@ -185,6 +218,7 @@ export function drawSnapshot(
   }
   drawVision(context, snapshot, drawPositions.guy, clockMs);
   drawDirtBlocks(context, snapshot, drawPositions);
+  drawRope(context, snapshot, drawPositions.guy);
   drawGuy(context, getGuySprites(snapshot, drawPositions.guy)[facing]);
 }
 
