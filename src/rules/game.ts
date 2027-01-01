@@ -569,14 +569,24 @@ function getHintAt(game: Game, position: Position): string | undefined {
   return game.hints.find((hint) => isSamePosition(hint.position, position))?.message;
 }
 
-/** The Tiles as the Player sees them: a Dirt Block off the Ice hides any object under it. */
+/**
+ * Whether a Dirt Block on a position hides what is under it: not Ice, and not the ground under a
+ * Guy it crushed.
+ */
+function isHiddenUnderDirtBlock(game: Game, position: Position): boolean {
+  const tile = getTileAt(game, position);
+  return tile !== undefined && !isIce(tile) && !isSamePosition(position, game.guy);
+}
+
+/** The Tiles as the Player sees them: a Dirt Block may hide what is under it. */
 function getTilesSeen(game: Game): Game['tiles'] {
-  return game.dirtBlocks.reduce((tiles, { position }) => {
-    const tile = getTileAt(game, position);
-    return tile !== undefined && isIce(tile)
-      ? tiles
-      : replaceTileAt(tiles, position, TILE.STONE_FLOOR);
-  }, game.tiles);
+  return game.dirtBlocks.reduce(
+    (tiles, { position }) =>
+      isHiddenUnderDirtBlock(game, position)
+        ? replaceTileAt(tiles, position, TILE.STONE_FLOOR)
+        : tiles,
+    game.tiles
+  );
 }
 
 /** The way the Conveyor under the Guy is carrying him, unless he is stopped on it. */

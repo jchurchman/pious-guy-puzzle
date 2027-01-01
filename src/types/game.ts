@@ -30,8 +30,8 @@ export interface Snapshot {
   readonly dirtBlockMoves: readonly Move[];
   /**
    * Each Dirt Block's position; a block lost in a Hazard drops out. The Tiles under a
-   * block read as Stone Floor, except Ice: any object there is hidden until the block is pushed
-   * off.
+   * block read as Stone Floor, except Ice and the ground under a crushed Guy: any object there is
+   * hidden until the block is pushed off.
    */
   readonly dirtBlocks: readonly Position[];
   /** Ticks that have passed since the Level was Started; 0 before then. */

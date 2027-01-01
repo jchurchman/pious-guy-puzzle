@@ -1677,6 +1677,27 @@ describe('a Dirt Block on Ice', () => {
     expect(snapshot.dirtBlocks).toEqual([snapshot.guy]);
   });
 
+  it('leaves the ground under a crushed Guy as it was', () => {
+    const text = levelText(
+      'code: TEST',
+      '',
+      '#########',
+      '#@%---]##',
+      '#.....-##',
+      '#.,---}##',
+      '#########'
+    );
+    const game = advanceTicks(createGame(text), [
+      RIGHT,
+      ...holdFor(null, TICKS_PER_MOVE - 1),
+      ...holdFor(DOWN, TICKS_PER_MOVE + 1),
+      ...holdFor(null, 20),
+    ]);
+
+    expect(getSnapshot(game).deathReason).toBe(DEATH_REASON.CRUSHED);
+    expect(getSnapshot(game).tiles[3]?.[2]).toBe(TILE.GRAVEL);
+  });
+
   it('crushes a Guy who meets it head-on', () => {
     const text = levelText('code: TEST', '', '#########', '#@%----.#', '#########');
     const game = advanceTicks(createGame(text), [RIGHT, ...holdFor(null, 20)]);
