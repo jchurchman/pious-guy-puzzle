@@ -1,5 +1,6 @@
 export const DEATH_REASON = {
   DROWNED: 'drowned',
+  FELL: 'fell',
   OUT_OF_TIME: 'out-of-time',
 } as const;
 
@@ -70,6 +71,7 @@ export const TILE = {
   KEY_YELLOW: 'key-yellow',
   SLEDGEHAMMER: 'sledgehammer',
   STONE_FLOOR: 'stone-floor',
+  VOID: 'void',
   WALL: 'wall',
   WATER: 'water',
   WATER_GEAR: 'water-gear',

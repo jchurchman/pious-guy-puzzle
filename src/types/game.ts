@@ -22,7 +22,7 @@ export interface Snapshot {
   /** Why the Guy died, while status is DEAD; undefined otherwise. */
   readonly deathReason: DeathReason | undefined;
   /**
-   * Each Dirt Block's position; a block sunk in Water drops out. The Tiles under a
+   * Each Dirt Block's position; a block lost in Water or the Void drops out. The Tiles under a
    * block read as Stone Floor: any object there is hidden until the block is pushed off.
    */
   readonly dirtBlocks: readonly Position[];

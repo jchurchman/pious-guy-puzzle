@@ -52,6 +52,7 @@ export const TILE_SPRITE: Readonly<Record<Tile, Sprite>> = {
   [TILE.KEY_YELLOW]: KEY_SPRITE.yellow,
   [TILE.SLEDGEHAMMER]: TOOL_SPRITE.sledgehammer,
   [TILE.STONE_FLOOR]: { column: 0, row: 0 },
+  [TILE.VOID]: { column: 5, row: 5 },
   [TILE.WALL]: { column: 1, row: 0 },
   [TILE.WATER]: { column: 0, row: 1 },
   [TILE.WATER_GEAR]: GEAR_SPRITE.water,
