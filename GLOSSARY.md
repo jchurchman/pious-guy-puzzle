@@ -95,11 +95,15 @@ _Avoid_: Cracked wall, breakable wall, rubble
 Ground that makes the Guy slide the way he entered it, one Tile every 2 Ticks, until he reaches the first Tile that is not Ice. The Player can't steer or stop him. Anything that would block a walking move sends him sliding back the way he came. Ice Gear lets him walk on it at his usual pace.
 
 **Hazard**:
-A kind of Tile that is deadly or impassable unless the Guy carries the matching Gear. Water is the first.
+A kind of Tile that is deadly or impassable unless the Guy carries the matching Gear. Water and the Void are Hazards. No Gear makes the Void safe.
 _Avoid_: Trap, obstacle
 
 **Water**:
 A Hazard that drowns the Guy if he enters it without Water Gear. A Dirt Block pushed into it sinks and fills it, leaving Dirt Floor.
+
+**Void**:
+A Hazard that no Gear makes safe: entering it is a Death. A Dirt Block pushed into it is gone, and the Void stays.
+_Avoid_: Pit, hole, chasm
 
 **Gear**:
 An object the Guy picks up that lets him walk on one kind of ground for the rest of the Level: it makes a Hazard safe, or stops him sliding on Ice. This is a rule name; the skin may show it as something else.
@@ -146,7 +150,7 @@ The Keys (with counts), Gear and Sledgehammers (with a count) the Guy is carryin
 _Avoid_: Items, bag
 
 **Death**:
-The Guy's failure in a Level (drowning in Water, or running out of Time Limit). The game holds on the Death, with a message saying why and no time passing, until the Player presses any key, taps the game area, or presses the Use or Restart button; that press restarts the Level and does nothing else.
+The Guy's failure in a Level (drowning in Water, falling into the Void, or running out of Time Limit). The game holds on the Death, with a message saying why and no time passing, until the Player presses any key, taps the game area, or presses the Use or Restart button; that press restarts the Level and does nothing else.
 _Avoid_: Game over, loss
 
 ## On-screen names
