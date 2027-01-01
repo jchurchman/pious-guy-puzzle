@@ -1,31 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import firstStepsMoves from 'levels/01-first-steps.moves.txt?raw';
-import firstStepsText from 'levels/01-first-steps.txt?raw';
-import gatheringMoves from 'levels/02-gathering.moves.txt?raw';
-import gatheringText from 'levels/02-gathering.txt?raw';
-import openDoorsMoves from 'levels/03-open-doors.moves.txt?raw';
-import openDoorsText from 'levels/03-open-doors.txt?raw';
-import deepWaterMoves from 'levels/04-deep-water.moves.txt?raw';
-import deepWaterText from 'levels/04-deep-water.txt?raw';
-import wholeRoadMoves from 'levels/05-the-whole-road.moves.txt?raw';
-import wholeRoadText from 'levels/05-the-whole-road.txt?raw';
-import movingEarthMoves from 'levels/06-moving-earth.moves.txt?raw';
-import movingEarthText from 'levels/06-moving-earth.txt?raw';
-import solidGroundMoves from 'levels/07-solid-ground.moves.txt?raw';
-import solidGroundText from 'levels/07-solid-ground.txt?raw';
-import breakingThroughMoves from 'levels/08-breaking-through.moves.txt?raw';
-import breakingThroughText from 'levels/08-breaking-through.txt?raw';
-import slipperySlopeMoves from 'levels/09-slippery-slope.moves.txt?raw';
-import slipperySlopeText from 'levels/09-slippery-slope.txt?raw';
-import roundTheBendMoves from 'levels/10-round-the-bend.moves.txt?raw';
-import roundTheBendText from 'levels/10-round-the-bend.txt?raw';
-import ratRaceMoves from 'levels/11-the-rat-race.moves.txt?raw';
-import ratRaceText from 'levels/11-the-rat-race.txt?raw';
-import theEdgeMoves from 'levels/12-the-edge.moves.txt?raw';
-import theEdgeText from 'levels/12-the-edge.txt?raw';
-import trialByFireMoves from 'levels/13-trial-by-fire.moves.txt?raw';
-import trialByFireText from 'levels/13-trial-by-fire.txt?raw';
 import { DIRECTION, GAME_STATUS, TICKS_PER_MOVE, TIMER_MODE } from 'src/constants';
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
 import { advanceGame, createGame, type Game, getSnapshot } from 'src/rules/game';
@@ -33,22 +7,31 @@ import { levelTextToLevel } from 'src/rules/level';
 import type { Direction } from 'src/types/direction';
 import type { TimerMode } from 'src/types/timerMode';
 
-/** Every shipped Level, in Level Sequence order, with its stored completion input script. */
-const SHIPPED_LEVELS = [
-  { levelText: firstStepsText, movesText: firstStepsMoves },
-  { levelText: gatheringText, movesText: gatheringMoves },
-  { levelText: openDoorsText, movesText: openDoorsMoves },
-  { levelText: deepWaterText, movesText: deepWaterMoves },
-  { levelText: wholeRoadText, movesText: wholeRoadMoves },
-  { levelText: movingEarthText, movesText: movingEarthMoves },
-  { levelText: solidGroundText, movesText: solidGroundMoves },
-  { levelText: breakingThroughText, movesText: breakingThroughMoves },
-  { levelText: slipperySlopeText, movesText: slipperySlopeMoves },
-  { levelText: roundTheBendText, movesText: roundTheBendMoves },
-  { levelText: ratRaceText, movesText: ratRaceMoves },
-  { levelText: theEdgeText, movesText: theEdgeMoves },
-  { levelText: trialByFireText, movesText: trialByFireMoves },
-];
+const LEVEL_TEXT_BY_PATH = import.meta.glob<string>(['/levels/*.txt', '!/levels/*.moves.txt'], {
+  eager: true,
+  import: 'default',
+  query: '?raw',
+});
+
+const MOVES_TEXT_BY_PATH = import.meta.glob<string>('/levels/*.moves.txt', {
+  eager: true,
+  import: 'default',
+  query: '?raw',
+});
+
+/** A Level file's number: the two digits its name starts with, before a hyphen. NaN otherwise. */
+function pathToLevelNumber(path: string): number {
+  return Number(/^\/levels\/(\d{2})-/.exec(path)?.[1]);
+}
+
+/** Every Level file, in order of number, with its stored completion input script. */
+const SHIPPED_LEVELS = Object.entries(LEVEL_TEXT_BY_PATH)
+  .map(([path, levelText]) => ({
+    levelNumber: pathToLevelNumber(path),
+    levelText,
+    movesText: MOVES_TEXT_BY_PATH[path.replace(/\.txt$/, '.moves.txt')] ?? '',
+  }))
+  .sort((a, b) => a.levelNumber - b.levelNumber);
 
 /** An input script is one letter per move or Use (see levels/README.md); whitespace is ignored. */
 const DIRECTION_BY_MOVE_CHAR: Readonly<Record<string, Direction>> = {
@@ -113,8 +96,22 @@ function replayMoves(levelText: string, movesText: string, timerMode: TimerMode)
 }
 
 describe('the shipped Level Sequence', () => {
-  it('ships every Level with a stored input script', () => {
+  it('numbers the Level files 1, 2, 3 and so on, with no repeats or gaps', () => {
+    const numbers = SHIPPED_LEVELS.map((level) => level.levelNumber);
+
+    expect(numbers).toEqual(numbers.map((_, index) => index + 1));
+  });
+
+  it('plays the Level files in order of number', () => {
     expect(LEVEL_SEQUENCE_TEXTS).toEqual(SHIPPED_LEVELS.map((level) => level.levelText));
+  });
+
+  it('stores an input script beside every Level file, and none without one', () => {
+    const scriptPaths = Object.keys(LEVEL_TEXT_BY_PATH).map((path) =>
+      path.replace(/\.txt$/, '.moves.txt')
+    );
+
+    expect(Object.keys(MOVES_TEXT_BY_PATH).sort()).toEqual(scriptPaths.sort());
   });
 
   it('parses every Level', () => {
@@ -129,14 +126,11 @@ describe('the shipped Level Sequence', () => {
     expect(new Set(codes).size).toBe(codes.length);
   });
 
-  describe.each(SHIPPED_LEVELS.map((level, index) => ({ levelNumber: index + 1, ...level })))(
-    'Level $levelNumber',
-    ({ levelText, movesText }) => {
-      it.each(Object.values(TIMER_MODE))('is completed by its input script in %s mode', (mode) => {
-        const game = replayMoves(levelText, movesText, mode);
+  describe.each(SHIPPED_LEVELS)('Level $levelNumber', ({ levelText, movesText }) => {
+    it.each(Object.values(TIMER_MODE))('is completed by its input script in %s mode', (mode) => {
+      const game = replayMoves(levelText, movesText, mode);
 
-        expect(getSnapshot(game).status).toBe(GAME_STATUS.COMPLETE);
-      });
-    }
-  );
+      expect(getSnapshot(game).status).toBe(GAME_STATUS.COMPLETE);
+    });
+  });
 });
