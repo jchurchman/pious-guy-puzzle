@@ -42,7 +42,7 @@ export interface Game {
   /** The way a Tool held the Guy's direction on the last Tick, instead of moving him. */
   readonly aim: Direction | undefined;
   readonly deathReason: DeathReason | undefined;
-  /** Each Dirt Block's position, in grid order at the start; a block sunk in Water drops out. */
+  /** Each Dirt Block's position, in grid order at the start; a block lost in Water or the Void drops out. */
   readonly dirtBlocks: readonly Position[];
   /** Ticks that have passed since the Level was Started, counting the Tick that Started it. */
   readonly elapsedTicks: number;
@@ -331,10 +331,16 @@ function canDirtBlockEnter(game: Game, position: Position): boolean {
   );
 }
 
+/** What each Tile that swallows a Dirt Block becomes; any other Tile keeps the block in play. */
+const TILE_AFTER_LOSING_DIRT_BLOCK: Partial<Record<Tile, Tile>> = {
+  [TILE.VOID]: TILE.VOID,
+  [TILE.WATER]: TILE.DIRT_FLOOR,
+};
+
 /**
  * The game after the Guy pushes whatever Dirt Block is at a position one Tile on: unchanged if
  * there is none, undefined if the block is stopped. A block pushed into Water sinks, filling it
- * with Dirt Floor.
+ * with Dirt Floor; one pushed into the Void is gone, and the Void stays.
  */
 function gameToGameAfterPush(
   game: Game,
@@ -345,11 +351,14 @@ function gameToGameAfterPush(
     return game;
   }
   const beyond = positionToNeighbour(position, direction);
-  if (getTileAt(game, beyond) === TILE.WATER) {
+  const beyondTile = getTileAt(game, beyond);
+  const tileAfterLosingBlock =
+    beyondTile === undefined ? undefined : TILE_AFTER_LOSING_DIRT_BLOCK[beyondTile];
+  if (tileAfterLosingBlock !== undefined) {
     return {
       ...game,
       dirtBlocks: game.dirtBlocks.filter((block) => !isSamePosition(block, position)),
-      tiles: replaceTileAt(game.tiles, beyond, TILE.DIRT_FLOOR),
+      tiles: replaceTileAt(game.tiles, beyond, tileAfterLosingBlock),
     };
   }
   if (!canDirtBlockEnter(game, beyond)) {
@@ -361,15 +370,24 @@ function gameToGameAfterPush(
   return { ...game, dirtBlocks };
 }
 
-/** Entering the Exit completes the Level; entering Water without Water Gear drowns the Guy. */
+/** Why entering a Tile kills the Guy; undefined if he survives it. */
+function getDeathReasonOnEntering(inventory: Inventory, tile: Tile): DeathReason | undefined {
+  if (tile === TILE.VOID) {
+    return DEATH_REASON.FELL;
+  }
+  return tile === TILE.WATER && !hasGear(inventory, GEAR.WATER) ? DEATH_REASON.DROWNED : undefined;
+}
+
+/**
+ * Entering the Exit completes the Level; entering the Void, or Water without Water Gear, is a
+ * Death.
+ */
 function gameToGameAfterEntering(game: Game, tile: Tile): Game {
   if (tile === TILE.EXIT) {
     return { ...game, status: GAME_STATUS.COMPLETE };
   }
-  if (tile === TILE.WATER && !hasGear(game.inventory, GEAR.WATER)) {
-    return { ...game, deathReason: DEATH_REASON.DROWNED, status: GAME_STATUS.DEAD };
-  }
-  return game;
+  const deathReason = getDeathReasonOnEntering(game.inventory, tile);
+  return deathReason === undefined ? game : { ...game, deathReason, status: GAME_STATUS.DEAD };
 }
 
 /** The Tiles after a Sledgehammer swung that way; undefined if no Fractured Wall is there. */

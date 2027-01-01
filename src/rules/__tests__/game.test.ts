@@ -1508,3 +1508,42 @@ describe('Conveyor Gear', () => {
     expect(getSnapshot(walked).guy).toEqual(end);
   });
 });
+
+describe('falling into the Void', () => {
+  const text = levelText('code: TEST', '', '#####', '#@_E#', '#####');
+
+  it('is a Death with the reason fell when the Guy enters it', () => {
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.status).toBe(GAME_STATUS.DEAD);
+    expect(snapshot.deathReason).toBe(DEATH_REASON.FELL);
+    expect(snapshot.guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it('is a Death even with Water Gear', () => {
+    const geared = levelText('code: TEST', '', '######', '#@^_E#', '######');
+    const game = advanceTicks(createGame(geared), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+
+    expect(getSnapshot(game).deathReason).toBe(DEATH_REASON.FELL);
+  });
+
+  it('is a Death when a Conveyor carries the Guy into it', () => {
+    const belt = levelText('code: TEST', '', '#####', '#@>_#', '#####');
+    const game = advanceTicks(createGame(belt), [RIGHT, ...holdFor(null, 2)]);
+
+    expect(getSnapshot(game).deathReason).toBe(DEATH_REASON.FELL);
+  });
+});
+
+describe('pushing a Dirt Block into the Void', () => {
+  const text = levelText('code: TEST', '', '@%_.');
+
+  it('loses the block, leaves the Void open and moves the Guy into the Tile it left', () => {
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.dirtBlocks).toEqual([]);
+    expect(snapshot.tiles[0]?.[2]).toBe(TILE.VOID);
+    expect(snapshot.guy).toEqual({ x: 1, y: 0 });
+    expect(snapshot.status).toBe(GAME_STATUS.PLAYING);
+  });
+});

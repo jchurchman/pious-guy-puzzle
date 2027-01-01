@@ -7,6 +7,7 @@ import { DIRT_BLOCK_CHAR, GUY_START_CHAR, HINT_CHAR_PATTERN } from './constants'
 
 /** The Level-file legend: one character per Tile. The Guy and Dirt Blocks start on Stone Floor. */
 const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
+  _: TILE.VOID,
   '-': TILE.ICE,
   ',': TILE.GRAVEL,
   ':': TILE.DIRT_FLOOR,

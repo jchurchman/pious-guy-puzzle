@@ -15,8 +15,9 @@ Built from scratch in plain TypeScript and HTML canvas, with no game engine and 
 
 Guide the Guy through each Chapter: gather every Insight to open the Threshold, then reach
 Understanding. Along the way you'll meet Guards who each take one kind of payment (Ruby, Diamond,
-Gold or Dollar), Water, Ice, the Rat Race, Sledgehammers and more; Signposts explain new ideas as
-they arrive. You see a 7×7 square around the Guy; the ring beyond it is the dimly seen Unknown.
+Gold or Dollar), Water, the Void, Ice, the Rat Race, Sledgehammers and more; Signposts explain new
+ideas as they arrive. You see a 7×7 square around the Guy; the ring beyond it is the dimly seen
+Unknown.
 
 The game opens on a title screen with the premise and controls; **Start** takes you to the Chapter
 you had reached.

@@ -14,6 +14,7 @@ import {
   TILE_SPRITE,
 } from './constants';
 import { drawSprite } from './sprites';
+import { drawVoidDust } from './voidDust';
 import type { Sprite } from './constants';
 
 const CANVAS_SIZE_PX = FOG_SIZE * TILE_SIZE_PX;
@@ -36,6 +37,7 @@ const TILES_SEEN_IN_FOG: readonly Tile[] = [
   TILE.ICE_CORNER_BOTTOM_RIGHT,
   TILE.ICE_CORNER_TOP_LEFT,
   TILE.ICE_CORNER_TOP_RIGHT,
+  TILE.VOID,
   TILE.WALL,
   TILE.WATER,
 ];
@@ -76,12 +78,16 @@ function drawTile(
   snapshot: Snapshot,
   position: Position,
   left: number,
-  top: number
+  top: number,
+  clockMs: number
 ): void {
   const tile = getTileOrWall(snapshot, position);
   drawSprite(context, TILE_SPRITE[TILE.STONE_FLOOR], left, top);
   if (isInViewport(snapshot, position)) {
     drawSprite(context, TILE_SPRITE[tile], left, top);
+    if (tile === TILE.VOID) {
+      drawVoidDust(context, position, left, top, clockMs);
+    }
     return;
   }
   if (TILES_SEEN_IN_FOG.includes(tile)) {
@@ -99,14 +105,15 @@ function drawTile(
 function drawVision(
   context: CanvasRenderingContext2D,
   snapshot: Snapshot,
-  guyDrawPosition: Position
+  guyDrawPosition: Position,
+  clockMs: number
 ): void {
   const { guy } = snapshot;
   for (let y = guy.y - FOG_RADIUS - 1; y <= guy.y + FOG_RADIUS + 1; y += 1) {
     for (let x = guy.x - FOG_RADIUS - 1; x <= guy.x + FOG_RADIUS + 1; x += 1) {
       const left = tilesFromGuyToPx(x - guyDrawPosition.x);
       const top = tilesFromGuyToPx(y - guyDrawPosition.y);
-      drawTile(context, snapshot, { x, y }, left, top);
+      drawTile(context, snapshot, { x, y }, left, top, clockMs);
     }
   }
 }
@@ -154,14 +161,15 @@ export function drawSnapshot(
   canvas: HTMLCanvasElement,
   snapshot: Snapshot,
   drawPositions: DrawPositions,
-  facing: Direction
+  facing: Direction,
+  clockMs: number
 ): void {
   sizeCanvasToFog(canvas);
   const context = canvas.getContext('2d');
   if (context === null) {
     return;
   }
-  drawVision(context, snapshot, drawPositions.guy);
+  drawVision(context, snapshot, drawPositions.guy, clockMs);
   drawDirtBlocks(context, snapshot, drawPositions);
   const guySprites = isCrossingWater(snapshot, drawPositions.guy)
     ? GUY_ON_WATER_SPRITE

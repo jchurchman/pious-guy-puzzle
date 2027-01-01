@@ -246,7 +246,7 @@ if (
             dirtBlocks: getDirtBlockDrawPositions(motion, tickFraction),
             guy: getGuyDrawPosition(motion, tickFraction),
           };
-          drawSnapshot(canvas, snapshot, drawPositions, facing.direction);
+          drawSnapshot(canvas, snapshot, drawPositions, facing.direction, performance.now());
         }
         drawPanel(panel, snapshot, level.levelNumber);
         drawPauseButton(pauseButton, pause);
