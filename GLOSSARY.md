@@ -76,7 +76,7 @@ Plain ground the Guy walks on freely. Picking up an object, opening a Door or th
 _Avoid_: Floor, ground
 
 **Dirt Block**:
-A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, Fractured Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel, Ice and the Level's edge stop it; a stopped push is a blocked move. Pushed into Water, it sinks and fills the Water.
+A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, Fractured Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel, Ice and the Level's edge stop it; a stopped push is a blocked move. Pushed into Water, it sinks and fills the Water; pushed into the Void, it is gone and the Void stays.
 _Avoid_: Box, crate, boulder
 
 **Dirt Floor**:

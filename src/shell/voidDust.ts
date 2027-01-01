@@ -15,12 +15,16 @@ const DUST_PIXELS = [
   { color: '#1f1e1c', x: 17, y: 13 },
 ] as const;
 
+/** The usual integer-hash multiplier and seed: odd, with their bits well mixed. */
+const HASH_MULTIPLIER = 0x45d9f3b;
+const HASH_SEED = 0x9e3779b9;
+
 /** Scatters neighbouring inputs widely; the same inputs always give the same number. */
 function hash(...values: readonly number[]): number {
   return values.reduce((seed, value) => {
-    const mixed = Math.imul(seed ^ value, 0x45d9f3b);
+    const mixed = Math.imul(seed ^ value, HASH_MULTIPLIER);
     return (mixed ^ (mixed >>> 16)) >>> 0;
-  }, 0x9e3779b9);
+  }, HASH_SEED);
 }
 
 /** Draws the speck of dust drifting through a Void Tile at this time, if it has one. */
