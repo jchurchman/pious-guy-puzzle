@@ -63,6 +63,12 @@ node scripts/sprites/draw.mjs   # rewrites src/shell/sprites.png
 
 The script keeps the sheet's first six sprites, which are hand-drawn, and draws all the others.
 
+## Checks on pull requests
+
+Every pull request into `main` runs `.github/workflows/check-pull-request.yml`: it lints, runs the
+tests and builds. It checks the branch merged with `main` as `main` was at the last push to the
+branch, so it catches two branches that only break together if the later one has the latest `main`.
+
 ## Deploying
 
 Every push to `main` runs `.github/workflows/deploy-pages.yml`: it lints, runs the tests, builds, and
