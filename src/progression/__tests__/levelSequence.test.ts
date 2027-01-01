@@ -18,8 +18,10 @@ import breakingThroughMoves from 'levels/08-breaking-through.moves.txt?raw';
 import breakingThroughText from 'levels/08-breaking-through.txt?raw';
 import slipperySlopeMoves from 'levels/09-slippery-slope.moves.txt?raw';
 import slipperySlopeText from 'levels/09-slippery-slope.txt?raw';
-import ratRaceMoves from 'levels/10-the-rat-race.moves.txt?raw';
-import ratRaceText from 'levels/10-the-rat-race.txt?raw';
+import roundTheBendMoves from 'levels/10-round-the-bend.moves.txt?raw';
+import roundTheBendText from 'levels/10-round-the-bend.txt?raw';
+import ratRaceMoves from 'levels/11-the-rat-race.moves.txt?raw';
+import ratRaceText from 'levels/11-the-rat-race.txt?raw';
 import { DIRECTION, GAME_STATUS, TICKS_PER_MOVE, TIMER_MODE } from 'src/constants';
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
 import { advanceGame, createGame, type Game, getSnapshot } from 'src/rules/game';
@@ -38,6 +40,7 @@ const SHIPPED_LEVELS = [
   { levelText: solidGroundText, movesText: solidGroundMoves },
   { levelText: breakingThroughText, movesText: breakingThroughMoves },
   { levelText: slipperySlopeText, movesText: slipperySlopeMoves },
+  { levelText: roundTheBendText, movesText: roundTheBendMoves },
   { levelText: ratRaceText, movesText: ratRaceMoves },
 ];
 

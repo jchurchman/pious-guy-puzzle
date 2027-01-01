@@ -29,37 +29,41 @@ Once a Level has shipped, its Level Code never changes: Players' saved progress 
 
 ## Legend
 
-| Character | Tile                          |
-| --------- | ----------------------------- |
-| `#`       | Wall                          |
-| `X`       | Fractured Wall                |
-| `.`       | Stone Floor                   |
-| `:`       | Dirt Floor                    |
-| `,`       | Gravel                        |
-| `@`       | The Guy's start (Stone Floor) |
-| `E`       | Exit                          |
-| `*`       | Collectible                   |
-| `=`       | Gate                          |
-| `r`       | Red Key                       |
-| `b`       | Blue Key                      |
-| `y`       | Yellow Key                    |
-| `g`       | Green Key                     |
-| `R`       | Red Door                      |
-| `B`       | Blue Door                     |
-| `Y`       | Yellow Door                   |
-| `G`       | Green Door                    |
-| `~`       | Water                         |
-| `^`       | Water Gear                    |
-| `-`       | Ice                           |
-| `$`       | Ice Gear                      |
-| `A`       | Conveyor, up                  |
-| `v`       | Conveyor, down                |
-| `<`       | Conveyor, left                |
-| `>`       | Conveyor, right               |
-| `w`       | Conveyor Gear                 |
-| `!`       | Sledgehammer                  |
-| `0`–`9`   | Hint Tile (Stone Floor)       |
-| `%`       | Dirt Block (on Stone Floor)   |
+| Character | Tile                           |
+| --------- | ------------------------------ |
+| `#`       | Wall                           |
+| `X`       | Fractured Wall                 |
+| `.`       | Stone Floor                    |
+| `:`       | Dirt Floor                     |
+| `,`       | Gravel                         |
+| `@`       | The Guy's start (Stone Floor)  |
+| `E`       | Exit                           |
+| `*`       | Collectible                    |
+| `=`       | Gate                           |
+| `r`       | Red Key                        |
+| `b`       | Blue Key                       |
+| `y`       | Yellow Key                     |
+| `g`       | Green Key                      |
+| `R`       | Red Door                       |
+| `B`       | Blue Door                      |
+| `Y`       | Yellow Door                    |
+| `G`       | Green Door                     |
+| `~`       | Water                          |
+| `^`       | Water Gear                     |
+| `-`       | Ice                            |
+| `$`       | Ice Gear                       |
+| `[`       | Ice Corner, braced up, left    |
+| `]`       | Ice Corner, braced up, right   |
+| `{`       | Ice Corner, braced down, left  |
+| `}`       | Ice Corner, braced down, right |
+| `A`       | Conveyor, up                   |
+| `v`       | Conveyor, down                 |
+| `<`       | Conveyor, left                 |
+| `>`       | Conveyor, right                |
+| `w`       | Conveyor Gear                  |
+| `!`       | Sledgehammer                   |
+| `0`–`9`   | Hint Tile (Stone Floor)        |
+| `%`       | Dirt Block (on Stone Floor)    |
 
 A Key is lower case and the Door it opens is the same letter in upper case.
 
