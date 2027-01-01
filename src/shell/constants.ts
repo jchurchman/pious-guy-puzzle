@@ -24,6 +24,7 @@ export const KEY_SPRITE: Readonly<Record<KeyColor, Sprite>> = {
 export const GEAR_SPRITE: Readonly<Record<Gear, Sprite>> = {
   [GEAR.CONVEYOR]: { column: 0, row: 6 },
   [GEAR.ICE]: { column: 1, row: 6 },
+  [GEAR.LAVA]: { column: 5, row: 9 },
   [GEAR.WATER]: { column: 4, row: 2 },
 };
 
@@ -60,6 +61,8 @@ export const TILE_SPRITE: Readonly<Record<Tile, Sprite>> = {
   [TILE.KEY_GREEN]: KEY_SPRITE.green,
   [TILE.KEY_RED]: KEY_SPRITE.red,
   [TILE.KEY_YELLOW]: KEY_SPRITE.yellow,
+  [TILE.LAVA]: { column: 1, row: 1 },
+  [TILE.LAVA_GEAR]: GEAR_SPRITE.lava,
   [TILE.SLEDGEHAMMER]: TOOL_SPRITE.sledgehammer,
   [TILE.STONE_FLOOR]: { column: 0, row: 0 },
   [TILE.VOID]: { column: 5, row: 5 },
@@ -84,4 +87,12 @@ export const GUY_ON_WATER_SPRITE: Readonly<Record<Direction, Sprite>> = {
   [DIRECTION.LEFT]: { column: 4, row: 4 },
   [DIRECTION.RIGHT]: { column: 5, row: 4 },
   [DIRECTION.UP]: { column: 3, row: 4 },
+};
+
+/** The Guy crossing Lava in his Lava Gear. */
+export const GUY_ON_LAVA_SPRITE: Readonly<Record<Direction, Sprite>> = {
+  [DIRECTION.DOWN]: { column: 0, row: 10 },
+  [DIRECTION.LEFT]: { column: 2, row: 10 },
+  [DIRECTION.RIGHT]: { column: 3, row: 10 },
+  [DIRECTION.UP]: { column: 1, row: 10 },
 };

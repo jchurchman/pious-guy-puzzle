@@ -53,6 +53,7 @@ export const TIMER_MODE_LABEL: Readonly<Record<TimerMode, string>> = {
 
 /** What the Player reads after a Death, until the restarted Level is Started. */
 export const DEATH_MESSAGE: Readonly<Record<DeathReason, string>> = {
+  [DEATH_REASON.BURNED]: 'You burned up.',
   [DEATH_REASON.DROWNED]: 'You went under.',
   [DEATH_REASON.FELL]: 'You fell into the Void.',
   [DEATH_REASON.OUT_OF_TIME]: 'Time ran out.',
@@ -62,6 +63,7 @@ export const DEATH_MESSAGE: Readonly<Record<DeathReason, string>> = {
 export const GEAR_LABEL: Readonly<Record<Gear, string>> = {
   [GEAR.CONVEYOR]: 'Work Boots',
   [GEAR.ICE]: 'Ice Boots',
+  [GEAR.LAVA]: 'Hovercraft',
   [GEAR.WATER]: 'Boat',
 };
 

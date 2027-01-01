@@ -1,4 +1,5 @@
 export const DEATH_REASON = {
+  BURNED: 'burned',
   DROWNED: 'drowned',
   FELL: 'fell',
   OUT_OF_TIME: 'out-of-time',
@@ -27,6 +28,7 @@ export const GAME_STATUS = {
 export const GEAR = {
   CONVEYOR: 'conveyor',
   ICE: 'ice',
+  LAVA: 'lava',
   WATER: 'water',
 } as const;
 
@@ -79,6 +81,8 @@ export const TILE = {
   KEY_GREEN: 'key-green',
   KEY_RED: 'key-red',
   KEY_YELLOW: 'key-yellow',
+  LAVA: 'lava',
+  LAVA_GEAR: 'lava-gear',
   SLEDGEHAMMER: 'sledgehammer',
   STONE_FLOOR: 'stone-floor',
   VOID: 'void',

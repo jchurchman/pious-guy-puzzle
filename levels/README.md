@@ -49,8 +49,10 @@ Once a Level has shipped, its Level Code never changes: Players' saved progress 
 | `Y`       | Yellow Door                    |
 | `G`       | Green Door                     |
 | `~`       | Water                          |
+| `&`       | Lava                           |
 | `_`       | Void                           |
 | `^`       | Water Gear                     |
+| `h`       | Lava Gear                      |
 | `-`       | Ice                            |
 | `$`       | Ice Gear                       |
 | `[`       | Ice Corner, braced up, left    |

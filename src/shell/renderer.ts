@@ -8,6 +8,7 @@ import type { Tile } from 'src/types/tiles';
 
 import {
   DIRT_BLOCK_SPRITE,
+  GUY_ON_LAVA_SPRITE,
   GUY_ON_WATER_SPRITE,
   GUY_SPRITE,
   TILE_SIZE_PX,
@@ -37,6 +38,7 @@ const TILES_SEEN_IN_FOG: readonly Tile[] = [
   TILE.ICE_CORNER_BOTTOM_RIGHT,
   TILE.ICE_CORNER_TOP_LEFT,
   TILE.ICE_CORNER_TOP_RIGHT,
+  TILE.LAVA,
   TILE.VOID,
   TILE.WALL,
   TILE.WATER,
@@ -118,10 +120,22 @@ function drawVision(
   }
 }
 
-/** Whether the Tile the Guy is drawn mostly on is Water he can cross, so it changes mid-slide. */
-function isCrossingWater(snapshot: Snapshot, guyDrawPosition: Position): boolean {
+/**
+ * The Guy's sprites for the Tile he is drawn mostly on, so they change mid-slide: in his boat or
+ * hovercraft on a Hazard he can cross, otherwise on foot.
+ */
+function getGuySprites(
+  snapshot: Snapshot,
+  guyDrawPosition: Position
+): Readonly<Record<Direction, Sprite>> {
   const tile = snapshot.tiles[Math.round(guyDrawPosition.y)]?.[Math.round(guyDrawPosition.x)];
-  return tile === TILE.WATER && hasGear(snapshot.inventory, GEAR.WATER);
+  if (tile === TILE.WATER && hasGear(snapshot.inventory, GEAR.WATER)) {
+    return GUY_ON_WATER_SPRITE;
+  }
+  if (tile === TILE.LAVA && hasGear(snapshot.inventory, GEAR.LAVA)) {
+    return GUY_ON_LAVA_SPRITE;
+  }
+  return GUY_SPRITE;
 }
 
 /** The view follows the Guy, so he is always drawn in the central Tile. */
@@ -171,10 +185,7 @@ export function drawSnapshot(
   }
   drawVision(context, snapshot, drawPositions.guy, clockMs);
   drawDirtBlocks(context, snapshot, drawPositions);
-  const guySprites = isCrossingWater(snapshot, drawPositions.guy)
-    ? GUY_ON_WATER_SPRITE
-    : GUY_SPRITE;
-  drawGuy(context, guySprites[facing]);
+  drawGuy(context, getGuySprites(snapshot, drawPositions.guy)[facing]);
 }
 
 /** Covers the whole canvas, so the Level can't be studied while paused, and writes the text on it. */

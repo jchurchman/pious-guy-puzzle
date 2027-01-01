@@ -12,7 +12,7 @@ import {
 import type { DeathReason } from 'src/types/death';
 import type { Direction } from 'src/types/direction';
 import type { GameStatus, Snapshot } from 'src/types/game';
-import type { Inventory, Tool } from 'src/types/keys';
+import type { Gear, Inventory, Tool } from 'src/types/keys';
 import type { Position } from 'src/types/position';
 import type { Tile } from 'src/types/tiles';
 import type { TimerMode } from 'src/types/timerMode';
@@ -42,7 +42,7 @@ export interface Game {
   /** The way a Tool held the Guy's direction on the last Tick, instead of moving him. */
   readonly aim: Direction | undefined;
   readonly deathReason: DeathReason | undefined;
-  /** Each Dirt Block's position, in grid order at the start; a block lost in Water or the Void drops out. */
+  /** Each Dirt Block's position, in grid order at the start; a block lost in a Hazard drops out. */
   readonly dirtBlocks: readonly Position[];
   /** Ticks that have passed since the Level was Started, counting the Tick that Started it. */
   readonly elapsedTicks: number;
@@ -333,6 +333,7 @@ function canDirtBlockEnter(game: Game, position: Position): boolean {
 
 /** What each Tile that swallows a Dirt Block becomes; any other Tile keeps the block in play. */
 const TILE_AFTER_LOSING_DIRT_BLOCK: Partial<Record<Tile, Tile>> = {
+  [TILE.LAVA]: TILE.LAVA,
   [TILE.VOID]: TILE.VOID,
   [TILE.WATER]: TILE.DIRT_FLOOR,
 };
@@ -340,7 +341,7 @@ const TILE_AFTER_LOSING_DIRT_BLOCK: Partial<Record<Tile, Tile>> = {
 /**
  * The game after the Guy pushes whatever Dirt Block is at a position one Tile on: unchanged if
  * there is none, undefined if the block is stopped. A block pushed into Water sinks, filling it
- * with Dirt Floor; one pushed into the Void is gone, and the Void stays.
+ * with Dirt Floor; one pushed into Lava or the Void is gone, and the Hazard stays.
  */
 function gameToGameAfterPush(
   game: Game,
@@ -370,18 +371,26 @@ function gameToGameAfterPush(
   return { ...game, dirtBlocks };
 }
 
-/** Why entering a Tile kills the Guy; undefined if he survives it. */
-function getDeathReasonOnEntering(inventory: Inventory, tile: Tile): DeathReason | undefined {
-  if (tile === TILE.VOID) {
-    return DEATH_REASON.FELL;
-  }
-  return tile === TILE.WATER && !hasGear(inventory, GEAR.WATER) ? DEATH_REASON.DROWNED : undefined;
+interface Hazard {
+  readonly deathReason: DeathReason;
+  /** The Gear that makes it safe; undefined if none does. */
+  readonly gear: Gear | undefined;
 }
 
-/**
- * Entering the Exit completes the Level; entering the Void, or Water without Water Gear, is a
- * Death.
- */
+const HAZARDS: Partial<Record<Tile, Hazard>> = {
+  [TILE.LAVA]: { deathReason: DEATH_REASON.BURNED, gear: GEAR.LAVA },
+  [TILE.VOID]: { deathReason: DEATH_REASON.FELL, gear: undefined },
+  [TILE.WATER]: { deathReason: DEATH_REASON.DROWNED, gear: GEAR.WATER },
+};
+
+/** Why entering a Tile kills the Guy; undefined if he survives it. */
+function getDeathReasonOnEntering(inventory: Inventory, tile: Tile): DeathReason | undefined {
+  const hazard = HAZARDS[tile];
+  const isSafe = hazard?.gear !== undefined && hasGear(inventory, hazard.gear);
+  return isSafe ? undefined : hazard?.deathReason;
+}
+
+/** Entering the Exit completes the Level; entering a Hazard without its Gear is a Death. */
 function gameToGameAfterEntering(game: Game, tile: Tile): Game {
   if (tile === TILE.EXIT) {
     return { ...game, status: GAME_STATUS.COMPLETE };

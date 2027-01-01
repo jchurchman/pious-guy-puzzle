@@ -18,6 +18,7 @@ const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
   '{': TILE.ICE_CORNER_BOTTOM_LEFT,
   '}': TILE.ICE_CORNER_BOTTOM_RIGHT,
   '*': TILE.COLLECTIBLE,
+  '&': TILE.LAVA,
   '#': TILE.WALL,
   '^': TILE.WATER_GEAR,
   '<': TILE.CONVEYOR_LEFT,
@@ -33,6 +34,7 @@ const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
   g: TILE.KEY_GREEN,
   G: TILE.DOOR_GREEN,
   [GUY_START_CHAR]: TILE.STONE_FLOOR,
+  h: TILE.LAVA_GEAR,
   r: TILE.KEY_RED,
   R: TILE.DOOR_RED,
   v: TILE.CONVEYOR_DOWN,
@@ -71,6 +73,7 @@ export function doorTileToKeyColor(tile: Tile): KeyColor | undefined {
 const GEAR_BY_TILE: Partial<Record<Tile, Gear>> = {
   [TILE.CONVEYOR_GEAR]: GEAR.CONVEYOR,
   [TILE.ICE_GEAR]: GEAR.ICE,
+  [TILE.LAVA_GEAR]: GEAR.LAVA,
   [TILE.WATER_GEAR]: GEAR.WATER,
 };
 

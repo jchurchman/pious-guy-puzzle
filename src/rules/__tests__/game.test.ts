@@ -1520,8 +1520,11 @@ describe('falling into the Void', () => {
     expect(snapshot.guy).toEqual({ x: 2, y: 1 });
   });
 
-  it('is a Death even with Water Gear', () => {
-    const geared = levelText('code: TEST', '', '######', '#@^_E#', '######');
+  it.each([
+    ['Water Gear', '^'],
+    ['Lava Gear', 'h'],
+  ])('is a Death even with %s', (_, gear) => {
+    const geared = levelText('code: TEST', '', '######', `#@${gear}_E#`, '######');
     const game = advanceTicks(createGame(geared), holdFor(RIGHT, TICKS_PER_MOVE + 1));
 
     expect(getSnapshot(game).deathReason).toBe(DEATH_REASON.FELL);
@@ -1545,5 +1548,70 @@ describe('pushing a Dirt Block into the Void', () => {
     expect(snapshot.tiles[0]?.[2]).toBe(TILE.VOID);
     expect(snapshot.guy).toEqual({ x: 1, y: 0 });
     expect(snapshot.status).toBe(GAME_STATUS.PLAYING);
+  });
+});
+
+describe('Lava', () => {
+  const text = levelText('code: TEST', '', '#####', '#@&E#', '#####');
+
+  it('is a Death with the reason burned when the Guy enters it without Lava Gear', () => {
+    const snapshot = getSnapshot(advanceGame(createGame(text), RIGHT));
+
+    expect(snapshot.status).toBe(GAME_STATUS.DEAD);
+    expect(snapshot.deathReason).toBe(DEATH_REASON.BURNED);
+    expect(snapshot.guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it('picks up Lava Gear, leaving Stone Floor, and walks Lava, which stays Lava', () => {
+    const game = createGame(levelText('code: TEST', '', '@h&&.'));
+    const snapshot = getSnapshot(advanceTicks(game, holdFor(RIGHT, 3 * TICKS_PER_MOVE + 1)));
+
+    expect(snapshot.guy).toEqual({ x: 4, y: 0 });
+    expect(snapshot.status).toBe(GAME_STATUS.PLAYING);
+    expect(snapshot.inventory.gear[GEAR.LAVA]).toBe(true);
+    expect(snapshot.tiles[0]).toEqual([
+      STONE_FLOOR,
+      STONE_FLOOR,
+      TILE.LAVA,
+      TILE.LAVA,
+      STONE_FLOOR,
+    ]);
+  });
+
+  it.each([
+    ['Water Gear does nothing on Lava', '@^&.', DEATH_REASON.BURNED],
+    ['Lava Gear does nothing on Water', '@h~.', DEATH_REASON.DROWNED],
+  ])('%s', (_, row, reason) => {
+    const game = createGame(levelText('code: TEST', '', row));
+    const snapshot = getSnapshot(advanceTicks(game, holdFor(RIGHT, TICKS_PER_MOVE + 1)));
+
+    expect(snapshot.status).toBe(GAME_STATUS.DEAD);
+    expect(snapshot.deathReason).toBe(reason);
+  });
+
+  it('burns up a Dirt Block pushed into it, and stays Lava', () => {
+    const snapshot = getSnapshot(
+      advanceGame(createGame(levelText('code: TEST', '', '@%&.')), RIGHT)
+    );
+
+    expect(snapshot.dirtBlocks).toEqual([]);
+    expect(snapshot.tiles[0]?.[2]).toBe(TILE.LAVA);
+    expect(snapshot.guy).toEqual({ x: 1, y: 0 });
+    expect(snapshot.status).toBe(GAME_STATUS.PLAYING);
+  });
+
+  it('lets a Dirt Block be pushed onto Lava Gear, as onto any object', () => {
+    const snapshot = getSnapshot(
+      advanceGame(createGame(levelText('code: TEST', '', '@%h.')), RIGHT)
+    );
+
+    expect(snapshot.dirtBlocks).toEqual([{ x: 2, y: 0 }]);
+  });
+
+  it('is a Death when a Conveyor carries the Guy into it', () => {
+    const belt = levelText('code: TEST', '', '#####', '#@>&#', '#####');
+    const game = advanceTicks(createGame(belt), [RIGHT, ...holdFor(null, 2)]);
+
+    expect(getSnapshot(game).deathReason).toBe(DEATH_REASON.BURNED);
   });
 });

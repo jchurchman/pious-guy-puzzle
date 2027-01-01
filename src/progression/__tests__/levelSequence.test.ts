@@ -24,6 +24,8 @@ import ratRaceMoves from 'levels/11-the-rat-race.moves.txt?raw';
 import ratRaceText from 'levels/11-the-rat-race.txt?raw';
 import theEdgeMoves from 'levels/12-the-edge.moves.txt?raw';
 import theEdgeText from 'levels/12-the-edge.txt?raw';
+import trialByFireMoves from 'levels/13-trial-by-fire.moves.txt?raw';
+import trialByFireText from 'levels/13-trial-by-fire.txt?raw';
 import { DIRECTION, GAME_STATUS, TICKS_PER_MOVE, TIMER_MODE } from 'src/constants';
 import { LEVEL_SEQUENCE_TEXTS } from 'src/progression/levelSequence';
 import { advanceGame, createGame, type Game, getSnapshot } from 'src/rules/game';
@@ -45,6 +47,7 @@ const SHIPPED_LEVELS = [
   { levelText: roundTheBendText, movesText: roundTheBendMoves },
   { levelText: ratRaceText, movesText: ratRaceMoves },
   { levelText: theEdgeText, movesText: theEdgeMoves },
+  { levelText: trialByFireText, movesText: trialByFireMoves },
 ];
 
 /** An input script is one letter per move or Use (see levels/README.md); whitespace is ignored. */
