@@ -10,6 +10,7 @@ import {
   TICKS_PER_SECOND,
   TILE,
   TIMER_MODE,
+  TOOL,
   VISIBILITY,
 } from 'src/constants';
 import { advanceGame, createGame, type Game, getSnapshot } from 'src/rules/game';
@@ -910,7 +911,7 @@ describe('picking up Sledgehammers', () => {
   const text = levelText('code: TEST', '', '@!!.');
 
   it('starts the Guy with no Sledgehammers', () => {
-    expect(getSnapshot(createGame(text)).inventory.sledgehammers).toBe(0);
+    expect(getSnapshot(createGame(text)).inventory.tools[TOOL.SLEDGEHAMMER]).toBe(0);
   });
 
   it('counts each Sledgehammer the Guy steps onto, leaving Stone Floor behind', () => {
@@ -918,8 +919,8 @@ describe('picking up Sledgehammers', () => {
     const two = getSnapshot(advanceTicks(createGame(text), holdFor(RIGHT, TICKS_PER_MOVE + 1)));
 
     expect(one.tiles[0]?.[1]).toBe(STONE_FLOOR);
-    expect(one.inventory.sledgehammers).toBe(1);
-    expect(two.inventory.sledgehammers).toBe(2);
+    expect(one.inventory.tools[TOOL.SLEDGEHAMMER]).toBe(1);
+    expect(two.inventory.tools[TOOL.SLEDGEHAMMER]).toBe(2);
   });
 
   it('may have a Dirt Block pushed onto it, hiding it', () => {
@@ -931,81 +932,39 @@ describe('picking up Sledgehammers', () => {
   });
 });
 
-describe('using a Sledgehammer with the Use key', () => {
-  const text = levelText('code: TEST', '', 'XXX#', '@!X#', 'X#X#');
-  const pickedUp = advanceGame(createGame(text), RIGHT);
+describe('selecting a Tool with the Use key', () => {
+  const carrying = advanceGame(createGame(levelText('code: TEST', '', '@!.')), RIGHT);
 
-  it('spends one Sledgehammer and turns every Fractured Wall up, down, left and right into Gravel', () => {
-    const snapshot = getSnapshot(advanceGame(pickedUp, null, true));
-
-    expect(snapshot.inventory.sledgehammers).toBe(0);
-    expect(snapshot.tiles[0]?.[1]).toBe(TILE.GRAVEL);
-    expect(snapshot.tiles[1]?.[2]).toBe(TILE.GRAVEL);
+  it('starts with no Tool selected', () => {
+    expect(getSnapshot(carrying).selectedTool).toBeUndefined();
   });
 
-  it('leaves diagonal Fractured Walls and ordinary walls as they are', () => {
-    const { tiles } = getSnapshot(advanceGame(pickedUp, null, true));
+  it('selects a carried Tool, spending nothing', () => {
+    const snapshot = getSnapshot(advanceGame(carrying, null, true));
 
-    expect([tiles[0]?.[0], tiles[0]?.[2], tiles[2]?.[0], tiles[2]?.[2]]).toEqual(
-      Array.from({ length: 4 }, () => TILE.FRACTURED_WALL)
-    );
-    expect(tiles[2]?.[1]).toBe(WALL);
+    expect(snapshot.selectedTool).toBe(TOOL.SLEDGEHAMMER);
+    expect(snapshot.inventory.tools[TOOL.SLEDGEHAMMER]).toBe(1);
   });
 
-  it('spends only one Sledgehammer when the Guy carries more', () => {
-    const twoText = levelText('code: TEST', '', '@!!X');
-    const carrying = advanceTicks(createGame(twoText), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+  it('goes back to none after the last kind carried', () => {
+    const twice = advanceGame(advanceGame(carrying, null, true), null, true);
 
-    expect(getSnapshot(advanceGame(carrying, null, true)).inventory.sledgehammers).toBe(1);
+    expect(getSnapshot(twice).selectedTool).toBeUndefined();
   });
 
-  it('does nothing with no Sledgehammer', () => {
-    const noSledgehammerText = levelText('code: TEST', '', '@.X');
-    const walked = advanceGame(createGame(noSledgehammerText), RIGHT);
+  it('selects nothing when the Guy carries no Tool', () => {
+    const walked = advanceGame(createGame(levelText('code: TEST', '', '@..')), RIGHT);
 
-    expect(getSnapshot(advanceGame(walked, null, true)).tiles[0]?.[2]).toBe(TILE.FRACTURED_WALL);
+    expect(getSnapshot(advanceGame(walked, null, true)).selectedTool).toBeUndefined();
   });
 
-  it('does nothing and keeps the Sledgehammer with no Fractured Wall beside the Guy', () => {
-    const apartText = levelText('code: TEST', '', '@!.X');
-    const walked = advanceGame(createGame(apartText), RIGHT);
-    const snapshot = getSnapshot(advanceGame(walked, null, true));
+  it('does not start the move cooldown, or reset a running one', () => {
+    const walkText = levelText('code: TEST', '', '@...');
+    const walked = advanceGame(createGame(walkText), RIGHT);
+    const selected = advanceGame(advanceGame(walked, null, true), null, true);
+    const ready = advanceTicks(selected, holdFor(null, TICKS_PER_MOVE - 3));
 
-    expect(snapshot.inventory.sledgehammers).toBe(1);
-    expect(snapshot.tiles[0]?.[3]).toBe(TILE.FRACTURED_WALL);
-  });
-
-  it('does not cost a move: the Guy moves on the same Tick if a direction is held', () => {
-    const walkText = levelText('code: TEST', '', '.X.', '@!.');
-    const ready = advanceTicks(createGame(walkText), [RIGHT, ...holdFor(null, TICKS_PER_MOVE)]);
-    const snapshot = getSnapshot(advanceGame(ready, RIGHT, true));
-
-    expect(snapshot.tiles[0]?.[1]).toBe(TILE.GRAVEL);
-    expect(snapshot.guy).toEqual({ x: 2, y: 1 });
-  });
-
-  it('does not start the move cooldown: the Guy may move on the next Tick', () => {
-    const walkText = levelText('code: TEST', '', '.X.', '@!.');
-    const ready = advanceTicks(createGame(walkText), [RIGHT, ...holdFor(null, TICKS_PER_MOVE)]);
-    const snapshot = getSnapshot(advanceGame(advanceGame(ready, null, true), RIGHT));
-
-    expect(snapshot.guy).toEqual({ x: 2, y: 1 });
-  });
-
-  it('does not reset the move cooldown when used while it runs', () => {
-    const walkText = levelText('code: TEST', '', '.X..', '@!..');
-    const usedMidCooldown = advanceGame(advanceGame(createGame(walkText), RIGHT), RIGHT, true);
-    const snapshot = getSnapshot(advanceTicks(usedMidCooldown, holdFor(RIGHT, TICKS_PER_MOVE - 1)));
-
-    expect(snapshot.tiles[0]?.[1]).toBe(TILE.GRAVEL);
-    expect(snapshot.guy).toEqual({ x: 2, y: 1 });
-  });
-
-  it('lets the Guy walk onto the Gravel left behind', () => {
-    const used = advanceGame(pickedUp, null, true);
-    const ready = advanceTicks(used, holdFor(null, TICKS_PER_MOVE));
-
-    expect(getSnapshot(advanceGame(ready, UP)).guy).toEqual({ x: 1, y: 0 });
+    expect(getSnapshot(advanceGame(ready, RIGHT)).guy).toEqual({ x: 2, y: 0 });
   });
 
   it('does nothing before the Level is Started, and does not Start it', () => {
@@ -1013,6 +972,116 @@ describe('using a Sledgehammer with the Use key', () => {
 
     expect(getSnapshot(advanceGame(game, null, true)).status).toBe(GAME_STATUS.NOT_STARTED);
     expect(getSnapshot(advanceGame(game, null, true))).toEqual(getSnapshot(game));
+  });
+});
+
+describe('aiming the Sledgehammer', () => {
+  const text = levelText('code: TEST', '', '.X..', '@!X.', '.X..');
+  const carrying = advanceTicks(createGame(text), [RIGHT, ...holdFor(null, TICKS_PER_MOVE)]);
+  const selected = advanceGame(carrying, null, true);
+
+  it('turns only the Fractured Wall aimed at into Gravel, spending one', () => {
+    const snapshot = getSnapshot(advanceGame(selected, UP));
+
+    expect(snapshot.tiles[0]?.[1]).toBe(TILE.GRAVEL);
+    expect(snapshot.tiles[1]?.[2]).toBe(TILE.FRACTURED_WALL);
+    expect(snapshot.tiles[2]?.[1]).toBe(TILE.FRACTURED_WALL);
+    expect(snapshot.inventory.tools[TOOL.SLEDGEHAMMER]).toBe(0);
+  });
+
+  it('leaves no Tool selected', () => {
+    expect(getSnapshot(advanceGame(selected, UP)).selectedTool).toBeUndefined();
+  });
+
+  it('spends only one when the Guy carries more', () => {
+    const twoText = levelText('code: TEST', '', '@!!X');
+    const two = advanceTicks(createGame(twoText), holdFor(RIGHT, TICKS_PER_MOVE + 1));
+    const ready = advanceTicks(two, holdFor(null, TICKS_PER_MOVE));
+    const snapshot = getSnapshot(advanceGame(advanceGame(ready, null, true), RIGHT));
+
+    expect(snapshot.inventory.tools[TOOL.SLEDGEHAMMER]).toBe(1);
+    expect(snapshot.tiles[0]?.[3]).toBe(TILE.GRAVEL);
+  });
+
+  it('can be selected and aimed on the same Tick', () => {
+    const snapshot = getSnapshot(advanceGame(carrying, UP, true));
+
+    expect(snapshot.tiles[0]?.[1]).toBe(TILE.GRAVEL);
+    expect(snapshot.guy).toEqual({ x: 1, y: 1 });
+  });
+
+  it('spends nothing and stays selected when aimed at something it cannot affect', () => {
+    const snapshot = getSnapshot(advanceGame(selected, LEFT));
+
+    expect(snapshot.selectedTool).toBe(TOOL.SLEDGEHAMMER);
+    expect(snapshot.inventory.tools[TOOL.SLEDGEHAMMER]).toBe(1);
+    expect(snapshot.guy).toEqual({ x: 1, y: 1 });
+  });
+
+  it('reports the way it was aimed, even at nothing', () => {
+    expect(getSnapshot(advanceGame(selected, LEFT)).aim).toBe(LEFT);
+    expect(getSnapshot(advanceGame(selected, UP)).aim).toBe(UP);
+  });
+
+  it('lets the direction move the Guy again once the Tool is put away', () => {
+    const missed = advanceGame(selected, LEFT);
+    const snapshot = getSnapshot(advanceGame(missed, LEFT, true));
+
+    expect(snapshot.guy).toEqual({ x: 0, y: 1 });
+    expect(snapshot.aim).toBeUndefined();
+  });
+
+  it('keeps the Guy put while the direction that used it stays held', () => {
+    const held = advanceTicks(selected, holdFor(UP, 3 * TICKS_PER_MOVE));
+
+    expect(getSnapshot(held).guy).toEqual({ x: 1, y: 1 });
+    expect(getSnapshot(held).aim).toBe(UP);
+  });
+
+  it('moves him that way once the direction is released and pressed again', () => {
+    const released = advanceTicks(selected, [UP, null]);
+    const snapshot = getSnapshot(advanceGame(released, UP));
+
+    expect(snapshot.guy).toEqual({ x: 1, y: 0 });
+    expect(snapshot.aim).toBeUndefined();
+  });
+
+  it('moves him when a different direction is pressed, and then back the first way', () => {
+    const left = advanceTicks(selected, [UP, ...holdFor(LEFT, TICKS_PER_MOVE)]);
+    const back = advanceTicks(left, holdFor(RIGHT, TICKS_PER_MOVE));
+
+    expect(getSnapshot(left).guy).toEqual({ x: 0, y: 1 });
+    expect(getSnapshot(back).guy).toEqual({ x: 1, y: 1 });
+    expect(getSnapshot(advanceGame(back, UP)).guy).toEqual({ x: 1, y: 0 });
+  });
+
+  it('works while the move cooldown runs, without resetting it', () => {
+    const walkText = levelText('code: TEST', '', '.X..', '@!..');
+    const walked = advanceGame(createGame(walkText), RIGHT);
+    const used = advanceGame(walked, UP, true);
+    const ready = advanceTicks(used, holdFor(null, TICKS_PER_MOVE - 2));
+
+    expect(getSnapshot(used).tiles[0]?.[1]).toBe(TILE.GRAVEL);
+    expect(getSnapshot(advanceGame(ready, RIGHT)).guy).toEqual({ x: 2, y: 1 });
+  });
+
+  it('uses up the last Sledgehammer: there is nothing left to select', () => {
+    const used = advanceTicks(selected, [UP, null]);
+
+    expect(getSnapshot(advanceGame(used, null, true)).selectedTool).toBeUndefined();
+  });
+
+  it('does not stop a slide on Ice', () => {
+    const iceText = levelText('code: TEST', '', '..X..', '@!--.');
+    const sliding = advanceTicks(createGame(iceText), [
+      RIGHT,
+      ...holdFor(null, TICKS_PER_MOVE - 1),
+      RIGHT,
+    ]);
+    const snapshot = getSnapshot(advanceTicks(advanceGame(sliding, UP, true), [null, null]));
+
+    expect(snapshot.tiles[0]?.[2]).toBe(TILE.GRAVEL);
+    expect(snapshot.guy).toEqual({ x: 3, y: 1 });
   });
 });
 

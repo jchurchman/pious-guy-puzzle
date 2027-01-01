@@ -1,6 +1,6 @@
-import { DEATH_REASON, GEAR, KEY_COLOR, TICKS_PER_SECOND, TIMER_MODE } from 'src/constants';
+import { DEATH_REASON, GEAR, KEY_COLOR, TICKS_PER_SECOND, TIMER_MODE, TOOL } from 'src/constants';
 import type { DeathReason } from 'src/types/death';
-import type { Gear, KeyColor } from 'src/types/keys';
+import type { Gear, KeyColor, Tool } from 'src/types/keys';
 import type { TimerMode } from 'src/types/timerMode';
 
 /** Text the Player reads on screen. */
@@ -39,7 +39,7 @@ export const PREMISE: readonly string[] = [
 export const CONTROLS: readonly { readonly action: string; readonly input: string }[] = [
   { action: 'Move', input: 'Arrow keys or W\u00a0A\u00a0S\u00a0D' },
   { action: 'Move toward that point; hold to keep moving', input: 'Tap or click the game area' },
-  { action: 'Use a Tool', input: 'E or the Use button' },
+  { action: 'Ready a Tool, then move to aim it', input: 'E or the Use button' },
   { action: 'Restart the Chapter', input: 'R or the Restart button' },
   { action: 'Pause and open settings', input: 'P, Space or the Pause button' },
   { action: 'Continue after completing a Chapter', input: 'Enter or the Continue button' },
@@ -88,9 +88,13 @@ export function keyCountToLabel(color: KeyColor, keyCount: number): string {
   return `${KEY_PLURAL_LABEL[color]}: ${keyCount}`;
 }
 
-/** The accessible name of the Sledgehammer's Inventory slot, with how many he carries. */
-export function sledgehammerCountToLabel(sledgehammerCount: number): string {
-  return `Sledgehammers: ${sledgehammerCount}`;
+const TOOL_PLURAL_LABEL: Readonly<Record<Tool, string>> = {
+  [TOOL.SLEDGEHAMMER]: 'Sledgehammers',
+};
+
+/** The accessible name of a Tool's Inventory slot, with how many he carries. */
+export function toolCountToLabel(tool: Tool, count: number, isSelected: boolean): string {
+  return `${TOOL_PLURAL_LABEL[tool]}: ${count}${isSelected ? ', selected' : ''}`;
 }
 
 /** The Level-complete screen's line giving the next Level's Level Code. */

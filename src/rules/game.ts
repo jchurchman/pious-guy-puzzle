@@ -1,6 +1,5 @@
 import {
   DEATH_REASON,
-  DIRECTION,
   GAME_STATUS,
   GEAR,
   TICKS_PER_MOVE,
@@ -8,11 +7,12 @@ import {
   TICKS_PER_SLIDE,
   TILE,
   TIMER_MODE,
+  TOOL,
 } from 'src/constants';
 import type { DeathReason } from 'src/types/death';
 import type { Direction } from 'src/types/direction';
 import type { GameStatus, Snapshot } from 'src/types/game';
-import type { Inventory } from 'src/types/keys';
+import type { Inventory, Tool } from 'src/types/keys';
 import type { Position } from 'src/types/position';
 import type { Tile } from 'src/types/tiles';
 import type { TimerMode } from 'src/types/timerMode';
@@ -21,10 +21,11 @@ import { directionToOpposite, positionToNeighbour } from './direction';
 import {
   createInventory,
   getKeyCount,
+  getNextTool,
   hasGear,
   inventoryToInventoryWithGear,
   inventoryToInventoryWithKeyChange,
-  inventoryToInventoryWithSledgehammerChange,
+  inventoryToInventoryWithToolChange,
 } from './inventory';
 import { levelTextToLevel } from './level';
 import { doorTileToKeyColor, iceCornerToOpenSides, keyTileToKeyColor, tileToGear } from './tiles';
@@ -32,6 +33,8 @@ import { getVision } from './vision';
 import type { Hint } from './types';
 
 export interface Game {
+  /** The way a Tool held the Guy's direction on the last Tick, instead of moving him. */
+  readonly aim: Direction | undefined;
   readonly deathReason: DeathReason | undefined;
   /** Each Dirt Block's position, in grid order at the start; a block sunk in Water drops out. */
   readonly dirtBlocks: readonly Position[];
@@ -43,8 +46,12 @@ export interface Game {
   readonly levelName: string | undefined;
   /** Ticks left before the Guy may move again; 0 means he may move this Tick. */
   readonly moveCooldown: number;
+  /** The Tool the next direction will use; undefined while none is selected. */
+  readonly selectedTool: Tool | undefined;
   /** The way the Guy is sliding on Ice; undefined while he is not. */
   readonly slide: Direction | undefined;
+  /** The direction that used a Tool, while it stays held: it does not move the Guy. */
+  readonly spentDirection: Direction | undefined;
   readonly status: GameStatus;
   readonly tiles: readonly (readonly Tile[])[];
   /** The Level's Time Limit in Ticks, which Countdown mode counts down from. */
@@ -55,6 +62,7 @@ export interface Game {
 export function createGame(levelText: string, timerMode: TimerMode = TIMER_MODE.CASUAL): Game {
   const level = levelTextToLevel(levelText);
   return {
+    aim: undefined,
     deathReason: undefined,
     dirtBlocks: level.dirtBlocks,
     elapsedTicks: 0,
@@ -63,7 +71,9 @@ export function createGame(levelText: string, timerMode: TimerMode = TIMER_MODE.
     inventory: createInventory(),
     levelName: level.name,
     moveCooldown: 0,
+    selectedTool: undefined,
     slide: undefined,
+    spentDirection: undefined,
     status: GAME_STATUS.NOT_STARTED,
     tiles: level.tiles,
     timeLimitTicks: level.timeLimitSeconds * TICKS_PER_SECOND,
@@ -128,7 +138,7 @@ function inventoryToInventoryAfterEntering(inventory: Inventory, tile: Tile): In
     return inventoryToInventoryWithGear(inventory, gear);
   }
   if (tile === TILE.SLEDGEHAMMER) {
-    return inventoryToInventoryWithSledgehammerChange(inventory, 1);
+    return inventoryToInventoryWithToolChange(inventory, TOOL.SLEDGEHAMMER, 1);
   }
   const keyColor = keyTileToKeyColor(tile);
   if (keyColor !== undefined) {
@@ -323,10 +333,50 @@ function gameToGameAfterEntering(game: Game, tile: Tile): Game {
   return game;
 }
 
+/** The Tiles after a Sledgehammer swung that way; undefined if no Fractured Wall is there. */
+function getTilesAfterSledgehammer(game: Game, direction: Direction): Game['tiles'] | undefined {
+  const target = positionToNeighbour(game.guy, direction);
+  return getTileAt(game, target) === TILE.FRACTURED_WALL
+    ? replaceTileAt(game.tiles, target, TILE.GRAVEL)
+    : undefined;
+}
+
+/** What each Tool does to the Tiles when used a way; undefined if it can't affect anything. */
+const GET_TILES_AFTER_USE: Readonly<
+  Record<Tool, (game: Game, direction: Direction) => Game['tiles'] | undefined>
+> = {
+  [TOOL.SLEDGEHAMMER]: getTilesAfterSledgehammer,
+};
+
+/**
+ * The game after the held direction meets the Tools. A selected Tool takes it, and is used up
+ * along with one of its kind if it can affect something that way. The direction that used a Tool
+ * stays taken until it is released or changed.
+ */
+function gameToGameAfterAiming(game: Game, direction: Direction | null): Game {
+  const spentDirection = direction === game.spentDirection ? game.spentDirection : undefined;
+  const { selectedTool } = game;
+  if (direction === null || selectedTool === undefined) {
+    return { ...game, aim: spentDirection, spentDirection };
+  }
+  const tiles = GET_TILES_AFTER_USE[selectedTool](game, direction);
+  if (tiles === undefined) {
+    return { ...game, aim: direction, spentDirection };
+  }
+  return {
+    ...game,
+    aim: direction,
+    inventory: inventoryToInventoryWithToolChange(game.inventory, selectedTool, -1),
+    selectedTool: undefined,
+    spentDirection: direction,
+    tiles,
+  };
+}
+
 /**
  * Steps the game one Tick, given the direction held during that Tick (or null for none) and
- * whether the Use key was pressed. A Tool is used where the Guy stands before he moves, and costs
- * no move.
+ * whether the Use key was pressed. The Use key selects a Tool, and the direction then aims it
+ * from where the Guy stands, before he moves; neither costs a move.
  */
 export function advanceGame(
   game: Game,
@@ -340,33 +390,14 @@ export function advanceGame(
     return game;
   }
   const playing = { ...game, elapsedTicks: game.elapsedTicks + 1, status: GAME_STATUS.PLAYING };
-  const used = isUsePressed ? gameToGameAfterUsingSledgehammer(playing) : playing;
-  return gameToGameAfterTimeCheck(gameToGameAfterMovement(used, direction));
+  const selecting = isUsePressed ? gameToGameAfterSelecting(playing) : playing;
+  const aimed = gameToGameAfterAiming(selecting, direction);
+  const moved = gameToGameAfterMovement(aimed, aimed.aim === undefined ? direction : null);
+  return gameToGameAfterTimeCheck(moved);
 }
 
-function getCardinalNeighbours(position: Position): Position[] {
-  return Object.values(DIRECTION).map((direction) => positionToNeighbour(position, direction));
-}
-
-/**
- * Uses up a Sledgehammer, if the Guy carries one and a Fractured Wall is up, down, left or right
- * of him: every such Fractured Wall turns to Gravel. Otherwise nothing happens.
- */
-function gameToGameAfterUsingSledgehammer(game: Game): Game {
-  const fracturedWalls = getCardinalNeighbours(game.guy).filter(
-    (position) => getTileAt(game, position) === TILE.FRACTURED_WALL
-  );
-  if (game.inventory.sledgehammers === 0 || fracturedWalls.length === 0) {
-    return game;
-  }
-  return {
-    ...game,
-    inventory: inventoryToInventoryWithSledgehammerChange(game.inventory, -1),
-    tiles: fracturedWalls.reduce(
-      (tiles, position) => replaceTileAt(tiles, position, TILE.GRAVEL),
-      game.tiles
-    ),
-  };
+function gameToGameAfterSelecting(game: Game): Game {
+  return { ...game, selectedTool: getNextTool(game.inventory, game.selectedTool) };
 }
 
 /**
@@ -397,6 +428,7 @@ function getTilesSeen(game: Game): Game['tiles'] {
 
 export function getSnapshot(game: Game): Snapshot {
   return {
+    aim: game.aim,
     collectiblesRemaining: countCollectibles(game.tiles),
     deathReason: game.deathReason,
     dirtBlocks: game.dirtBlocks,
@@ -407,6 +439,7 @@ export function getSnapshot(game: Game): Snapshot {
     levelName: game.levelName,
     remainingTicks:
       game.timerMode === TIMER_MODE.COUNTDOWN ? game.timeLimitTicks - game.elapsedTicks : undefined,
+    selectedTool: game.selectedTool,
     slide: game.slide,
     status: game.status,
     tiles: getTilesSeen(game),

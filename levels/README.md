@@ -74,9 +74,12 @@ grid. Several Hint Tiles may share a digit and its message.
 Each Level `NN-name.txt` has a stored input script `NN-name.moves.txt` that completes it. The
 content test (`src/progression/__tests__/levelSequence.test.ts`) replays every script through the
 Game, in both Timer Modes, and fails unless the Level ends complete. A script is one letter per
-move, `U`, `D`, `L` or `R`, each held for one move's worth of Ticks, or `E`, a press of the Use
-key on one Tick with no direction held. A slide on Ice that a letter begins runs out by itself before the next letter. Whitespace is ignored, so group moves however reads best. A Level change that breaks its script must update the script in
-the same change.
+move, `U`, `D`, `L` or `R`, each held for one move's worth of Ticks, `E`, a press of the Use key
+on one Tick with no direction held, or `.`, one Tick with nothing held. After `E` selects a Tool,
+the next direction letter aims it. The Guy stays put while the direction that used a Tool is held,
+so put a `.` before moving that same way. A slide on Ice that a letter begins runs out by itself
+before the next letter. Whitespace is ignored, so group moves however reads best. A Level change
+that breaks its script must update the script in the same change.
 
 ## Errors
 

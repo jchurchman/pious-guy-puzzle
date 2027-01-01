@@ -1,6 +1,6 @@
-import { DIRECTION, GEAR, KEY_COLOR, TILE } from 'src/constants';
+import { DIRECTION, GEAR, KEY_COLOR, TILE, TOOL } from 'src/constants';
 import type { Direction } from 'src/types/direction';
-import type { Gear, KeyColor } from 'src/types/keys';
+import type { Gear, KeyColor, Tool } from 'src/types/keys';
 import type { Tile } from 'src/types/tiles';
 
 /** Width and height of every sprite, and of a Tile on the canvas. */
@@ -26,6 +26,11 @@ export const GEAR_SPRITE: Readonly<Record<Gear, Sprite>> = {
   [GEAR.WATER]: { column: 4, row: 2 },
 };
 
+/** Shown on the Tile and in the panel. */
+export const TOOL_SPRITE: Readonly<Record<Tool, Sprite>> = {
+  [TOOL.SLEDGEHAMMER]: { column: 5, row: 2 },
+};
+
 /** Objects and Doors have see-through backgrounds, to be drawn over Stone Floor. */
 export const TILE_SPRITE: Readonly<Record<Tile, Sprite>> = {
   [TILE.COLLECTIBLE]: { column: 4, row: 1 },
@@ -49,7 +54,7 @@ export const TILE_SPRITE: Readonly<Record<Tile, Sprite>> = {
   [TILE.KEY_GREEN]: KEY_SPRITE.green,
   [TILE.KEY_RED]: KEY_SPRITE.red,
   [TILE.KEY_YELLOW]: KEY_SPRITE.yellow,
-  [TILE.SLEDGEHAMMER]: { column: 5, row: 2 },
+  [TILE.SLEDGEHAMMER]: TOOL_SPRITE.sledgehammer,
   [TILE.STONE_FLOOR]: { column: 0, row: 0 },
   [TILE.WALL]: { column: 1, row: 0 },
   [TILE.WATER]: { column: 0, row: 1 },
