@@ -4,6 +4,7 @@ import type { DeathReason } from './death';
 import type { Direction } from './direction';
 import type { Inventory, Tool } from './keys';
 import type { Position } from './position';
+import type { Pull } from './pull';
 import type { Tile } from './tiles';
 import type { ValueOf } from './utility';
 import type { Visibility } from './vision';
@@ -38,6 +39,8 @@ export interface Snapshot {
   readonly hint: string | undefined;
   readonly inventory: Inventory;
   readonly levelName: string | undefined;
+  /** The Grappling Hook's pull on the Guy; undefined while he is not being pulled. */
+  readonly pull: Pull | undefined;
   /** Countdown mode only: Ticks left of the Time Limit; undefined in Casual mode. */
   readonly remainingTicks: number | undefined;
   /** The Tool the next direction will use; undefined while none is selected. */

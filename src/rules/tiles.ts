@@ -1,6 +1,6 @@
-import { DIRECTION, GEAR, KEY_COLOR, TILE } from 'src/constants';
+import { DIRECTION, GEAR, KEY_COLOR, TILE, TOOL } from 'src/constants';
 import type { Direction } from 'src/types/direction';
-import type { Gear, KeyColor } from 'src/types/keys';
+import type { Gear, KeyColor, Tool } from 'src/types/keys';
 import type { Tile } from 'src/types/tiles';
 
 import { DIRT_BLOCK_CHAR, GUY_START_CHAR, HINT_CHAR_PATTERN } from './constants';
@@ -35,6 +35,7 @@ const TILE_BY_CHAR: Readonly<Record<string, Tile>> = {
   G: TILE.DOOR_GREEN,
   [GUY_START_CHAR]: TILE.STONE_FLOOR,
   h: TILE.LAVA_GEAR,
+  J: TILE.GRAPPLING_HOOK,
   r: TILE.KEY_RED,
   R: TILE.DOOR_RED,
   v: TILE.CONVEYOR_DOWN,
@@ -80,6 +81,16 @@ const GEAR_BY_TILE: Partial<Record<Tile, Gear>> = {
 /** The Gear a Tile holds, if it holds one. */
 export function tileToGear(tile: Tile): Gear | undefined {
   return GEAR_BY_TILE[tile];
+}
+
+const TOOL_BY_TILE: Partial<Record<Tile, Tool>> = {
+  [TILE.GRAPPLING_HOOK]: TOOL.GRAPPLING_HOOK,
+  [TILE.SLEDGEHAMMER]: TOOL.SLEDGEHAMMER,
+};
+
+/** The Tool a Tile holds, if it holds one. */
+export function tileToTool(tile: Tile): Tool | undefined {
+  return TOOL_BY_TILE[tile];
 }
 
 /** An Ice Corner's two open sides, named by the way they face; its other two are braced. */

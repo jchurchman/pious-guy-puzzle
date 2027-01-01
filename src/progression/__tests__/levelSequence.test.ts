@@ -62,13 +62,13 @@ function moveCharToTicks(char: string): { direction: Direction | null; isUsePres
   return Array.from({ length: TICKS_PER_MOVE }, () => ({ direction, isUsePressed: false }));
 }
 
-/** Whether the ground is taking the Guy somewhere: a slide on Ice, or a Conveyor. */
+/** Whether the Guy is being taken somewhere: by the Grappling Hook, Ice or a Conveyor. */
 function isCarried(game: Game): boolean {
-  const { conveyor, slide, status } = getSnapshot(game);
-  return status === GAME_STATUS.PLAYING && (slide ?? conveyor) !== undefined;
+  const { conveyor, pull, slide, status } = getSnapshot(game);
+  return status === GAME_STATUS.PLAYING && (pull ?? slide ?? conveyor) !== undefined;
 }
 
-/** Runs Ticks with no input until the ground is no longer carrying the Guy. */
+/** Runs Ticks with no input until nothing is carrying the Guy. */
 function gameToGameAfterCarry(game: Game): Game {
   let current = game;
   while (isCarried(current)) {
@@ -78,8 +78,8 @@ function gameToGameAfterCarry(game: Game): Game {
 }
 
 /**
- * Holds each move's direction for TICKS_PER_MOVE Ticks, then lets any slide or Conveyor ride it
- * began run out. A letter can take the Guy more than one Tile: a step onto a Conveyor is quicker
+ * Holds each move's direction for TICKS_PER_MOVE Ticks, then lets any pull, slide or Conveyor
+ * ride it began run out. A letter can take the Guy more than one Tile: a step onto a Conveyor is quicker
  * than a walked one, so a letter held across it can step him on and then off sideways.
  */
 function replayMoves(levelText: string, movesText: string, timerMode: TimerMode): Game {

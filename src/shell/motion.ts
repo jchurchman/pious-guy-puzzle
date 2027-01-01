@@ -9,6 +9,9 @@ import type { Position } from 'src/types/position';
  */
 const TWEEN_TICKS = 2;
 
+/** The Grappling Hook moves him every Tick, so each Tile of a pull is drawn over one. */
+const PULL_TWEEN_TICKS = 1;
+
 /**
  * The Guy's last move, and where the Dirt Blocks were before and after it, so the renderer can
  * slide him and any block he pushed between Tiles. A block only moves when the Guy pushes it.
@@ -17,9 +20,13 @@ export interface Motion {
   readonly dirtBlocksFrom: readonly Position[];
   readonly dirtBlocksTo: readonly Position[];
   readonly from: Position;
+  /** Whether the Grappling Hook was still pulling him after the last Tick. */
+  readonly isPulling: boolean;
   /** Whole Ticks run since the move happened. */
   readonly ticksSinceMove: number;
   readonly to: Position;
+  /** How many Ticks the last move is drawn over. */
+  readonly tweenTicks: number;
 }
 
 export function createMotion(snapshot: Snapshot): Motion {
@@ -27,29 +34,34 @@ export function createMotion(snapshot: Snapshot): Motion {
     dirtBlocksFrom: snapshot.dirtBlocks,
     dirtBlocksTo: snapshot.dirtBlocks,
     from: snapshot.guy,
+    isPulling: false,
     ticksSinceMove: TICKS_PER_MOVE,
     to: snapshot.guy,
+    tweenTicks: TWEEN_TICKS,
   };
 }
 
 /** Call once per Tick with the Snapshot after it. */
 export function advanceMotion(motion: Motion, snapshot: Snapshot): Motion {
   const { dirtBlocks, guy } = snapshot;
+  const isPulling = snapshot.pull !== undefined;
   if (guy.x !== motion.to.x || guy.y !== motion.to.y) {
     return {
       dirtBlocksFrom: motion.dirtBlocksTo,
       dirtBlocksTo: dirtBlocks,
       from: motion.to,
+      isPulling,
       ticksSinceMove: 0,
       to: guy,
+      tweenTicks: motion.isPulling || isPulling ? PULL_TWEEN_TICKS : TWEEN_TICKS,
     };
   }
-  return { ...motion, ticksSinceMove: motion.ticksSinceMove + 1 };
+  return { ...motion, isPulling, ticksSinceMove: motion.ticksSinceMove + 1 };
 }
 
 /** How far through its slide, from 0 to 1, the last move is. */
 function getProgress(motion: Motion, tickFraction: number): number {
-  return Math.min(1, (motion.ticksSinceMove + tickFraction) / TWEEN_TICKS);
+  return Math.min(1, (motion.ticksSinceMove + tickFraction) / motion.tweenTicks);
 }
 
 function getSlidePosition(from: Position, to: Position, progress: number): Position {

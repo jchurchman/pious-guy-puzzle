@@ -134,12 +134,16 @@ _Avoid_: Skates
 The Gear that stops Conveyors carrying the Guy.
 
 **Tool**:
-An object the Guy picks up, selects with the Use key and then aims with a direction, using up one each time (unlike Gear, which works by itself for the rest of the Level). While a Tool is selected, a direction aims it that way instead of moving the Guy. Aiming at something it can't affect spends nothing and leaves it selected. After a use no Tool is selected, and the direction that used it does not move him until it is released or a different one is pressed. Using a Tool costs no move.
+An object the Guy picks up, selects with the Use key and then aims with a direction, using up one each time (unlike Gear, which works by itself for the rest of the Level). While a Tool is selected, a direction aims it that way instead of moving the Guy. Aiming at something it can't affect spends nothing and leaves it selected. After a use no Tool is selected, and the direction that used it does not move him, or aim another Tool, until it is released or a different one is pressed. Using a Tool costs no move.
 _Avoid_: Item, power-up, weapon
 
 **Sledgehammer**:
 A Tool. Each one turns the one Fractured Wall it is aimed at, up, down, left or right of the Guy, into Gravel. Picking one up leaves Stone Floor behind.
 _Avoid_: Dynamite, hammer, mallet
+
+**Grappling Hook**:
+A Tool. It flies the way it is aimed until something stops it, however far: a Wall, Fractured Wall, Door, the Gate, the Exit, a Dirt Block, a braced side of an Ice Corner or the Level's edge. It then pulls the Guy to the Tile beside what stopped it, one Tile every Tick, and the Player can't interrupt it. He collects nothing and no Hazard harms him on the way; the Tile he lands on acts as if he had stepped on it. If he is already beside what would stop it, nothing is spent. Picking one up leaves Stone Floor behind.
+_Avoid_: Hookshot, rope
 
 **Use key**:
 The key (E) the Player presses to select a Tool; the side panel's Use button does the same. Each press moves to the next kind carried, then back to none; nothing else cancels a selection. Selecting costs no time, and with none carried it does nothing. It does not Start a Level.
@@ -162,7 +166,7 @@ A Tile that shows a short authored message while the Guy stands on it, used to t
 _Avoid_: Sign, tip, clue
 
 **Inventory**:
-The Keys (with counts), Gear and Sledgehammers (with a count) the Guy is carrying in the current Level.
+The Keys (with counts), Gear and Tools (with counts) the Guy is carrying in the current Level.
 _Avoid_: Items, bag
 
 **Death**:
