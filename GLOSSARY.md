@@ -76,7 +76,7 @@ Plain ground the Guy walks on freely. Picking up an object, opening a Door or th
 _Avoid_: Floor, ground
 
 **Dirt Block**:
-A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, Fractured Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel, Ice and the Level's edge stop it; a stopped push is a blocked move. Pushed into Water, it sinks and fills the Water.
+A block the Guy pushes one Tile by walking into it, moving into the Tile it left. It may be pushed onto Stone Floor, or onto Stone Floor holding an object, which it hides until pushed off again. Walls, Fractured Walls, another Dirt Block, Doors, the Gate, the Exit, Dirt Floor, Gravel, Ice and the Level's edge stop it; a stopped push is a blocked move. Pushed into Water, it sinks and fills the Water. Pushed into Lava, it burns up.
 _Avoid_: Box, crate, boulder
 
 **Dirt Floor**:
@@ -95,11 +95,14 @@ _Avoid_: Cracked wall, breakable wall, rubble
 Ground that makes the Guy slide the way he entered it, one Tile every 2 Ticks, until he reaches the first Tile that is not Ice. The Player can't steer or stop him. Anything that would block a walking move sends him sliding back the way he came. Ice Gear lets him walk on it at his usual pace.
 
 **Hazard**:
-A kind of Tile that is deadly or impassable unless the Guy carries the matching Gear. Water is the first.
+A kind of Tile that is deadly or impassable unless the Guy carries the matching Gear. Water and Lava are Hazards.
 _Avoid_: Trap, obstacle
 
 **Water**:
 A Hazard that drowns the Guy if he enters it without Water Gear. A Dirt Block pushed into it sinks and fills it, leaving Dirt Floor.
+
+**Lava**:
+A Hazard that kills the Guy if he enters it without Lava Gear. A Dirt Block pushed into it burns up, and the Lava stays Lava.
 
 **Gear**:
 An object the Guy picks up that lets him walk on one kind of ground for the rest of the Level: it makes a Hazard safe, or stops him sliding on Ice. This is a rule name; the skin may show it as something else.
@@ -108,6 +111,10 @@ _Avoid_: Boots, shoes, equipment, power-up
 **Water Gear**:
 The Gear that lets the Guy cross Water.
 _Avoid_: Flippers, boat
+
+**Lava Gear**:
+The Gear that lets the Guy cross Lava.
+_Avoid_: Fire boots, hovercraft
 
 **Ice Gear**:
 The Gear that lets the Guy walk on Ice without sliding.
@@ -146,7 +153,7 @@ The Keys (with counts), Gear and Sledgehammers (with a count) the Guy is carryin
 _Avoid_: Items, bag
 
 **Death**:
-The Guy's failure in a Level (drowning in Water, or running out of Time Limit). The game holds on the Death, with a message saying why and no time passing, until the Player presses any key, taps the game area, or presses the Use or Restart button; that press restarts the Level and does nothing else.
+The Guy's failure in a Level (drowning in Water, burning in Lava, or running out of Time Limit). The game holds on the Death, with a message saying why and no time passing, until the Player presses any key, taps the game area, or presses the Use or Restart button; that press restarts the Level and does nothing else.
 _Avoid_: Game over, loss
 
 ## On-screen names
@@ -168,6 +175,7 @@ What the Player sees and reads uses the skin's names (ADR-0001). Code, issues an
 | Door             | Guard          |
 | Fractured Wall   | Crumbling Wall |
 | Water Gear       | Boat           |
+| Lava Gear        | Hovercraft     |
 | Ice Gear         | Ice Boots      |
 | Hint Tile        | Signpost       |
 | Fog              | the Unknown    |

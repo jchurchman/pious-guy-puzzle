@@ -1,4 +1,5 @@
 export const DEATH_REASON = {
+  BURNED: 'burned',
   DROWNED: 'drowned',
   OUT_OF_TIME: 'out-of-time',
 } as const;
@@ -25,6 +26,7 @@ export const GAME_STATUS = {
 /** Each Gear lets the Guy walk on one kind of ground for the rest of the Level. */
 export const GEAR = {
   ICE: 'ice',
+  LAVA: 'lava',
   WATER: 'water',
 } as const;
 
@@ -68,6 +70,8 @@ export const TILE = {
   KEY_GREEN: 'key-green',
   KEY_RED: 'key-red',
   KEY_YELLOW: 'key-yellow',
+  LAVA: 'lava',
+  LAVA_GEAR: 'lava-gear',
   SLEDGEHAMMER: 'sledgehammer',
   STONE_FLOOR: 'stone-floor',
   WALL: 'wall',

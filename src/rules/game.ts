@@ -12,7 +12,7 @@ import {
 import type { DeathReason } from 'src/types/death';
 import type { Direction } from 'src/types/direction';
 import type { GameStatus, Snapshot } from 'src/types/game';
-import type { Inventory, Tool } from 'src/types/keys';
+import type { Gear, Inventory, Tool } from 'src/types/keys';
 import type { Position } from 'src/types/position';
 import type { Tile } from 'src/types/tiles';
 import type { TimerMode } from 'src/types/timerMode';
@@ -250,7 +250,7 @@ function canDirtBlockEnter(game: Game, position: Position): boolean {
 /**
  * The game after the Guy pushes whatever Dirt Block is at a position one Tile on: unchanged if
  * there is none, undefined if the block is stopped. A block pushed into Water sinks, filling it
- * with Dirt Floor.
+ * with Dirt Floor. One pushed into Lava burns up.
  */
 function gameToGameAfterPush(
   game: Game,
@@ -261,11 +261,13 @@ function gameToGameAfterPush(
     return game;
   }
   const beyond = positionToNeighbour(position, direction);
-  if (getTileAt(game, beyond) === TILE.WATER) {
+  const beyondTile = getTileAt(game, beyond);
+  if (beyondTile === TILE.WATER || beyondTile === TILE.LAVA) {
     return {
       ...game,
       dirtBlocks: game.dirtBlocks.filter((block) => !isSamePosition(block, position)),
-      tiles: replaceTileAt(game.tiles, beyond, TILE.DIRT_FLOOR),
+      tiles:
+        beyondTile === TILE.WATER ? replaceTileAt(game.tiles, beyond, TILE.DIRT_FLOOR) : game.tiles,
     };
   }
   if (!canDirtBlockEnter(game, beyond)) {
@@ -277,13 +279,20 @@ function gameToGameAfterPush(
   return { ...game, dirtBlocks };
 }
 
-/** Entering the Exit completes the Level; entering Water without Water Gear drowns the Guy. */
+/** Each Hazard, the Gear that makes it safe, and how the Guy dies on it without. */
+const HAZARDS: Partial<Record<Tile, { readonly deathReason: DeathReason; readonly gear: Gear }>> = {
+  [TILE.LAVA]: { deathReason: DEATH_REASON.BURNED, gear: GEAR.LAVA },
+  [TILE.WATER]: { deathReason: DEATH_REASON.DROWNED, gear: GEAR.WATER },
+};
+
+/** Entering the Exit completes the Level; entering a Hazard without its Gear kills the Guy. */
 function gameToGameAfterEntering(game: Game, tile: Tile): Game {
   if (tile === TILE.EXIT) {
     return { ...game, status: GAME_STATUS.COMPLETE };
   }
-  if (tile === TILE.WATER && !hasGear(game.inventory, GEAR.WATER)) {
-    return { ...game, deathReason: DEATH_REASON.DROWNED, status: GAME_STATUS.DEAD };
+  const hazard = HAZARDS[tile];
+  if (hazard !== undefined && !hasGear(game.inventory, hazard.gear)) {
+    return { ...game, deathReason: hazard.deathReason, status: GAME_STATUS.DEAD };
   }
   return game;
 }
