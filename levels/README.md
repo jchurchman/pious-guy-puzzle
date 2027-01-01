@@ -29,33 +29,42 @@ Once a Level has shipped, its Level Code never changes: Players' saved progress 
 
 ## Legend
 
-| Character | Tile                          |
-| --------- | ----------------------------- |
-| `#`       | Wall                          |
-| `X`       | Fractured Wall                |
-| `.`       | Stone Floor                   |
-| `:`       | Dirt Floor                    |
-| `,`       | Gravel                        |
-| `@`       | The Guy's start (Stone Floor) |
-| `E`       | Exit                          |
-| `*`       | Collectible                   |
-| `=`       | Gate                          |
-| `r`       | Red Key                       |
-| `b`       | Blue Key                      |
-| `y`       | Yellow Key                    |
-| `g`       | Green Key                     |
-| `R`       | Red Door                      |
-| `B`       | Blue Door                     |
-| `Y`       | Yellow Door                   |
-| `G`       | Green Door                    |
-| `~`       | Water                         |
-| `_`       | Void                          |
-| `^`       | Water Gear                    |
-| `-`       | Ice                           |
-| `$`       | Ice Gear                      |
-| `!`       | Sledgehammer                  |
-| `0`–`9`   | Hint Tile (Stone Floor)       |
-| `%`       | Dirt Block (on Stone Floor)   |
+| Character | Tile                           |
+| --------- | ------------------------------ |
+| `#`       | Wall                           |
+| `X`       | Fractured Wall                 |
+| `.`       | Stone Floor                    |
+| `:`       | Dirt Floor                     |
+| `,`       | Gravel                         |
+| `@`       | The Guy's start (Stone Floor)  |
+| `E`       | Exit                           |
+| `*`       | Collectible                    |
+| `=`       | Gate                           |
+| `r`       | Red Key                        |
+| `b`       | Blue Key                       |
+| `y`       | Yellow Key                     |
+| `g`       | Green Key                      |
+| `R`       | Red Door                       |
+| `B`       | Blue Door                      |
+| `Y`       | Yellow Door                    |
+| `G`       | Green Door                     |
+| `~`       | Water                          |
+| `_`       | Void                           |
+| `^`       | Water Gear                     |
+| `-`       | Ice                            |
+| `$`       | Ice Gear                       |
+| `[`       | Ice Corner, braced up, left    |
+| `]`       | Ice Corner, braced up, right   |
+| `{`       | Ice Corner, braced down, left  |
+| `}`       | Ice Corner, braced down, right |
+| `A`       | Conveyor, up                   |
+| `v`       | Conveyor, down                 |
+| `<`       | Conveyor, left                 |
+| `>`       | Conveyor, right                |
+| `w`       | Conveyor Gear                  |
+| `!`       | Sledgehammer                   |
+| `0`–`9`   | Hint Tile (Stone Floor)        |
+| `%`       | Dirt Block (on Stone Floor)    |
 
 A Key is lower case and the Door it opens is the same letter in upper case.
 
@@ -74,8 +83,10 @@ Game, in both Timer Modes, and fails unless the Level ends complete. A script is
 move, `U`, `D`, `L` or `R`, each held for one move's worth of Ticks, `E`, a press of the Use key
 on one Tick with no direction held, or `.`, one Tick with nothing held. After `E` selects a Tool,
 the next direction letter aims it. The Guy stays put while the direction that used a Tool is held,
-so put a `.` before moving that same way. A slide on Ice that a letter begins runs out by itself
-before the next letter. Whitespace is ignored, so group moves however reads best. A Level change
+so put a `.` before moving that same way. A slide on Ice or a Conveyor ride that a letter begins
+runs out by itself before the next letter. A step onto a Conveyor is quicker than a walked one, so
+a letter that steps the Guy onto one from the side is still held when he can move again, and steps
+him off the far side too. Whitespace is ignored, so group moves however reads best. A Level change
 that breaks its script must update the script in the same change.
 
 ## Errors
