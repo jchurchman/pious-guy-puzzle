@@ -19,9 +19,9 @@ const MOVES_TEXT_BY_PATH = import.meta.glob<string>('/levels/*.moves.txt', {
   query: '?raw',
 });
 
-/** A Level file's number: the digits its name starts with, before a hyphen. NaN without them. */
+/** A Level file's number: the two digits its name starts with, before a hyphen. NaN otherwise. */
 function pathToLevelNumber(path: string): number {
-  return Number(/^\/levels\/(\d+)-/.exec(path)?.[1]);
+  return Number(/^\/levels\/(\d{2})-/.exec(path)?.[1]);
 }
 
 /** Every Level file, in order of number, with its stored completion input script. */
